@@ -54,12 +54,12 @@ public final class TopolibRender {
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
         for (TopolibNetwork.StateSnapshot snapshot : ClientStateCache.all()) {
-            if (snapshot.neighbors().isEmpty()) {
+            if (snapshot.connections().isEmpty()) {
                 continue;
             }
             Vec3 from = center(snapshot.pos());
-            for (int i = 0; i < snapshot.neighbors().size(); i++) {
-                Vec3 to = center(snapshot.neighbors().get(i));
+            for (int i = 0; i < snapshot.connections().size(); i++) {
+                Vec3 to = center(snapshot.connections().get(i).other());
                 LevelRenderer.renderLineBox(pose, lines,
                         beam(from, to), 0.32F, 0.72F, 1.0F, 0.85F);
             }

@@ -35,8 +35,8 @@ public final class TopolibNetwork {
     private static final int ID_ACTION_RESULT = 3;
     private static final int ID_SETTINGS_UPDATE = 4;
 
-    /** 单次快照最多携带多少个邻居位置；防止大网络把包撑爆。 */
-    static final int MAX_NEIGHBORS = 32;
+    /** 单次快照最多携带多少条连接；防止大网络把包撑爆。 */
+    static final int MAX_CONNECTIONS = 32;
 
     /** 操作距离上限（格）。超过就拒绝，防止远程改别人的网络。 */
     private static final double MAX_REACH = 8.0D;
@@ -185,10 +185,18 @@ public final class TopolibNetwork {
     }
 
     /** 服务端推送的某个位置的状态快照。 */
+    /** 一条连接：对端位置、方向、对端类型。方向取值见 {@link #DIR_OUT} 等。 */
+    public record Link(NodePos other, int direction, String typeId) {
+    }
+
+    public static final int DIR_OUT = 0;
+    public static final int DIR_IN = 1;
+    public static final int DIR_BOTH = 2;
+
     public record StateSnapshot(NodePos pos, String typeId, long networkId,
                                 long buffer, long capacity, int links,
                                 boolean enabled, int rate,
-                                java.util.List<NodePos> neighbors) {
+                                java.util.List<Link> connections) {
 
         static void encode(StateSnapshot message, FriendlyByteBuf buffer) {
             writePos(buffer, message.pos);
@@ -199,10 +207,13 @@ public final class TopolibNetwork {
             buffer.writeVarInt(message.links);
             buffer.writeBoolean(message.enabled);
             buffer.writeVarInt(message.rate);
-            java.util.List<NodePos> neighbors = message.neighbors;
-            buffer.writeVarInt(neighbors.size());
-            for (int i = 0; i < neighbors.size(); i++) {
-                writePos(buffer, neighbors.get(i));
+            java.util.List<Link> connections = message.connections;
+            buffer.writeVarInt(connections.size());
+            for (int i = 0; i < connections.size(); i++) {
+                Link link = connections.get(i);
+                writePos(buffer, link.other());
+                buffer.writeByte(link.direction());
+                buffer.writeUtf(link.typeId());
             }
         }
 
@@ -215,13 +226,16 @@ public final class TopolibNetwork {
             int links = buffer.readVarInt();
             boolean enabled = buffer.readBoolean();
             int rate = buffer.readVarInt();
-            int count = Math.min(buffer.readVarInt(), MAX_NEIGHBORS);
-            java.util.List<NodePos> neighbors = new java.util.ArrayList<NodePos>(count);
+            int count = Math.min(buffer.readVarInt(), MAX_CONNECTIONS);
+            java.util.List<Link> connections = new java.util.ArrayList<Link>(count);
             for (int i = 0; i < count; i++) {
-                neighbors.add(readPos(buffer));
+                NodePos other = readPos(buffer);
+                int direction = buffer.readByte();
+                String otherType = buffer.readUtf();
+                connections.add(new Link(other, direction, otherType));
             }
             return new StateSnapshot(pos, typeId, networkId, stored, capacity, links,
-                    enabled, rate, neighbors);
+                    enabled, rate, connections);
         }
 
         static void handle(StateSnapshot message, Supplier<NetworkEvent.Context> supplier) {
@@ -353,10 +367,22 @@ public final class TopolibNetwork {
         }
         Network network = topology.networkAt(pos);
         com.bandybus.topolib.api.NodeSettings settings = topology.settingsAt(pos);
-        java.util.List<com.bandybus.topolib.graph.Edge<NodePos>> out = topology.linksFrom(pos);
-        java.util.List<NodePos> neighbors = new java.util.ArrayList<NodePos>();
-        for (int i = 0; i < out.size() && neighbors.size() < MAX_NEIGHBORS; i++) {
-            neighbors.add(out.get(i).to);
+        java.util.List<NodePos> successors = topology.successorsOf(pos);
+        java.util.List<NodePos> predecessors = topology.predecessorsOf(pos);
+        java.util.TreeSet<NodePos> all = new java.util.TreeSet<NodePos>();
+        all.addAll(successors);
+        all.addAll(predecessors);
+        java.util.List<Link> connections = new java.util.ArrayList<Link>();
+        for (NodePos other : all) {
+            if (connections.size() >= MAX_CONNECTIONS) {
+                break;
+            }
+            boolean out = successors.contains(other);
+            boolean in = predecessors.contains(other);
+            int direction = out && in ? DIR_BOTH : out ? DIR_OUT : DIR_IN;
+            com.bandybus.topolib.api.NodeType otherType = topology.typeAt(other);
+            connections.add(new Link(other, direction,
+                    otherType == null ? "" : otherType.id().toString()));
         }
         return new StateSnapshot(pos, type.toString(),
                 network == null ? -1L : network.id().value(),
@@ -365,6 +391,6 @@ public final class TopolibNetwork {
                 topology.linksFrom(pos).size(),
                 settings != null && settings.enabled(),
                 settings == null ? 0 : settings.rate(),
-                neighbors);
+                connections);
     }
 }

@@ -354,6 +354,31 @@ public final class Topology {
         return graph.outEdges(pos);
     }
 
+    /**
+     * 从该位置出发能找到的邻居（去重、按位置排序）。
+     *
+     * <p>界面需要把"输出 / 输入 / 互联"分开显示，所以这里把出边与入边分开暴露，
+     * 由调用方合并判定方向。核心层不替界面决定怎么展示。</p>
+     */
+    public List<NodePos> successorsOf(NodePos pos) {
+        if (pos == null || !states.containsKey(pos)) {
+            return Collections.emptyList();
+        }
+        List<NodePos> values = new ArrayList<NodePos>(graph.successors(pos));
+        Collections.sort(values);
+        return values;
+    }
+
+    /** 能到达该位置的邻居（去重、按位置排序）。 */
+    public List<NodePos> predecessorsOf(NodePos pos) {
+        if (pos == null || !states.containsKey(pos)) {
+            return Collections.emptyList();
+        }
+        List<NodePos> values = new ArrayList<NodePos>(graph.predecessors(pos));
+        Collections.sort(values);
+        return values;
+    }
+
     private boolean removeEdges(NodePos a, NodePos b) {
         boolean removed = false;
         List<Edge<NodePos>> forward = graph.edgesBetween(a, b);
