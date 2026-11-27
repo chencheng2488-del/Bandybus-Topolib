@@ -142,7 +142,6 @@ final class TestSupport {
 
     /** 内存版世界：位置 → 容器。 */
     static final class TestWorld implements WorldAccess {
-
         final Map<NodePos, ResourceStorage> storages = new LinkedHashMap<NodePos, ResourceStorage>();
 
         TestStorage put(NodePos pos, TestStorage storage) {
@@ -163,6 +162,30 @@ final class TestSupport {
         @Override
         public ResourceStorage storageAt(NodePos pos) {
             return storages.get(pos);
+        }
+    }
+
+    /** 内存版存储：严格按契约整块读、整块写，写入时复制。 */
+    static final class MemoryStore implements DataStore {
+
+        final Map<String, com.bandybus.topolib.api.DataView> data =
+                new LinkedHashMap<String, com.bandybus.topolib.api.DataView>();
+        boolean dirty;
+
+        @Override
+        public com.bandybus.topolib.api.DataView load(String name) {
+            com.bandybus.topolib.api.DataView view = data.get(name);
+            return view == null ? null : view.copy();
+        }
+
+        @Override
+        public void save(String name, com.bandybus.topolib.api.DataView view) {
+            data.put(name, view.copy());
+        }
+
+        @Override
+        public void markDirty() {
+            dirty = true;
         }
     }
 }

@@ -3,6 +3,8 @@ package com.bandybus.topolib.core;
 import com.bandybus.topolib.api.ConnectDirection;
 import com.bandybus.topolib.api.ConnectPolicy;
 import com.bandybus.topolib.api.ConnectResult;
+import com.bandybus.topolib.api.DataView;
+import com.bandybus.topolib.api.MemoryDataView;
 import com.bandybus.topolib.api.NodeFilter;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeRole;
@@ -12,6 +14,7 @@ import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.api.NetworkId;
 import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.ResourceStorage;
+import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.graph.Edge;
 import com.bandybus.topolib.graph.EdgeAttrs;
 import com.bandybus.topolib.graph.SimpleGraph;
@@ -300,6 +303,18 @@ public final class Topology {
         return !graph.edgesBetween(a, b).isEmpty() || !graph.edgesBetween(b, a).isEmpty();
     }
 
+    /**
+     * 从该节点指出的全部连接。
+     *
+     * <p>给界面与命令用：它们需要看到方向与边属性，而不只是"连没连"。</p>
+     */
+    public List<Edge<NodePos>> linksFrom(NodePos pos) {
+        if (pos == null || !states.containsKey(pos)) {
+            return Collections.emptyList();
+        }
+        return graph.outEdges(pos);
+    }
+
     private boolean removeEdges(NodePos a, NodePos b) {
         boolean removed = false;
         List<Edge<NodePos>> forward = graph.edgesBetween(a, b);
@@ -551,6 +566,422 @@ public final class Topology {
         }
         return result;
     }
+
+    // ------------------------------------------------------------------ 持久化
+
+    /** 当前存档格式版本。 */
+    public static final int DATA_VERSION = 1;
+
+    private static final String KEY_DATA_VERSION = "dataVersion";
+    private static final String KEY_NEXT_NETWORK = "nextNetworkId";
+    private static final String KEY_NODES = "nodes";
+    private static final String KEY_LINKS = "links";
+    private static final String KEY_NETWORKS = "networks";
+    private static final String KEY_TYPE = "type";
+    private static final String KEY_DIM = "dim";
+    private static final String KEY_X = "x";
+    private static final String KEY_Y = "y";
+    private static final String KEY_Z = "z";
+    private static final String KEY_OWNER = "owner";
+    private static final String KEY_NETWORK_ID = "network";
+    private static final String KEY_SETTINGS = "settings";
+    private static final String KEY_FROM = "from";
+    private static final String KEY_TO = "to";
+    private static final String KEY_ID = "id";
+    private static final String KEY_NAME = "name";
+    private static final String KEY_BUFFER = "buffer";
+    private static final String KEY_CAPACITY = "capacity";
+    private static final String KEY_PRIORITY = "priority";
+    private static final String KEY_EDGE_CAPACITY = "edgeCapacity";
+    private static final String KEY_EDGE_RATE = "edgeRateLimit";
+    private static final String KEY_EDGE_LATENCY = "edgeLatency";
+    private static final String KEY_EDGE_LOSS = "edgeLoss";
+    private static final String KEY_EDGE_PRIORITY = "edgePriority";
+    private static final String KEY_EDGE_TIER = "edgeTier";
+    private static final String KEY_EDGE_AUTO = "auto";
+    private static final String KEY_EDGE_ENABLED = "enabled";
+
+    /** 上一次读入或写出的根数据，用于保留引擎不认识的字段。 */
+    private DataView rawRoot;
+
+    /**
+     * 把当前状态写入存储。
+     *
+     * <p><b>未知字段保留</b>：以上次读入的数据为底本重写，引擎不认识的顶层键、
+     * 条目内字段、以及类型未注册而没能加载的节点/连接/网络都会被原样写回。
+     * 这条是设计不变量 I6 的要求——一次版本升级不该把玩家的数据洗掉。</p>
+     */
+    public void saveTo(DataStore store, String name) {
+        if (store == null) {
+            throw new NullPointerException("store 不能为 null");
+        }
+        if (name == null) {
+            throw new NullPointerException("name 不能为 null");
+        }
+        DataView previousRoot = rawRoot;
+        DataView root = previousRoot == null ? new MemoryDataView() : previousRoot.copy();
+        root.remove(KEY_NODES);
+        root.remove(KEY_LINKS);
+        root.remove(KEY_NETWORKS);
+        root.putInt(KEY_DATA_VERSION, DATA_VERSION);
+        root.putLong(KEY_NEXT_NETWORK, nextNetworkId);
+
+        List<NodePos> sorted = sortedStates();
+        Set<String> writtenNodes = new LinkedHashSet<String>();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            NodeState state = states.get(pos);
+            String key = keyOf(pos);
+            writtenNodes.add(key);
+            DataView entry = root.appendChild(KEY_NODES);
+            copyUnknownFields(previousRoot, KEY_NODES, nodeMatcher(pos), nodeKeyExtractor, entry);
+            entry.putString(KEY_TYPE, state.type().id().toString());
+            writePos(entry, pos);
+            if (state.owner() != null) {
+                entry.putString(KEY_OWNER, state.owner().toString());
+            } else {
+                entry.remove(KEY_OWNER);
+            }
+            NetworkId networkId = assignment.get(pos);
+            entry.putLong(KEY_NETWORK_ID, networkId == null ? -1L : networkId.value());
+            DataView settingsView = entry.child(KEY_SETTINGS);
+            if (settingsView == null) {
+                settingsView = entry.createChild(KEY_SETTINGS);
+            }
+            state.settings().writeTo(settingsView);
+        }
+        appendUnknownEntries(root, previousRoot, KEY_NODES, writtenNodes, nodeKeyExtractor);
+
+        Set<String> writtenLinks = new LinkedHashSet<String>();
+        for (int i = 0; i < sorted.size(); i++) {
+            List<Edge<NodePos>> edges = graph.outEdges(sorted.get(i));
+            for (int e = 0; e < edges.size(); e++) {
+                Edge<NodePos> edge = edges.get(e);
+                String key = keyOf(edge.from) + '>' + keyOf(edge.to);
+                writtenLinks.add(key);
+                DataView entry = root.appendChild(KEY_LINKS);
+                copyUnknownFields(previousRoot, KEY_LINKS, linkMatcher(edge.from, edge.to),
+                        linkKeyExtractor, entry);
+                DataView from = entry.child(KEY_FROM);
+                if (from == null) {
+                    from = entry.createChild(KEY_FROM);
+                }
+                writePos(from, edge.from);
+                DataView to = entry.child(KEY_TO);
+                if (to == null) {
+                    to = entry.createChild(KEY_TO);
+                }
+                writePos(to, edge.to);
+                writeAttrs(entry, edge.attrs);
+            }
+        }
+        appendUnknownEntries(root, previousRoot, KEY_LINKS, writtenLinks, linkKeyExtractor);
+
+        Set<String> writtenNetworks = new LinkedHashSet<String>();
+        List<NetworkId> ids = sortedNetworkIds();
+        for (int i = 0; i < ids.size(); i++) {
+            NetworkId id = ids.get(i);
+            Network network = networks.get(id);
+            writtenNetworks.add(Long.toString(id.value()));
+            DataView entry = root.appendChild(KEY_NETWORKS);
+            copyUnknownFields(previousRoot, KEY_NETWORKS, networkMatcher(id),
+                    networkKeyExtractor, entry);
+            entry.putLong(KEY_ID, id.value());
+            if (network.displayName() != null) {
+                entry.putString(KEY_NAME, network.displayName());
+            } else {
+                entry.remove(KEY_NAME);
+            }
+            if (network.owner() != null) {
+                entry.putString(KEY_OWNER, network.owner().toString());
+            } else {
+                entry.remove(KEY_OWNER);
+            }
+            entry.putLong(KEY_BUFFER, network.buffer());
+            entry.putLong(KEY_CAPACITY, network.capacity());
+            entry.putInt(KEY_PRIORITY, network.priority());
+        }
+        appendUnknownEntries(root, previousRoot, KEY_NETWORKS, writtenNetworks, networkKeyExtractor);
+
+        rawRoot = root.copy();
+        store.save(name, root);
+        store.markDirty();
+    }
+
+    /**
+     * 从存储读取。
+     *
+     * @return 存储里没有数据时返回 {@code false}
+     * @throws IllegalStateException 存档版本高于代码版本（拒绝硬读），
+     *                               或存档里引用了未注册的节点类型
+     */
+    public boolean loadFrom(DataStore store, String name) {
+        if (store == null) {
+            throw new NullPointerException("store 不能为 null");
+        }
+        if (name == null) {
+            throw new NullPointerException("name 不能为 null");
+        }
+        DataView root = store.load(name);
+        if (root == null) {
+            return false;
+        }
+        int version = root.getInt(KEY_DATA_VERSION, 0);
+        if (version > DATA_VERSION) {
+            throw new IllegalStateException("存档格式版本 " + version
+                    + " 高于本代码支持的 " + DATA_VERSION + "，拒绝读取以免损坏数据");
+        }
+        // 版本 0 与 1 布局相同（0 是本字段出现之前写下的初版），无需搬运。
+
+        resetState();
+        rawRoot = root.copy();
+        nextNetworkId = Math.max(0L, root.getLong(KEY_NEXT_NETWORK, 0L));
+
+        List<DataView> nodeEntries = root.children(KEY_NODES);
+        for (int i = 0; i < nodeEntries.size(); i++) {
+            DataView entry = nodeEntries.get(i);
+            NodePos pos = readPos(entry);
+            TypeId typeId = TypeId.parse(entry.getString(KEY_TYPE, ""));
+            NodeType type = types.get(typeId);
+            if (type == null) {
+                // 类型没注册：跳过，但保存时会原样写回，不丢玩家数据
+                continue;
+            }
+            NodeSettings nodeSettings = entry.child(KEY_SETTINGS) == null
+                    ? type.defaultSettings()
+                    : NodeSettings.readFrom(entry.child(KEY_SETTINGS));
+            UUID owner = parseUuid(entry.getString(KEY_OWNER, null));
+            long networkId = entry.getLong(KEY_NETWORK_ID, -1L);
+            states.put(pos, new NodeState(pos, type, nodeSettings, owner));
+            graph.addNode(pos);
+            if (networkId >= 0L) {
+                assignment.put(pos, NetworkId.of(networkId));
+                nextNetworkId = Math.max(nextNetworkId, networkId + 1L);
+            }
+        }
+
+        List<DataView> linkEntries = root.children(KEY_LINKS);
+        for (int i = 0; i < linkEntries.size(); i++) {
+            DataView entry = linkEntries.get(i);
+            DataView fromView = entry.child(KEY_FROM);
+            DataView toView = entry.child(KEY_TO);
+            if (fromView == null || toView == null) {
+                continue;
+            }
+            NodePos from = readPos(fromView);
+            NodePos to = readPos(toView);
+            if (!states.containsKey(from) || !states.containsKey(to)) {
+                continue;
+            }
+            graph.addEdge(from, to, readAttrs(entry));
+        }
+
+        List<DataView> networkEntries = root.children(KEY_NETWORKS);
+        for (int i = 0; i < networkEntries.size(); i++) {
+            DataView entry = networkEntries.get(i);
+            long id = entry.getLong(KEY_ID, -1L);
+            if (id < 0L) {
+                continue;
+            }
+            Network network = Network.restore(NetworkId.of(id),
+                    entry.getString(KEY_NAME, null),
+                    parseUuid(entry.getString(KEY_OWNER, null)),
+                    entry.getLong(KEY_BUFFER, 0L),
+                    entry.getLong(KEY_CAPACITY, settings.networkCapacity()),
+                    entry.getInt(KEY_PRIORITY, 0));
+            networks.put(network.id(), network);
+            nextNetworkId = Math.max(nextNetworkId, id + 1L);
+        }
+
+        reconcile();
+        return true;
+    }
+
+    private void resetState() {
+        states.clear();
+        graph.clear();
+        networks.clear();
+        assignment.clear();
+        nextNetworkId = 0L;
+        rawRoot = null;
+    }
+
+    private static String keyOf(NodePos pos) {
+        return pos.dimension() + "|" + pos.x() + "|" + pos.y() + "|" + pos.z();
+    }
+
+    private static void writePos(DataView target, NodePos pos) {
+        target.putString(KEY_DIM, pos.dimension().toString());
+        target.putInt(KEY_X, pos.x());
+        target.putInt(KEY_Y, pos.y());
+        target.putInt(KEY_Z, pos.z());
+    }
+
+    private static NodePos readPos(DataView source) {
+        TypeId dimension = TypeId.parse(source.getString(KEY_DIM, ""));
+        return new NodePos(dimension,
+                source.getInt(KEY_X, 0), source.getInt(KEY_Y, 0), source.getInt(KEY_Z, 0));
+    }
+
+    private static UUID parseUuid(String text) {
+        if (text == null || text.isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(text);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalStateException("存档里的 UUID 非法：" + text, exception);
+        }
+    }
+
+    private static void writeAttrs(DataView target, EdgeAttrs attrs) {
+        target.putLong(KEY_EDGE_CAPACITY, attrs.capacity);
+        target.putLong(KEY_EDGE_RATE, attrs.rateLimit);
+        target.putInt(KEY_EDGE_LATENCY, attrs.latencyTicks);
+        target.putInt(KEY_EDGE_LOSS, attrs.lossBasisPoints);
+        target.putInt(KEY_EDGE_PRIORITY, attrs.priority);
+        target.putInt(KEY_EDGE_TIER, attrs.tier);
+        target.putBoolean(KEY_EDGE_AUTO, attrs.auto);
+        target.putBoolean(KEY_EDGE_ENABLED, attrs.enabled);
+    }
+
+    private static EdgeAttrs readAttrs(DataView source) {
+        return new EdgeAttrs(
+                source.getLong(KEY_EDGE_CAPACITY, 0L),
+                source.getLong(KEY_EDGE_RATE, 0L),
+                source.getInt(KEY_EDGE_LATENCY, 0),
+                source.getInt(KEY_EDGE_LOSS, 0),
+                source.getInt(KEY_EDGE_PRIORITY, 0),
+                source.getInt(KEY_EDGE_TIER, 0),
+                source.getBoolean(KEY_EDGE_AUTO, false),
+                source.getBoolean(KEY_EDGE_ENABLED, true));
+    }
+
+    private static DataView findChild(DataView root, String listKey,
+                                      java.util.function.Predicate<DataView> matcher) {
+        if (root == null) {
+            return null;
+        }
+        List<DataView> children = root.children(listKey);
+        for (int i = 0; i < children.size(); i++) {
+            if (matcher.test(children.get(i))) {
+                return children.get(i);
+            }
+        }
+        return null;
+    }
+
+    private static void copyUnknownFields(DataView previousRoot, String listKey,
+                                          java.util.function.Predicate<DataView> matcher,
+                                          java.util.function.Function<DataView, String> keyExtractor,
+                                          DataView target) {
+        DataView previous = findChild(previousRoot, listKey, matcher);
+        if (previous == null) {
+            return;
+        }
+        String[] keys = previous.keys();
+        for (int i = 0; i < keys.length; i++) {
+            target.copyKey(previous, keys[i]);
+        }
+    }
+
+    private static void appendUnknownEntries(DataView root, DataView previousRoot, String listKey,
+                                             Set<String> written,
+                                             java.util.function.Function<DataView, String> keyExtractor) {
+        if (previousRoot == null) {
+            return;
+        }
+        List<DataView> children = previousRoot.children(listKey);
+        for (int i = 0; i < children.size(); i++) {
+            DataView child = children.get(i);
+            String key = keyExtractor.apply(child);
+            if (key != null && written.contains(key)) {
+                continue;
+            }
+            DataView entry = root.appendChild(listKey);
+            String[] keys = child.keys();
+            for (int k = 0; k < keys.length; k++) {
+                entry.copyKey(child, keys[k]);
+            }
+        }
+    }
+
+    private static final java.util.function.Predicate<DataView> nodeMatcher(final NodePos expected) {
+        return new java.util.function.Predicate<DataView>() {
+            @Override
+            public boolean test(DataView candidate) {
+                try {
+                    return readPos(candidate).equals(expected);
+                } catch (RuntimeException exception) {
+                    return false;
+                }
+            }
+        };
+    }
+
+    private static final java.util.function.Predicate<DataView> linkMatcher(
+            final NodePos from, final NodePos to) {
+        return new java.util.function.Predicate<DataView>() {
+            @Override
+            public boolean test(DataView candidate) {
+                try {
+                    DataView fromView = candidate.child(KEY_FROM);
+                    DataView toView = candidate.child(KEY_TO);
+                    return fromView != null && toView != null
+                            && readPos(fromView).equals(from) && readPos(toView).equals(to);
+                } catch (RuntimeException exception) {
+                    return false;
+                }
+            }
+        };
+    }
+
+    private static final java.util.function.Predicate<DataView> networkMatcher(final NetworkId id) {
+        return new java.util.function.Predicate<DataView>() {
+            @Override
+            public boolean test(DataView candidate) {
+                return candidate.getLong(KEY_ID, -1L) == id.value();
+            }
+        };
+    }
+
+    private static final java.util.function.Function<DataView, String> nodeKeyExtractor =
+            new java.util.function.Function<DataView, String>() {
+                @Override
+                public String apply(DataView entry) {
+                    try {
+                        return keyOf(readPos(entry));
+                    } catch (RuntimeException exception) {
+                        return null;
+                    }
+                }
+            };
+
+    private static final java.util.function.Function<DataView, String> linkKeyExtractor =
+            new java.util.function.Function<DataView, String>() {
+                @Override
+                public String apply(DataView entry) {
+                    try {
+                        DataView fromView = entry.child(KEY_FROM);
+                        DataView toView = entry.child(KEY_TO);
+                        if (fromView == null || toView == null) {
+                            return null;
+                        }
+                        return keyOf(readPos(fromView)) + '>' + keyOf(readPos(toView));
+                    } catch (RuntimeException exception) {
+                        return null;
+                    }
+                }
+            };
+
+    private static final java.util.function.Function<DataView, String> networkKeyExtractor =
+            new java.util.function.Function<DataView, String>() {
+                @Override
+                public String apply(DataView entry) {
+                    long id = entry.getLong(KEY_ID, -1L);
+                    return id < 0L ? null : Long.toString(id);
+                }
+            };
 
     // ------------------------------------------------------------------ 内部
 

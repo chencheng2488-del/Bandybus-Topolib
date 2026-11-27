@@ -235,6 +235,22 @@ public final class MemoryDataView implements DataView {
         return list == null ? 0 : list.size();
     }
 
+    @Override
+    public void copyKey(DataView source, String key) {
+        if (source == null || key == null) {
+            return;
+        }
+        if (!(source instanceof MemoryDataView)) {
+            throw new IllegalArgumentException("只能从 MemoryDataView 复制，实际是 "
+                    + source.getClass().getName());
+        }
+        MemoryDataView memory = (MemoryDataView) source;
+        if (!memory.values.containsKey(key)) {
+            return;
+        }
+        values.put(key, deepCopy(memory.values.get(key)));
+    }
+
     // ------------------------------------------------------------------ 内部
 
     @SuppressWarnings("unchecked")

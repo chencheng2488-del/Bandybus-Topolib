@@ -76,4 +76,19 @@ public interface DataView {
 
     /** 子节点列表长度；不存在返回 0。 */
     int childCount(String key);
+
+    /**
+     * 从另一个视图复制某个键，保留其原始类型。
+     *
+     * <p>这是"保留未知字段"的基础：引擎不认识的字段必须原样写回，而引擎无法知道
+     * 那些字段是什么类型，所以只能由实现按自己的类型系统整键复制。</p>
+     *
+     * <p>约定只在同一种实现之间复制（{@code MemoryDataView} 对 {@code MemoryDataView}、
+     * NBT 适配层对 NBT 适配层）。跨实现复制会抛 {@link IllegalArgumentException}——
+     * 静默丢字段比报错更难查。</p>
+     *
+     * @param source 源视图；为 {@code null} 时什么也不做
+     * @param key    要复制的键；源里不存在时什么也不做
+     */
+    void copyKey(DataView source, String key);
 }
