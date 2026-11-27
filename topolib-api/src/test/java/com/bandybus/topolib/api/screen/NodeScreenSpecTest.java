@@ -63,6 +63,23 @@ class NodeScreenSpecTest {
     }
 
     @Test
+    void tripleExpandsToThreeKeys() {
+        FieldSpec range = FieldSpec.integerTriple("range", LocalizedText.literal("范围"), 0, 8);
+        assertEquals(3, range.keys().size());
+        assertEquals("rangeX", range.keys().get(0));
+        assertEquals("rangeY", range.keys().get(1));
+        assertEquals("rangeZ", range.keys().get(2));
+        assertEquals(FieldSpec.Kind.INTEGER_TRIPLE, range.kind());
+    }
+
+    @Test
+    void tripleCollidesWithIndividualKey() {
+        assertThrows(IllegalArgumentException.class, () -> NodeScreenSpec.builder()
+                .field(FieldSpec.integer("rangeX", LocalizedText.literal("x"), 0, 8))
+                .field(FieldSpec.integerTriple("range", LocalizedText.literal("范围"), 0, 8)));
+    }
+
+    @Test
     void equalityIsByContent() {
         NodeScreenSpec first = NodeScreenSpec.builder()
                 .field(FieldSpec.toggle("a", LocalizedText.literal("A"))).build();

@@ -74,9 +74,13 @@ public final class NodeScreenSpec {
             if (field == null) {
                 throw new NullPointerException("field 不能为 null");
             }
+            // 三连字段会展开成三个键，重复检查要按展开后的键做，
+            // 否则 rangeX 与 triple("range") 会同时存在而没人发现。
             for (int i = 0; i < fields.size(); i++) {
-                if (fields.get(i).key().equals(field.key())) {
-                    throw new IllegalArgumentException("字段 key 重复：" + field.key());
+                for (String existing : fields.get(i).keys()) {
+                    if (field.keys().contains(existing)) {
+                        throw new IllegalArgumentException("字段 key 重复：" + existing);
+                    }
                 }
             }
             fields.add(field);

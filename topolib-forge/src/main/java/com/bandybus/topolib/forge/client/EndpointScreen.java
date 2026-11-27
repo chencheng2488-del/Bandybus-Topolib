@@ -85,6 +85,18 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 box.setFilter(text -> text.isEmpty() || text.matches("-?\\d{0,8}"));
                 addRenderableWidget(box);
                 boxes.put(field.key(), box);
+            } else if (field.kind() == FieldSpec.Kind.INTEGER_TRIPLE) {
+                // 一行三个框：X / Y / Z 共用一个标签，和真实界面一致
+                List<String> keys = field.keys();
+                for (int k = 0; k < keys.size(); k++) {
+                    EditBox box = new EditBox(font,
+                            leftPos + 108 + k * 38, topPos + settingsY + slot * 18,
+                            34, 14, Component.empty());
+                    box.setMaxLength(4);
+                    box.setFilter(text -> text.isEmpty() || text.matches("-?\\d{0,3}"));
+                    addRenderableWidget(box);
+                    boxes.put(keys.get(k), box);
+                }
             } else {
                 toggles.add(field);
             }

@@ -45,14 +45,10 @@ public final class TestNodes {
                                 LocalizedText.literal("Enabled")))
                         .field(com.bandybus.topolib.api.screen.FieldSpec.integer("rate",
                                 LocalizedText.literal("Rate"), 0, 10000))
-                        .field(com.bandybus.topolib.api.screen.FieldSpec.integer("rangeX",
-                                LocalizedText.literal("Range X"), 0, 8))
-                        .field(com.bandybus.topolib.api.screen.FieldSpec.integer("rangeY",
-                                LocalizedText.literal("Range Y"), 0, 8))
-                        .field(com.bandybus.topolib.api.screen.FieldSpec.integer("rangeZ",
-                                LocalizedText.literal("Range Z"), 0, 8))
-                        .field(com.bandybus.topolib.api.screen.FieldSpec.integer("offsetX",
-                                LocalizedText.literal("Offset X"), -8, 8))
+                        .field(com.bandybus.topolib.api.screen.FieldSpec.integerTriple("range",
+                                LocalizedText.literal("Range"), 0, 8))
+                        .field(com.bandybus.topolib.api.screen.FieldSpec.integerTriple("offset",
+                                LocalizedText.literal("Offset"), -8, 8))
                         .field(com.bandybus.topolib.api.screen.FieldSpec.toggle("showRange",
                                 LocalizedText.literal("Show range")))
                         .build())
