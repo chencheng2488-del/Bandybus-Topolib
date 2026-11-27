@@ -20,8 +20,17 @@ public final class TopolibMod {
 
     public static final String MOD_ID = "bandybus_topolib";
 
+    /**
+     * Forge 1.20.1 要求 {@code @Mod} 类有无参构造器。
+     *
+     * <p>不要改成 {@code TopolibMod(IEventBus)}：那是 NeoForge 1.20.4+ 的行为，
+     * 在 1.20.1 上编译能过、启动时直接 {@code NoSuchMethodException} 崩溃。</p>
+     */
+    @SuppressWarnings("removal")
     public TopolibMod() {
         com.bandybus.topolib.forge.net.TopolibNetwork.register();
+        com.bandybus.topolib.forge.item.TopolibItems.register(
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStopping);

@@ -1,0 +1,28 @@
+{
+  "item.bandybus_topolib.linker": "拓扑链接器",
+
+  "topolib.linker.not_ready": "拓扑引擎尚未就绪",
+  "topolib.linker.not_a_node": "这个方块不是节点",
+  "topolib.linker.selected": "已选择 %s —— 右键另一个节点完成连接",
+  "topolib.linker.cancelled": "已取消选择",
+  "topolib.linker.nothing_selected": "当前没有选择",
+  "topolib.linker.same_node": "不能把节点连到它自己",
+  "topolib.linker.connected": "已连接 %s ↔ %s",
+  "topolib.linker.rejected": "连接被拒绝：%s",
+
+  "topolib.result.ok": "成功",
+  "topolib.result.already": "已经连过了",
+  "topolib.result.same_node": "同一个节点",
+  "topolib.result.invalid_node": "不是节点",
+  "topolib.result.invalid_pair": "这两种类型不能连",
+  "topolib.result.filtered": "被过滤器拦下",
+  "topolib.result.resource_mismatch": "资源类型不同",
+  "topolib.result.dimension_mismatch": "不在同一维度",
+  "topolib.result.strong_source_limit": "网络里已经有无限源了",
+  "topolib.result.limit_reached": "网络节点数已到上限",
+  "topolib.result.disconnected": "已断开",
+  "topolib.result.not_linked": "本来就没有连接",
+  "topolib.result.too_far": "距离太远",
+  "topolib.result.not_ready": "引擎未就绪",
+  "topolib.result.unknown": "未知结果"
+}

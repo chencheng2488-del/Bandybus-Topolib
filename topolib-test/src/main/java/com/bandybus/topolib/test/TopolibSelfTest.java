@@ -118,6 +118,12 @@ public final class TopolibSelfTest {
 
         // 7. 物品视图（IItemHandler → ResourceStorage）
         failures += itemScenario();
+
+        // 8. 链接器物品是否真的注册进了注册表（DeferredRegister 与构造器注入的验证）
+        net.minecraft.world.item.Item linker = net.minecraftforge.registries.ForgeRegistries.ITEMS
+                .getValue(net.minecraft.resources.ResourceLocation.tryParse(
+                        "bandybus_topolib:linker"));
+        failures += check("linker_registered=" + (linker != null), linker != null);
         return failures;
     }
 

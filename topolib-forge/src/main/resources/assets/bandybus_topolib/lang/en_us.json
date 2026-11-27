@@ -1,0 +1,28 @@
+{
+  "item.bandybus_topolib.linker": "Topology Linker",
+
+  "topolib.linker.not_ready": "Topology engine is not ready yet",
+  "topolib.linker.not_a_node": "That block is not a node",
+  "topolib.linker.selected": "Selected %s — right-click another node to link",
+  "topolib.linker.cancelled": "Selection cleared",
+  "topolib.linker.nothing_selected": "Nothing was selected",
+  "topolib.linker.same_node": "Cannot link a node to itself",
+  "topolib.linker.connected": "Linked %s ↔ %s",
+  "topolib.linker.rejected": "Link rejected: %s",
+
+  "topolib.result.ok": "OK",
+  "topolib.result.already": "Already linked",
+  "topolib.result.same_node": "Same node",
+  "topolib.result.invalid_node": "Not a node",
+  "topolib.result.invalid_pair": "These types cannot be linked",
+  "topolib.result.filtered": "Blocked by a filter",
+  "topolib.result.resource_mismatch": "Different resources",
+  "topolib.result.dimension_mismatch": "Different dimensions",
+  "topolib.result.strong_source_limit": "Network already has an infinite source",
+  "topolib.result.limit_reached": "Network size limit reached",
+  "topolib.result.disconnected": "Disconnected",
+  "topolib.result.not_linked": "Not linked",
+  "topolib.result.too_far": "Too far away",
+  "topolib.result.not_ready": "Engine not ready",
+  "topolib.result.unknown": "Unknown result"
+}
