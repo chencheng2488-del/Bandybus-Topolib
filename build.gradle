@@ -1,0 +1,74 @@
+// BandyBus's Topolib —— 根构建脚本
+//
+// 核心三层（graph / api / core）必须是 Java 8 字节码：
+// 只有这样才能用同一份代码覆盖 Minecraft 1.7.10 到 26.x。
+// 适配层与加载器模块的 Java 版本跟随它们所服务的 Minecraft 版本。
+
+subprojects {
+    apply plugin: 'java-library'
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 8
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-Xlint:all' << '-Xlint:-options'
+    }
+
+    tasks.withType(Javadoc).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging {
+            events 'passed', 'skipped', 'failed'
+            exceptionFormat = 'full'
+        }
+        // 测试必须是确定性的：任何依赖随机性但没有固定 seed 的测试都视为缺陷
+        systemProperty 'java.awt.headless', 'true'
+    }
+}
+
+// 核心三层禁止依赖 Minecraft 与任何第三方库（设计文档不变量 I7 / I8 / I9 / I10）。
+tasks.register('verifyCorePurity') {
+    group = 'verification'
+    description = '检查核心模块不含 Minecraft / 加载器 / 第三方依赖'
+
+    def coreProjects = ['topolib-graph', 'topolib-api', 'topolib-core']
+    def offenders = []
+
+    doLast {
+        coreProjects.each { name ->
+            def dir = file("${name}/src/main/java")
+            if (!dir.exists()) {
+                return
+            }
+            dir.eachFileRecurse { file ->
+                if (!file.name.endsWith('.java')) {
+                    return
+                }
+                file.eachLine { line, number ->
+                    def trimmed = line.trim()
+                    if (!trimmed.startsWith('import ')) {
+                        return
+                    }
+                    def target = trimmed.substring('import '.length()).replace(';', '').trim()
+                    if (target.startsWith('net.minecraft.') ||
+                            target.startsWith('net.minecraftforge.') ||
+                            target.startsWith('net.neoforged.') ||
+                            target.startsWith('net.fabricmc.') ||
+                            !(target.startsWith('java.') || target.startsWith('javax.'))) {
+                        offenders << "${name}/${file.name}:${number}  ${target}"
+                    }
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("核心模块出现不允许的 import：\n" + offenders.join('\n'))
+        }
+        println '核心模块纯度检查通过'
+    }
+}

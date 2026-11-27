@@ -1,0 +1,16 @@
+// topolib-graph —— 纯 Java 8、零第三方依赖的图内核。
+//
+// 这一层不接触 Minecraft，也不接触任何加载器：
+// 它必须能在没有游戏的环境里独立编译、独立测试。
+
+import java.time.Duration
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+tasks.named('test') {
+    // 图算法测试是毫秒级的，给一个宽裕但明确的上限，防止死循环拖住 CI。
+    timeout = Duration.ofMinutes(5)
+}
