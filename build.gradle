@@ -39,19 +39,22 @@ subprojects {
 }
 
 // 核心三层禁止依赖 Minecraft 与任何第三方库（设计文档不变量 I7 / I8 / I9 / I10）。
+// 适配层反过来：允许 net.minecraft.*，但禁止任何加载器包——否则多加载器就无从谈起。
 tasks.register('verifyCorePurity') {
     group = 'verification'
-    description = '检查核心模块不含 Minecraft / 加载器 / 第三方依赖'
+    description = '检查核心模块不含 Minecraft / 加载器 / 第三方依赖，适配层不含加载器'
 
-    def coreProjects = ['topolib-graph', 'topolib-api', 'topolib-core']
+    def minecraftFree = ['topolib-graph', 'topolib-api', 'topolib-core']
+    def loaderFree = ['topolib-mc']
     def offenders = []
 
     doLast {
-        coreProjects.each { name ->
+        (minecraftFree + loaderFree).each { name ->
             def dir = file("${name}/src/main/java")
             if (!dir.exists()) {
                 return
             }
+            boolean allowsMinecraft = loaderFree.contains(name)
             dir.eachFileRecurse { file ->
                 if (!file.name.endsWith('.java')) {
                     return
@@ -64,15 +67,22 @@ tasks.register('verifyCorePurity') {
                     def target = trimmed.substring('import '.length()).replace(';', '').trim()
                     def ownPackage = target.startsWith('com.bandybus.topolib.')
                     def jdkPackage = target.startsWith('java.') || target.startsWith('javax.')
-                    if (!ownPackage && !jdkPackage) {
+                    def minecraftPackage = target.startsWith('net.minecraft.')
+                    def loaderPackage = target.startsWith('net.minecraftforge.')
+                            || target.startsWith('net.neoforged.')
+                            || target.startsWith('net.fabricmc.')
+                    boolean allowed = ownPackage || jdkPackage || loaderPackage == false && allowsMinecraft && minecraftPackage
+                    if (loaderPackage) {
+                        offenders << "${name}/${file.name}:${number}  ${target}  （加载器包：适配层与核心层都不允许）"
+                    } else if (!allowed) {
                         offenders << "${name}/${file.name}:${number}  ${target}"
                     }
                 }
             }
         }
         if (!offenders.isEmpty()) {
-            throw new GradleException("核心模块出现不允许的 import：\n" + offenders.join('\n'))
+            throw new GradleException("出现不允许的 import：\n" + offenders.join('\n'))
         }
-        println '核心模块纯度检查通过'
+        println '纯度检查通过：核心层无 Minecraft 依赖，适配层无加载器依赖'
     }
 }
