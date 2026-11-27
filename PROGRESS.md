@@ -14,12 +14,12 @@
 | `topolib-api` | graph | 8 | 值类型、角色、连接策略、过滤、设置 | 70 |
 | `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算、诊断、持久化 | 61 |
 | `topolib-mc` | core + MC | 17 | 类型转换、NBT 适配、SavedData、世界访问 | 24 |
-| `topolib-forge` | mc + Forge | 17 | 模组入口、注册、tick、命令 | 未开始 |
+| `topolib-forge` | mc + Forge | 17 | 模组入口、节点登记门面、tick 结算、命令 | 0（需实机） |
 | `topolib-client` | — | — | 通用界面、链接器、渲染 | 未开始 |
 
 **合计 247 个测试，全部通过。** 前三个模块零 Minecraft 依赖，由 `verifyCorePurity` 任务在构建时强制。
 
-进度：M0 完成、M1 完成、M2 完成一半（适配层完成，加载器层未开始）。
+进度：M0 完成、M1 完成、**M2 完成**（适配层有测试；加载器层只做到编译通过）。
 
 ---
 
@@ -76,6 +76,15 @@ cd libraries\Topolib
 | **`legacyforge` 把 MC 放 `compileOnly`** | 测试编译看不到 `CompoundTag` / `Component` | `sourceSets.test.compileClasspath += main.compileClasspath` |
 | **纯度检查规则要放行自家包** | 第一版把 `com.bandybus.topolib.*` 也判成违规 | 允许 `java.*` / `javax.*` / 自家包，其余一律拦 |
 | **纯度检查必须自检** | 规则写错时它会"永远通过" | 用故意违规的探针验证它确实会失败，再删掉探针 |
+| **新模块要记得 `include`** | 加 `topolib-forge` 时忘了改 `settings.gradle`，Gradle 直接报"项目不存在" | 新增模块先改 `settings.gradle` |
+| **MC 模块的插件要写在模块里** | 根脚本不能统一加 `legacyforge` | 每个接触 MC 的模块各自 `plugins { id 'net.neoforged.moddev.legacyforge' }` |
+
+### 3.5 跨维度
+
+| 坑 | 表现 | 正确做法 |
+|---|---|---|
+| **跨维度连接没人拦** | M1 的 `connect` 只查了自连和资源类型，不同维度的节点能连成一张网 | `connect` 增加维度检查，返回 `DIMENSION_MISMATCH`；v0.1 明确不支持跨维度 |
+| **单维度世界访问器** | 最初按 `ServerLevel` 写访问器，另一维度的节点在结算时取不到容器、被当成失效注销 | 访问器必须是<b>跨维度</b>的：`ServerWorldAccess` 按维度路由到对应 `ServerLevel` |
 
 ### 3.4 测试设计
 
@@ -102,12 +111,13 @@ cd libraries\Topolib
 
 ## 五、已知限制
 
+- **`topolib-forge` 只做到编译通过**：模组入口、事件订阅、tick 结算、命令都写好了，但**没有实机验证**。事件总线注册、命令树、`SavedData` 落盘时机这些都需要 gametest 或实机才能确认。
 - **只做了直供**：同一网络内 `OFFER` 送 `ACCEPT` / `STORE`。无线缓冲（`WIRELESS_TX` / `WIRELESS_RX`）与 `RELAY` 只有角色定义，没有传输行为。
 - **网络协调是全量重算**：每次结构变更 `O(节点数)`。正确性优先，性能等有压力再说。
 - **边表只增不减**：删除靠失效标记，长时间高频增删会让边表缓慢增长。
 - **`split` 的成员表维护是 `O(旧分量)`**：桥被删时才触发。
 - **没有性能基准**：设计文档里的 p99 门槛还没实测。
-- **`topolib-forge` 未开始**：模组入口、注册、网络包、命令都还没有。运行时行为无法用单元测试覆盖，需要 gametest 或实机。
+- **`topolib-client` 未开始**：界面、链接器、渲染都还没有。
 
 ---
 

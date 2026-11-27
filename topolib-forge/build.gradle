@@ -1,0 +1,27 @@
+// topolib-forge —— 1.20.1 Forge 加载器层：模组入口、服务端生命周期、命令。
+//
+// 这一层只做加载器相关的事：注册、事件订阅、命令。所有业务逻辑都在下面三层。
+
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    enable {
+        forgeVersion = project.minecraft_version + '-' + project.forge_version
+    }
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+}
+
+dependencies {
+    api project(':topolib-mc')
+}

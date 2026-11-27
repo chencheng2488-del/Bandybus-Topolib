@@ -29,6 +29,9 @@ public enum ConnectResult {
     /** 两个节点承载的资源类型不同，不能进同一个网络。 */
     RESOURCE_MISMATCH,
 
+    /** 两个节点不在同一维度。跨维度连接在 v0.1 明确不支持。 */
+    DIMENSION_MISMATCH,
+
     /** 网络节点数或边数达到上限。 */
     LIMIT_REACHED;
 

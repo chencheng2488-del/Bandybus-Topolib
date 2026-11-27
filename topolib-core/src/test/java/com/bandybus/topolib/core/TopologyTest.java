@@ -95,6 +95,20 @@ class TopologyTest {
     }
 
     @Test
+    void crossDimensionConnectionIsRejected() {
+        NodePos here = TestSupport.pos(0);
+        NodePos nether = new NodePos(
+                com.bandybus.topolib.api.TypeId.of("minecraft", "the_nether"), 0, 0, 0);
+        world.put(here, new TestSupport.TestStorage(TestSupport.MANA, 100L));
+        world.put(nether, new TestSupport.TestStorage(TestSupport.MANA, 100L));
+        topology.register(here, types.require(TestSupport.SOURCE_ID), null);
+        topology.register(nether, types.require(TestSupport.SINK_ID), null);
+
+        assertEquals(ConnectResult.DIMENSION_MISMATCH, topology.connect(here, nether),
+                "v0.1 不支持跨维度连接");
+    }
+
+    @Test
     void filteringRejectsConnection() {
         NodeTypes filteredTypes = new NodeTypes();
         filteredTypes.register(NodeType.builder(TestSupport.SOURCE_ID, LocalizedText.literal("源"))

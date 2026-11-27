@@ -226,6 +226,11 @@ public final class Topology {
         if (a.equals(b)) {
             return ConnectResult.SAME_NODE;
         }
+        if (!a.dimension().equals(b.dimension())) {
+            // v0.1 不支持跨维度：结算只在单个维度内进行，允许跨维度连接会让
+            // 另一侧的容器在结算时被当成"取不到"而误注销。
+            return ConnectResult.DIMENSION_MISMATCH;
+        }
         NodeState first = states.get(a);
         NodeState second = states.get(b);
         if (first == null || second == null) {

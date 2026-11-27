@@ -1,0 +1,45 @@
+package com.bandybus.topolib.forge;
+
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/**
+ * 模组入口。
+ *
+ * <p>本模组不注册方块、物品或配方，只订阅服务端生命周期与命令事件，
+ * 因此没有 {@code DeferredRegister}。</p>
+ *
+ * <p><b>未验证</b>：编译通过，运行时行为需要实机验证。</p>
+ */
+@Mod(TopolibMod.MOD_ID)
+public final class TopolibMod {
+
+    public static final String MOD_ID = "bandybus_topolib";
+
+    public TopolibMod() {
+        MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStarted);
+        MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(TopolibMod::onRegisterCommands);
+    }
+
+    private static void onServerStarted(ServerStartedEvent event) {
+        TopolibServer.onServerStarted(event);
+    }
+
+    private static void onServerTick(TickEvent.ServerTickEvent event) {
+        TopolibServer.onServerTick(event);
+    }
+
+    private static void onServerStopping(ServerStoppingEvent event) {
+        TopolibServer.onServerStopping(event);
+    }
+
+    private static void onRegisterCommands(RegisterCommandsEvent event) {
+        TopolibCommand.register(event.getDispatcher());
+    }
+}
