@@ -16,7 +16,15 @@ public final class Diagnostic {
         /** 节点没有任何连接。 */
         ORPHAN_NODE,
         /** 同一网络里的容器承载了不同资源。 */
-        RESOURCE_MISMATCH
+        RESOURCE_MISMATCH,
+
+        /**
+         * 同一网络里出现了多个无限源。
+         *
+         * <p>正常路径下连边时就会被拒绝，所以这条通常意味着数据是读档恢复的、
+         * 或者容器在运行期间变成了无限源。结算只会让位置最小的那个参与。</p>
+         */
+        STRONG_SOURCE_MULTIPLE
     }
 
     private final Kind kind;

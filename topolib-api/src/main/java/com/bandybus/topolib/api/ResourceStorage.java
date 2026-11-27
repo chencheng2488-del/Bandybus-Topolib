@@ -50,6 +50,15 @@ public interface ResourceStorage {
     boolean valid();
 
     /** 是否为无限源。无限源默认不参与自动扫描与抽取。 */
+    /**
+     * 是否为无限源／无限汇。
+     *
+     * <p><b>语义</b>：{@code true} 表示这个容器内容无限，{@link #extract} 总能给出请求量、
+     * 且不会因此减少。它是"造物"而不是"搬运"，所以结算的守恒性对这类容器不适用。</p>
+     *
+     * <p><b>约束</b>：一个网络里至多允许一个无限源，连边时会被拒绝
+     * （{@link ConnectResult#STRONG_SOURCE_LIMIT}）。普通容器（弱源）不受限制。</p>
+     */
     boolean creative();
 
     /** 给界面显示的名字。 */

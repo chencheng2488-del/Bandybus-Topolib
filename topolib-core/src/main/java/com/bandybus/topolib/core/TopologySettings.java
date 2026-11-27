@@ -9,7 +9,13 @@ package com.bandybus.topolib.core;
  */
 public final class TopologySettings {
 
-    public static final TopologySettings DEFAULT = new TopologySettings(0, 0L, 0);
+    /**
+     * 默认参数：不限速率、网络缓冲 10000、不限节点数。
+     *
+     * <p>缓冲容量必须为正——v0.2 的结算管线依赖网络缓冲，容量为 0 时什么都搬不动。
+     * 这条容易踩：早期默认值曾写成 0（按"不限"理解），接上新管线后会表现为"结算不动"。</p>
+     */
+    public static final TopologySettings DEFAULT = new TopologySettings(0, 10000L, 0);
 
     private final int defaultTransferRate;
     private final long networkCapacity;
@@ -35,7 +41,7 @@ public final class TopologySettings {
         return defaultTransferRate;
     }
 
-    /** 网络共享缓冲容量；0 表示不启用缓冲。 */
+    /** 网络共享缓冲容量；0 表示不启用缓冲（此时结算搬不动任何东西）。 */
     public long networkCapacity() {
         return networkCapacity;
     }

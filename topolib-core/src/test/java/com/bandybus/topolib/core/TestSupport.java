@@ -63,6 +63,9 @@ final class TestSupport {
         boolean valid = true;
         boolean creative;
 
+        /** 真实抽取被调用的次数；用来验证"具体是哪个端点参与了"。 */
+        int extractCalls;
+
         TestStorage(ResourceKey key, long capacity) {
             this(key, capacity, 0L);
         }
@@ -114,8 +117,15 @@ final class TestSupport {
 
         @Override
         public long extract(long requested, boolean simulate) {
-            if (!valid || creative || requested <= 0L) {
+            if (!valid || requested <= 0L) {
                 return 0L;
+            }
+            if (!simulate) {
+                extractCalls++;
+            }
+            if (creative) {
+                // 无限源：要多少给多少，且不减少
+                return requested;
             }
             long taken = Math.min(requested, amount);
             if (!simulate) {

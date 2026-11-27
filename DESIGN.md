@@ -534,6 +534,12 @@ public interface TransferRule {
 
 六个阶段，每阶段**遍历一次即结束**，不存在"逐边试一下"：
 
+> **修订（2026-11-27，M1/M2 实现期）**：下面这张表定的是"全连接分量内结算"。
+> 读 Ars 的实现后发现真实模型是**局部边 + 网络缓冲**，已按 v0.2 改为两阶段：
+> **收集**（`ACCEPT` / `WIRELESS_TX` 节点把入边邻居的资源抽进网络缓冲）→
+> **分发**（`OFFER` / `WIRELESS_RX` 节点把缓冲按水位法发给出边邻居）。
+> 仍保留"先模拟再提交"的原则。详见 `PROGRESS.md` 第四点五节。
+
 | 阶段 | 内容 | 依据 |
 |---|---|---|
 | 1 | **收集需求**：遍历本 tick 活跃网络，收集各端点的供给与需求 | Pipe Graph 的需求批处理思路（**注：无公开源码，仅作思路参考**） |
@@ -544,6 +550,10 @@ public interface TransferRule {
 | 6 | **同步**：每 N tick 推一次摘要增量 | 见 8.5 |
 
 **为什么必须先模拟再提交**：直接 `extract → insert` 会在一端失败时丢资源。Mekanism 的 `sendPossible` → `shiftNeeded` → `sendRemainingSplit` 三步正是为此（已核实源码）。
+
+**强源唯一**：一个网络里至多允许一个无限源（`ResourceStorage.creative()`）。
+连边时合并后若出现第二个则拒绝（`STRONG_SOURCE_LIMIT`）；结算只让位置最小的参与；
+读档或运行期变化导致的多个由诊断报告（`STRONG_SOURCE_MULTIPLE`）。弱源不受限制。
 
 ### 6.6 过滤
 

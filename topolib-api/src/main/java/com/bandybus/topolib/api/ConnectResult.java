@@ -32,6 +32,14 @@ public enum ConnectResult {
     /** 两个节点不在同一维度。跨维度连接在 v0.1 明确不支持。 */
     DIMENSION_MISMATCH,
 
+    /**
+     * 合并后网络里会出现第二个无限源。
+     *
+     * <p>一个网络至多允许一个"强源"（{@link ResourceStorage#creative()}）。
+     * 普通容器（弱源）不受此限制。</p>
+     */
+    STRONG_SOURCE_LIMIT,
+
     /** 网络节点数或边数达到上限。 */
     LIMIT_REACHED;
 

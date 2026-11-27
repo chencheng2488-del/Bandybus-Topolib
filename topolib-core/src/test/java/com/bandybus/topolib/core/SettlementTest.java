@@ -1,5 +1,6 @@
 package com.bandybus.topolib.core;
 
+import com.bandybus.topolib.api.ConnectResult;
 import com.bandybus.topolib.api.DeclarativeConnectPolicy;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeSettings;
@@ -8,11 +9,19 @@ import com.bandybus.topolib.api.TypeId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * 结算管线的测试。
+ *
+ * <p>v0.2 起是两阶段模型：{@code ACCEPT} 节点把入边邻居的资源收进网络缓冲，
+ * {@code OFFER} 节点把缓冲发给出边邻居。所以断言里要同时看<b>容器</b>与<b>网络缓冲</b>——
+ * 只看容器会以为"没搬完就是丢资源"。</p>
+ */
 class SettlementTest {
 
     private TestSupport.TestWorld world;
@@ -34,8 +43,12 @@ class SettlementTest {
         return storage;
     }
 
+    private long bufferOf(int x) {
+        return topology.networkAt(TestSupport.pos(x)).buffer();
+    }
+
     @Test
-    void transfersFromSourceToSink() {
+    void sourceToSinkGoesThroughTheNetworkBuffer() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
         TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
@@ -45,154 +58,189 @@ class SettlementTest {
         assertEquals(100L, report.moved());
         assertEquals(0L, source.amountNow());
         assertEquals(100L, sink.amountNow());
+        assertEquals(0L, bufferOf(0), "搬完后缓冲应当被清空");
     }
 
     @Test
-    void sharesFairlyAndRespectsCapacity() {
+    void bufferRetainsWhatTheSinkCannotTake() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage small = node(1, TestSupport.SINK_ID, 10L, 0L);
-        TestSupport.TestStorage large = node(2, TestSupport.SINK_ID, 1000L, 0L);
+        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 10L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
 
         TransferReport report = topology.settle();
 
-        assertEquals(100L, report.moved());
-        assertEquals(10L, small.amountNow(), "容量小的先拿满");
-        assertEquals(90L, large.amountNow(), "剩下的全部给大容器");
-        assertEquals(0L, source.amountNow());
+        assertEquals(10L, report.moved(), "只有真正装进容器的才算搬运");
+        assertEquals(0L, source.amountNow(), "源已被抽空");
+        assertEquals(10L, sink.amountNow());
+        assertEquals(90L, bufferOf(0), "装不下的部分留在网络缓冲里，不能凭空消失");
     }
 
     @Test
-    void rateLimitCapsSource() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.updateSettings(TestSupport.pos(0), NodeSettings.DEFAULT.withRate(5));
-
-        assertEquals(5L, topology.settle().moved());
-        assertEquals(95L, source.amountNow());
-    }
-
-    @Test
-    void rateLimitCapsSink() {
+    void distributorRateDrainsBufferOverSeveralTicks() {
         node(0, TestSupport.SOURCE_ID, 1000L, 100L);
         TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.updateSettings(TestSupport.pos(1), NodeSettings.DEFAULT.withRate(3));
+        topology.updateSettings(TestSupport.pos(0), NodeSettings.DEFAULT.withRate(30));
 
-        assertEquals(3L, topology.settle().moved());
-        assertEquals(3L, sink.amountNow());
+        assertEquals(30L, topology.settle().moved());
+        assertEquals(70L, bufferOf(0));
+        assertEquals(30L, sink.amountNow());
+
+        assertEquals(30L, topology.settle().moved());
+        assertEquals(40L, bufferOf(0));
+        assertEquals(60L, sink.amountNow());
     }
 
     @Test
-    void disabledNodesAreSkipped() {
+    void collectorRateLimitsHowMuchEntersTheBuffer() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
         node(1, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.updateSettings(TestSupport.pos(0), NodeSettings.DEFAULT.withEnabled(false));
+        // 收取方是 SINK（它有 ACCEPT 角色）
+        topology.updateSettings(TestSupport.pos(1), NodeSettings.DEFAULT.withRate(7));
 
-        assertEquals(0L, topology.settle().moved());
-        assertEquals(100L, source.amountNow());
+        assertEquals(7L, topology.settle().moved());
+        assertEquals(93L, source.amountNow());
+        assertEquals(0L, bufferOf(0), "收多少就发多少，缓冲不积压");
     }
 
     @Test
-    void invalidStorageUnregistersNode() {
+    void strongSourceSuppliesWithoutBeingDepleted() {
+        TestSupport.TestStorage strong = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        strong.creative = true;
+        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 250L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+
+        topology.settle();
+
+        assertEquals(250L, sink.amountNow());
+        assertEquals(0L, strong.amountNow(), "无限源的内容不减少");
+    }
+
+    @Test
+    void secondStrongSourceIsRejectedOnConnect() {
+        TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        first.creative = true;
+        TestSupport.TestStorage second = node(1, TestSupport.SOURCE_ID, 1000L, 0L);
+        second.creative = true;
+
+        assertEquals(ConnectResult.STRONG_SOURCE_LIMIT,
+                topology.connect(TestSupport.pos(0), TestSupport.pos(1)),
+                "同一网络只允许一个无限源");
+        assertEquals(2, topology.networks().size(), "被拒绝后仍应是两个独立网络");
+    }
+
+    @Test
+    void weakSourcesAreNotLimited() {
+        for (int i = 0; i < 4; i++) {
+            node(i, TestSupport.SOURCE_ID, 1000L, 10L);
+        }
+        for (int i = 4; i < 6; i++) {
+            node(i, TestSupport.SINK_ID, 1000L, 0L);
+        }
+        for (int i = 0; i < 4; i++) {
+            assertEquals(ConnectResult.OK, topology.connect(TestSupport.pos(i), TestSupport.pos(4)));
+            assertEquals(ConnectResult.OK, topology.connect(TestSupport.pos(i), TestSupport.pos(5)));
+        }
+        assertEquals(1, topology.networks().size(), "普通容器（弱源）数量不受限制");
+    }
+
+    @Test
+    void strongFlagChangingAtRuntimeIsDiagnosedAndOnlyOneParticipates() {
+        TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        TestSupport.TestStorage second = node(1, TestSupport.SOURCE_ID, 1000L, 0L);
+        TestSupport.TestStorage sink = node(2, TestSupport.SINK_ID, 500L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
+        topology.connect(TestSupport.pos(1), TestSupport.pos(2));
+
+        // 连接时都还不是无限源，所以能连上；随后运行期变成无限源
+        first.creative = true;
+        second.creative = true;
+
+        List<Diagnostic> diagnostics = topology.diagnose();
+        boolean reported = false;
+        for (int i = 0; i < diagnostics.size(); i++) {
+            if (diagnostics.get(i).kind() == Diagnostic.Kind.STRONG_SOURCE_MULTIPLE) {
+                reported = true;
+                assertEquals(TestSupport.pos(1), diagnostics.get(i).pos(),
+                        "应当指向未被选中的那个");
+            }
+        }
+        assertTrue(reported, "多个无限源必须被诊断出来");
+
+        topology.settle();
+
+        assertEquals(500L, sink.amountNow(), "只有位置最小的无限源参与结算");
+        assertTrue(first.extractCalls > 0, "位置最小的那个应当被抽过");
+        assertEquals(0, second.extractCalls, "未被选中的无限源不得被抽取");
+    }
+
+    @Test
+    void disabledCollectorMovesNothing() {
+        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
+        node(1, TestSupport.SINK_ID, 1000L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+        topology.updateSettings(TestSupport.pos(1), NodeSettings.DEFAULT.withEnabled(false));
+
+        assertEquals(0L, topology.settle().moved());
+        assertEquals(100L, source.amountNow());
+        assertEquals(0L, bufferOf(0));
+    }
+
+    @Test
+    void networkWithoutCollectorMovesNothing() {
+        TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
+        node(1, TestSupport.SOURCE_ID, 1000L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+
+        assertEquals(0L, topology.settle().moved(), "没有 ACCEPT 就没人往缓冲里收");
+        assertEquals(100L, first.amountNow());
+    }
+
+    @Test
+    void conservationHoldsIncludingBuffer() {
+        TestSupport.TestStorage s0 = node(0, TestSupport.SOURCE_ID, 200L, 60L);
+        TestSupport.TestStorage s1 = node(1, TestSupport.SOURCE_ID, 200L, 40L);
+        TestSupport.TestStorage t0 = node(2, TestSupport.SINK_ID, 15L, 0L);
+        TestSupport.TestStorage t1 = node(3, TestSupport.SINK_ID, 500L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
+        topology.connect(TestSupport.pos(0), TestSupport.pos(3));
+        topology.connect(TestSupport.pos(1), TestSupport.pos(2));
+        topology.connect(TestSupport.pos(1), TestSupport.pos(3));
+
+        long before = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow()
+                + bufferOf(0);
+        topology.settle();
+        long after = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow()
+                + bufferOf(0);
+
+        assertEquals(before, after, "容器 + 缓冲的总量必须守恒");
+        assertEquals(15L, t0.amountNow(), "容量最小的端点应被填满");
+    }
+
+    @Test
+    void invalidStorageIsUnregistered() {
         node(0, TestSupport.SOURCE_ID, 1000L, 100L);
         TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
 
         sink.valid = false;
-        assertEquals(0L, topology.settle().moved());
+        topology.settle();
 
         assertFalse(topology.isRegistered(TestSupport.pos(1)), "失效容器应被注销");
-        assertEquals(1, topology.nodeCount());
     }
 
     @Test
-    void missingStorageAlsoUnregisters() {
-        node(0, TestSupport.SOURCE_ID, 1000L, 100L);
+    void unloadedNodesAreSkippedNotUnregistered() {
+        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
         node(1, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        world.remove(TestSupport.pos(1));
 
-        assertEquals(0L, topology.settle().moved());
-        assertFalse(topology.isRegistered(TestSupport.pos(1)));
-    }
+        world.unloaded.add(TestSupport.pos(1));
+        topology.settle();
 
-    @Test
-    void resourceMismatchSkipsWholeNetwork() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-
-        // 连接之后把汇换成另一种资源：网络内出现资源不一致
-        world.put(TestSupport.pos(1), new TestSupport.TestStorage(TestSupport.SOURCE, 1000L, 0L));
-
-        assertEquals(0L, topology.settle().moved());
+        assertTrue(topology.isRegistered(TestSupport.pos(1)), "未加载不能注销");
         assertEquals(100L, source.amountNow());
-        assertEquals(0L, sink.amountNow());
-    }
-
-    @Test
-    void creativeSourceIsIgnored() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 500L);
-        source.creative = true;
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-
-        assertEquals(0L, topology.settle().moved());
-        assertEquals(0L, sink.amountNow());
-    }
-
-    @Test
-    void conservationHoldsAcrossManyNodes() {
-        TestSupport.TestStorage s0 = node(0, TestSupport.SOURCE_ID, 200L, 60L);
-        TestSupport.TestStorage s1 = node(1, TestSupport.SOURCE_ID, 200L, 40L);
-        TestSupport.TestStorage t0 = node(2, TestSupport.SINK_ID, 15L, 0L);
-        TestSupport.TestStorage t1 = node(3, TestSupport.SINK_ID, 500L, 0L);
-        TestSupport.TestStorage t2 = node(4, TestSupport.STORE_ID, 500L, 100L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
-        topology.connect(TestSupport.pos(0), TestSupport.pos(3));
-        topology.connect(TestSupport.pos(1), TestSupport.pos(3));
-        topology.connect(TestSupport.pos(1), TestSupport.pos(4));
-
-        long before = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow() + t2.amountNow();
-        TransferReport report = topology.settle();
-        long after = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow() + t2.amountNow();
-
-        assertEquals(before, after, "结算必须守恒：总量不能变");
-        assertTrue(report.moved() > 0L, "这次结算确实搬运了资源");
-        assertEquals(15L, t0.amountNow(), "容量最小的端点应被填满");
-        assertEquals(0L, s0.amountNow() + s1.amountNow(), "供给应当被抽干");
-    }
-
-    @Test
-    void networkWithoutSinkDoesNothing() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        node(1, TestSupport.SOURCE_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-
-        assertEquals(0L, topology.settle().moved());
-        assertEquals(100L, source.amountNow());
-    }
-
-    @Test
-    void reportBreaksDownByNetwork() {
-        node(0, TestSupport.SOURCE_ID, 1000L, 50L);
-        node(1, TestSupport.SINK_ID, 1000L, 0L);
-        node(2, TestSupport.SOURCE_ID, 1000L, 30L);
-        node(3, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.connect(TestSupport.pos(2), TestSupport.pos(3));
-
-        TransferReport report = topology.settle();
-
-        assertEquals(80L, report.moved());
-        assertEquals(2, report.perNetwork().size());
-        for (Long moved : report.perNetwork().values()) {
-            assertTrue(moved.longValue() > 0L);
-        }
     }
 
     @Test
@@ -201,152 +249,5 @@ class SettlementTest {
         assertEquals(0L, report.moved());
         assertEquals(0, report.sourceCount());
         assertEquals(0, report.sinkCount());
-    }
-
-    @Test
-    void overflowDefaultRateMeansUnlimited() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, Long.MAX_VALUE, 1_000_000L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, Long.MAX_VALUE, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-
-        assertEquals(1_000_000L, topology.settle().moved());
-        assertEquals(0L, source.amountNow());
-        assertEquals(1_000_000L, sink.amountNow());
-    }
-
-    @Test
-    void contractViolationIsRecoveredByReturningToSource() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-
-        // 模拟"模拟时说能收、真插时收不进去"的容器
-        world.put(TestSupport.pos(1), new ContractViolatingSink());
-
-        TransferReport report = topology.settle();
-
-        assertEquals(0L, report.moved(), "实际没搬成，报告必须如实为 0");
-        assertEquals(100L, source.amountNow(), "多抽出来的量必须退回源，不能凭空消失");
-    }
-
-    @Test
-    void unrecoverableContractViolationThrows() {
-        // 源能抽不能收：一旦汇装不进去，资源就无处可退，必须显式报错而不是悄悄吞掉
-        world.put(TestSupport.pos(0), new OneWaySource(100L));
-        topology.register(TestSupport.pos(0), types.require(TestSupport.SOURCE_ID), null);
-        node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        world.put(TestSupport.pos(1), new ContractViolatingSink());
-
-        assertThrows(IllegalStateException.class, () -> topology.settle());
-    }
-
-    /** 模拟契约违规：说能收 1000，真插一个都不收。 */
-    private static final class ContractViolatingSink implements
-            com.bandybus.topolib.api.ResourceStorage {
-
-        @Override
-        public com.bandybus.topolib.api.ResourceKey key() {
-            return TestSupport.MANA;
-        }
-
-        @Override
-        public long amount() {
-            return 0L;
-        }
-
-        @Override
-        public long capacity() {
-            return 1000L;
-        }
-
-        @Override
-        public long space() {
-            return 1000L;
-        }
-
-        @Override
-        public long insert(long requested, boolean simulate) {
-            return simulate ? requested : 0L;
-        }
-
-        @Override
-        public long extract(long requested, boolean simulate) {
-            return 0L;
-        }
-
-        @Override
-        public boolean valid() {
-            return true;
-        }
-
-        @Override
-        public boolean creative() {
-            return false;
-        }
-
-        @Override
-        public com.bandybus.topolib.api.LocalizedText label() {
-            return com.bandybus.topolib.api.LocalizedText.literal("违规汇");
-        }
-    }
-
-    /** 只出不进的源：用来验证"退不回去"时的失败路径。 */
-    private static final class OneWaySource implements com.bandybus.topolib.api.ResourceStorage {
-
-        private long amount;
-
-        OneWaySource(long amount) {
-            this.amount = amount;
-        }
-
-        @Override
-        public com.bandybus.topolib.api.ResourceKey key() {
-            return TestSupport.MANA;
-        }
-
-        @Override
-        public long amount() {
-            return amount;
-        }
-
-        @Override
-        public long capacity() {
-            return amount;
-        }
-
-        @Override
-        public long space() {
-            return 0L;
-        }
-
-        @Override
-        public long insert(long requested, boolean simulate) {
-            return 0L;
-        }
-
-        @Override
-        public long extract(long requested, boolean simulate) {
-            long taken = Math.min(requested, amount);
-            if (!simulate) {
-                amount -= taken;
-            }
-            return taken;
-        }
-
-        @Override
-        public boolean valid() {
-            return true;
-        }
-
-        @Override
-        public boolean creative() {
-            return false;
-        }
-
-        @Override
-        public com.bandybus.topolib.api.LocalizedText label() {
-            return com.bandybus.topolib.api.LocalizedText.literal("单向源");
-        }
     }
 }

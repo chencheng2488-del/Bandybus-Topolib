@@ -255,6 +255,17 @@ public final class Topology {
             return ConnectResult.RESOURCE_MISMATCH;
         }
 
+        int componentA = graph.componentId(a);
+        int componentB = graph.componentId(b);
+        if (componentA != componentB) {
+            // 强源唯一：合并后如果出现两个无限源就拒绝。弱源（普通容器）不限制。
+            int strong = countStrongSources(nodesOfComponent(componentA))
+                    + countStrongSources(nodesOfComponent(componentB));
+            if (strong > 1) {
+                return ConnectResult.STRONG_SOURCE_LIMIT;
+            }
+        }
+
         int limit = settings.maxNodesPerNetwork();
         if (limit > 0 && mergedComponentSize(a, b) > limit) {
             return ConnectResult.LIMIT_REACHED;
@@ -336,192 +347,260 @@ public final class Topology {
     // ------------------------------------------------------------------ 结算
 
     /**
-     * 结算一 tick：在每个网络内把源的资源按最大最小公平分给汇。
+     * 结算一 tick。
      *
-     * <p>顺序是"先插入、再抽取精确的量"，因此任何时刻都不会凭空造出资源；
-     * 如果容器违反了模拟契约导致装不进去，会把多抽出来的部分退回源，
-     * 仍然退不掉才抛异常。</p>
+     * <p><b>两阶段模型（v0.2）</b>：</p>
+     * <ol>
+     *   <li><b>收集</b>：具备 {@link NodeRole#ACCEPT} / {@link NodeRole#WIRELESS_TX} 的节点
+     *       从<b>自己的入边邻居</b>抽取资源，放进所属网络的缓冲。</li>
+     *   <li><b>分发</b>：具备 {@link NodeRole#OFFER} / {@link NodeRole#WIRELESS_RX} 的节点
+     *       从网络缓冲取出资源，按最大最小公平分给<b>自己的出边邻居</b>。</li>
+     * </ol>
+     *
+     * <p>为什么要先汇聚再分散、而不是点对点直传：真实消费者的连线是局部的
+     * （信标只连自己的井、锚点只连自己的池）。把整个连通分量当成全连接池，
+     * 会让"只连到信标 A 的井被信标 B 抽走"，行为就变了。</p>
+     *
+     * <p><b>强源唯一</b>：一个网络最多允许一个无限源
+     * （{@link ResourceStorage#creative()}）。连边时会拒绝第二个；若通过读档等途径
+     * 出现了多个，结算时只让位置最小的那个参与，并由诊断报告出来。</p>
      */
     public TransferReport settle() {
         long moved = 0L;
-        int sourceTotal = 0;
-        int sinkTotal = 0;
+        int collectorTotal = 0;
+        int distributorTotal = 0;
         Map<NetworkId, Long> perNetwork = new LinkedHashMap<NetworkId, Long>();
         List<NodePos> broken = new ArrayList<NodePos>();
 
         List<NetworkId> ids = sortedNetworkIds();
         for (int i = 0; i < ids.size(); i++) {
             NetworkId id = ids.get(i);
+            Network network = networks.get(id);
+            if (network == null) {
+                continue;
+            }
             List<NodePos> members = nodesOfNetwork(id);
             if (members.isEmpty()) {
                 continue;
             }
 
-            List<Endpoint> sources = new ArrayList<Endpoint>();
-            List<Endpoint> sinks = new ArrayList<Endpoint>();
-            ResourceKey resource = null;
-            boolean mismatch = false;
+            NodePos chosenStrong = electStrongSource(members);
+            long capacity = network.capacity();
+            long buffer = collect(members, chosenStrong, network.buffer(), capacity, broken);
+            long[] distributed = distribute(members, buffer, broken);
+            long inserted = distributed[0];
+            buffer = distributed[1];
 
-            for (int m = 0; m < members.size(); m++) {
-                NodePos pos = members.get(m);
-                NodeState state = states.get(pos);
-                if (state == null || !state.settings().enabled()) {
-                    continue;
-                }
-                if (!world.isLoaded(pos)) {
-                    // 区块未加载：跳过，绝不能当成"容器失效"注销掉
-                    continue;
-                }
-                ResourceStorage storage = world.storageAt(pos);
-                if (storage == null || !storage.valid()) {
-                    broken.add(pos);
-                    continue;
-                }
-                if (resource == null) {
-                    resource = storage.key();
-                } else if (!resource.equals(storage.key())) {
-                    mismatch = true;
-                    break;
-                }
-                long limit = transferLimit(state);
-                if (state.type().hasRole(NodeRole.OFFER) && !storage.creative()) {
-                    sources.add(new Endpoint(pos, storage, limit));
-                }
-                if (state.type().hasRole(NodeRole.ACCEPT) || state.type().hasRole(NodeRole.STORE)) {
-                    sinks.add(new Endpoint(pos, storage, limit));
-                }
+            networks.put(id, network.withBuffer(buffer));
+            if (inserted > 0L) {
+                perNetwork.put(id, Long.valueOf(inserted));
+                moved += inserted;
             }
-
-            if (mismatch || sources.isEmpty() || sinks.isEmpty()) {
-                continue;
-            }
-
-            long networkMoved = transfer(sources, sinks);
-            if (networkMoved > 0L) {
-                perNetwork.put(id, Long.valueOf(networkMoved));
-                moved += networkMoved;
-            }
-            sourceTotal += sources.size();
-            sinkTotal += sinks.size();
+            collectorTotal += countRoles(members, NodeRole.ACCEPT, NodeRole.WIRELESS_TX);
+            distributorTotal += countRoles(members, NodeRole.OFFER, NodeRole.WIRELESS_RX);
         }
 
-        for (int i = 0; i < broken.size(); i++) {
-            removeNodeInternal(broken.get(i));
-        }
         if (!broken.isEmpty()) {
+            for (int i = 0; i < broken.size(); i++) {
+                removeNodeInternal(broken.get(i));
+            }
             reconcile();
         }
-        return new TransferReport(moved, sourceTotal, sinkTotal, perNetwork);
+        return new TransferReport(moved, collectorTotal, distributorTotal, perNetwork);
     }
 
-    /** 单个网络内的一次搬运；返回实际搬入汇的总量。 */
-    private long transfer(List<Endpoint> sources, List<Endpoint> sinks) {
-        int slotCount = sinks.size();
-        long[] demands = new long[slotCount];
-        long[] limits = new long[slotCount];
-        long totalDemand = 0L;
-
-        for (int i = 0; i < slotCount; i++) {
-            Endpoint sink = sinks.get(i);
-            long space = Math.max(0L, sink.storage.space());
-            long capped = sink.limit == UNLIMITED ? space : Math.min(space, sink.limit);
-            long accepted = sink.storage.insert(capped, true);
-            if (accepted < 0L || accepted > capped) {
-                throw new IllegalStateException("容器 insert(simulate) 返回越界值："
-                        + accepted + "（请求 " + capped + "）");
-            }
-            demands[i] = accepted;
-            limits[i] = sink.limit;
-            totalDemand += accepted;
-        }
-        if (totalDemand == 0L) {
-            return 0L;
-        }
-
-        long totalSupply = 0L;
-        for (int i = 0; i < sources.size(); i++) {
-            Endpoint source = sources.get(i);
-            long want = source.limit == UNLIMITED ? Long.MAX_VALUE : source.limit;
-            long available = source.storage.extract(want, true);
-            if (available < 0L) {
-                throw new IllegalStateException("容器 extract(simulate) 返回负数：" + available);
-            }
-            totalSupply += available;
-            if (totalSupply < 0L) {
-                totalSupply = Long.MAX_VALUE;
-            }
-        }
-        if (totalSupply == 0L) {
-            return 0L;
-        }
-
-        long available = Math.min(totalSupply, totalDemand);
-        long[] allocation = WaterFillingAllocator.allocate(demands, limits, available);
-
-        long planned = 0L;
-        for (int i = 0; i < slotCount; i++) {
-            planned += allocation[i];
-        }
-        if (planned == 0L) {
-            return 0L;
-        }
-
-        long[] taken = new long[sources.size()];
-        long extracted = 0L;
-        for (int i = 0; i < sources.size() && extracted < planned; i++) {
-            Endpoint source = sources.get(i);
-            long want = planned - extracted;
-            if (source.limit != UNLIMITED) {
-                want = Math.min(want, source.limit);
-            }
-            if (want <= 0L) {
+    /** 第一阶段：收集。返回新的缓冲量。 */
+    private long collect(List<NodePos> members, NodePos chosenStrong,
+                         long buffer, long capacity, List<NodePos> broken) {
+        for (int m = 0; m < members.size(); m++) {
+            NodePos node = members.get(m);
+            NodeState state = states.get(node);
+            if (state == null || !state.settings().enabled()) {
                 continue;
             }
-            long got = source.storage.extract(want, false);
-            if (got < 0L || got > want) {
-                throw new IllegalStateException("容器 extract 返回越界值：" + got + "（请求 " + want + "）");
-            }
-            taken[i] = got;
-            extracted += got;
-        }
-        if (extracted == 0L) {
-            return 0L;
-        }
-
-        long remaining = extracted;
-        long inserted = 0L;
-        for (int i = 0; i < slotCount && remaining > 0L; i++) {
-            long want = Math.min(allocation[i], remaining);
-            if (want <= 0L) {
+            if (!world.isLoaded(node)) {
+                // 收集方自己没加载就不该动手：否则会替一个不存在的接收方把源抽干，
+                // 资源卡在缓冲里，玩家回来时才发现源空了
                 continue;
             }
-            Endpoint sink = sinks.get(i);
-            long got = sink.storage.insert(want, false);
-            if (got < 0L || got > want) {
-                throw new IllegalStateException("容器 insert 返回越界值：" + got + "（请求 " + want + "）");
+            if (!state.type().hasRole(NodeRole.ACCEPT)
+                    && !state.type().hasRole(NodeRole.WIRELESS_TX)) {
+                continue;
             }
-            inserted += got;
-            remaining -= got;
-        }
-
-        if (remaining > 0L) {
-            // 汇没有接收全部已抽出的量：把差额退回源，保证不凭空产生资源
-            for (int i = sources.size() - 1; i >= 0 && remaining > 0L; i--) {
-                if (taken[i] <= 0L) {
+            long limit = transferLimit(state);
+            long remaining = limit;
+            List<NodePos> suppliers = graph.predecessors(node);
+            for (int s = 0; s < suppliers.size(); s++) {
+                NodePos supplier = suppliers.get(s);
+                if (!world.isLoaded(supplier)) {
                     continue;
                 }
-                Endpoint source = sources.get(i);
-                long back = source.storage.insert(Math.min(remaining, taken[i]), false);
-                if (back > 0L) {
-                    remaining -= back;
+                ResourceStorage storage = world.storageAt(supplier);
+                if (storage == null) {
+                    // 邻居不是容器（例如另一个代理），跳过；这不代表它失效
+                    continue;
+                }
+                if (!storage.valid()) {
+                    broken.add(supplier);
+                    continue;
+                }
+                if (storage.creative() && !supplier.equals(chosenStrong)) {
+                    // 强源唯一：本网络已经选了别的强源，这一个不参与
+                    continue;
+                }
+                long space = capacity - buffer;
+                if (space <= 0L) {
+                    return buffer;
+                }
+                long want = space;
+                if (limit != UNLIMITED) {
+                    want = Math.min(want, remaining);
+                    if (want <= 0L) {
+                        break;
+                    }
+                }
+                long got = storage.extract(want, false);
+                if (got < 0L || got > want) {
+                    throw new IllegalStateException(
+                            "容器 extract 返回越界值：" + got + "（请求 " + want + "）");
+                }
+                buffer += got;
+                if (limit != UNLIMITED) {
+                    remaining -= got;
                 }
             }
-            if (remaining > 0L) {
-                throw new IllegalStateException("有 " + remaining + " 个资源既装不进汇也退不回源，"
-                        + "容器违反了模拟契约");
+        }
+        return buffer;
+    }
+
+    /** 第二阶段：分发。返回 {实际分发量, 剩余缓冲}。 */
+    private long[] distribute(List<NodePos> members, long buffer, List<NodePos> broken) {
+        long insertedTotal = 0L;
+        long available = buffer;
+
+        for (int m = 0; m < members.size() && available > 0L; m++) {
+            NodePos node = members.get(m);
+            NodeState state = states.get(node);
+            if (state == null || !state.settings().enabled()) {
+                continue;
+            }
+            if (!world.isLoaded(node)) {
+                // 分发方没加载就别动缓冲，否则资源会在无人接手时被算作"已分发"
+                continue;
+            }
+            if (!state.type().hasRole(NodeRole.OFFER)
+                    && !state.type().hasRole(NodeRole.WIRELESS_RX)) {
+                continue;
+            }
+
+            List<ResourceStorage> storages = new ArrayList<ResourceStorage>();
+            List<NodePos> targets = graph.successors(node);
+            for (int t = 0; t < targets.size(); t++) {
+                NodePos target = targets.get(t);
+                if (!world.isLoaded(target)) {
+                    continue;
+                }
+                ResourceStorage storage = world.storageAt(target);
+                if (storage == null) {
+                    continue;
+                }
+                if (!storage.valid()) {
+                    broken.add(target);
+                    continue;
+                }
+                storages.add(storage);
+            }
+            int count = storages.size();
+            if (count == 0) {
+                continue;
+            }
+
+            long[] demands = new long[count];
+            long[] limits = new long[count];
+            long totalDemand = 0L;
+            for (int i = 0; i < count; i++) {
+                long space = Math.max(0L, storages.get(i).space());
+                long accepted = storages.get(i).insert(space, true);
+                if (accepted < 0L || accepted > space) {
+                    throw new IllegalStateException("容器 insert(simulate) 返回越界值："
+                            + accepted + "（请求 " + space + "）");
+                }
+                demands[i] = accepted;
+                limits[i] = UNLIMITED;
+                totalDemand += accepted;
+            }
+            if (totalDemand == 0L) {
+                continue;
+            }
+
+            long budget = available;
+            long limit = transferLimit(state);
+            if (limit != UNLIMITED) {
+                budget = Math.min(budget, limit);
+            }
+            budget = Math.min(budget, totalDemand);
+            if (budget <= 0L) {
+                continue;
+            }
+
+            long[] allocation = WaterFillingAllocator.allocate(demands, limits, budget);
+            long movedHere = 0L;
+            for (int i = 0; i < count; i++) {
+                if (allocation[i] <= 0L) {
+                    continue;
+                }
+                long got = storages.get(i).insert(allocation[i], false);
+                if (got < 0L || got > allocation[i]) {
+                    throw new IllegalStateException("容器 insert 返回越界值："
+                            + got + "（请求 " + allocation[i] + "）");
+                }
+                movedHere += got;
+            }
+            available -= movedHere;
+            insertedTotal += movedHere;
+        }
+        return new long[]{insertedTotal, available};
+    }
+
+    /** 一个网络里唯一允许参与的无限源；没有则返回 null。成员已按位置排序，因此结果确定。 */
+    private NodePos electStrongSource(List<NodePos> members) {
+        for (int i = 0; i < members.size(); i++) {
+            NodePos pos = members.get(i);
+            if (isStrongSource(pos)) {
+                return pos;
             }
         }
-        return inserted;
+        return null;
+    }
+
+    private boolean isStrongSource(NodePos pos) {
+        if (!world.isLoaded(pos)) {
+            return false;
+        }
+        ResourceStorage storage = world.storageAt(pos);
+        return storage != null && storage.valid() && storage.creative();
+    }
+
+    /** 统计一组节点里的无限源个数；未加载的位置无法判断，按"不是"处理。 */
+    private int countStrongSources(List<NodePos> members) {
+        int count = 0;
+        for (int i = 0; i < members.size(); i++) {
+            if (isStrongSource(members.get(i))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int countRoles(List<NodePos> members, NodeRole first, NodeRole second) {
+        int count = 0;
+        for (int i = 0; i < members.size(); i++) {
+            NodeState state = states.get(members.get(i));
+            if (state != null && (state.type().hasRole(first) || state.type().hasRole(second))) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private long transferLimit(NodeState state) {
@@ -575,6 +654,25 @@ public final class Topology {
                             "网络 " + id + " 同时承载 " + resource + " 与 " + storage.key()));
                     break;
                 }
+            }
+
+            NodePos firstStrong = null;
+            NodePos extraStrong = null;
+            for (int m = 0; m < members.size(); m++) {
+                NodePos pos = members.get(m);
+                if (!isStrongSource(pos)) {
+                    continue;
+                }
+                if (firstStrong == null) {
+                    firstStrong = pos;
+                } else {
+                    extraStrong = pos;
+                    break;
+                }
+            }
+            if (extraStrong != null) {
+                result.add(new Diagnostic(Diagnostic.Kind.STRONG_SOURCE_MULTIPLE, extraStrong,
+                        "网络 " + id + " 存在多个无限源；结算只会让 " + firstStrong + " 参与"));
             }
         }
         return result;
@@ -1075,16 +1173,16 @@ public final class Topology {
         return count;
     }
 
-    private static final class Endpoint {
-
-        final NodePos pos;
-        final ResourceStorage storage;
-        final long limit;
-
-        Endpoint(NodePos pos, ResourceStorage storage, long limit) {
-            this.pos = pos;
-            this.storage = storage;
-            this.limit = limit;
+    /** 某个连通分量里的全部位置，按位置排序。 */
+    private List<NodePos> nodesOfComponent(int component) {
+        List<NodePos> result = new ArrayList<NodePos>();
+        List<NodePos> sorted = sortedStates();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            if (graph.componentId(pos) == component) {
+                result.add(pos);
+            }
         }
+        return result;
     }
 }
