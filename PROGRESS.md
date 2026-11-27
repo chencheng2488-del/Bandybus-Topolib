@@ -204,6 +204,8 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
   Mekanism 化学品都能接；**物品不行**（不是标量），**GT/IC2 的电压电流也不行**（语义在边上）。
 - **物品需要先改模型**：需要"载荷 + NBT + 多入口缓冲 + 槽位规则归适配器"，
   详见 `DESIGN.md` §6.7.2。接口形状未定，越晚改代价越大。
+- **物品只支持"每种物品一张网"**：`ItemStorageView` 已把 `IItemHandler` 包成单一物品视图，
+  实机自测通过；但同一张网运多种物品（多资源缓冲）未实现，需要把网络缓冲从 `long` 改成小库存。
 - **线缆直传模式（模式 B）预留不实现**：GT/IC2 的能量网本身成熟，替换是负收益；
   正确做法是 capability 互操作。详见 `DESIGN.md` §6.7.1。
 - **`topolib-forge` 只做到编译通过**：模组入口、事件订阅、tick 结算、命令都写好了，但**没有实机验证**。事件总线注册、命令树、`SavedData` 落盘时机这些都需要 gametest 或实机才能确认。

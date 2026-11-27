@@ -115,6 +115,36 @@ public final class TopolibSelfTest {
         // 6. 断开
         boolean disconnected = topology.disconnect(sourcePos, sinkPos);
         failures += check("disconnect=" + disconnected, disconnected);
+
+        // 7. 物品视图（IItemHandler → ResourceStorage）
+        failures += itemScenario();
+        return failures;
+    }
+
+    /** 物品适配层：一个容器装两种物品，视图只认其中一种。 */
+    private static int itemScenario() {
+        int failures = 0;
+        TestItemHandler handler = new TestItemHandler(2, 64);
+        net.minecraft.world.item.ItemStack diamond =
+                new net.minecraft.world.item.ItemStack(
+                        net.minecraft.world.item.Items.DIAMOND);
+        net.minecraft.world.item.ItemStack emerald =
+                new net.minecraft.world.item.ItemStack(
+                        net.minecraft.world.item.Items.EMERALD);
+
+        com.bandybus.topolib.mc.item.ItemStorageView diamonds =
+                new com.bandybus.topolib.mc.item.ItemStorageView(handler, diamond,
+                        com.bandybus.topolib.api.ResourceKey.of("topolib_test", "diamond"));
+
+        failures += check("item_capacity=" + diamonds.capacity(), diamonds.capacity() == 128L);
+        failures += check("item_insert=" + diamonds.insert(100L, false), diamonds.amount() == 100L);
+        failures += check("item_space=" + diamonds.space(), diamonds.space() == 28L);
+
+        // 掺进另一种物品，视图不该看见它
+        handler.insertItem(0, emerald, false);
+        long beforeAmount = diamonds.amount();
+        failures += check("item_ignores_others=" + diamonds.amount(), beforeAmount == 100L);
+        failures += check("item_extract=" + diamonds.extract(30L, false), diamonds.amount() == 70L);
         return failures;
     }
 
