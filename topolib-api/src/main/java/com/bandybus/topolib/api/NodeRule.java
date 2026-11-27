@@ -33,7 +33,13 @@ public final class NodeRule {
         /** 按范围/偏移自动发现并连接目标（设计文档里的 AUTO_SCAN）。 */
         AUTO_SCAN,
         /** 被动存储：可收可发，但不主动（没有拉取/推送行为）。 */
-        STORAGE
+        STORAGE,
+        /**
+         * 创造/无限源：引擎在收集阶段按节点速率直接产出资源（对网络取之不尽）。
+         *
+         * <p>"产出多少"受节点速率与网络缓冲容量约束；"总量"没有上限。</p>
+         */
+        CREATIVE
     }
 
     private final String id;
@@ -104,6 +110,11 @@ public final class NodeRule {
     /** 该规则是否让节点参与自动扫描。 */
     public boolean scans() {
         return preset == Preset.AUTO_SCAN;
+    }
+
+    /** 该规则是否让节点成为"无中生有"的创造源。 */
+    public boolean creative() {
+        return preset == Preset.CREATIVE;
     }
 
     /** 该规则是否声明了一个"这是存储类节点"的角色（用于界面与诊断）。 */

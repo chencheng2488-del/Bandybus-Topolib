@@ -30,7 +30,16 @@ public enum NodeRole {
     CONTROLLER,
 
     /** 主动按范围发现并连接目标。 */
-    SCANNER;
+    SCANNER,
+
+    /**
+     * 创造/无限源：网络里的"无中生有"提供者。
+     *
+     * <p>它不拉也不推——引擎在收集阶段直接按节点速率往网络缓冲里补资源（容量仍然受限），
+     * 所以对网络来说它是"取之不尽的源"。是否允许这类节点由
+     * {@code TopologySettings.allowCreativeStorage()} 决定。</p>
+     */
+    CREATIVE;
 
     /**
      * 该角色是否会主动向外推资源。

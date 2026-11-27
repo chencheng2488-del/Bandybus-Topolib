@@ -37,6 +37,14 @@ public final class NodeRules {
     /** 被动存储：可收可发但不主动。 */
     public static final NodeRule STORAGE = preset(NodeRule.Preset.STORAGE);
 
+    /**
+     * 创造/无限源：网络里取之不尽，输出速率由节点速率决定。
+     *
+     * <p>是否允许由 {@code TopologySettings.allowCreativeStorage()} 决定；
+     * 一个网络最多有一个强源，所以两个创造节点不会被允许连进同一张网。</p>
+     */
+    public static final NodeRule CREATIVE = preset(NodeRule.Preset.CREATIVE);
+
     private NodeRules() {
     }
 

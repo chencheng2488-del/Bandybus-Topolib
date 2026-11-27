@@ -359,12 +359,15 @@ public final class Topology {
 
         ResourceStorage firstStorage = world.storageAt(a);
         ResourceStorage secondStorage = world.storageAt(b);
-        if (firstStorage != null && secondStorage != null
-                && !firstStorage.key().equals(secondStorage.key())) {
+        // 资源身份：容器有 key 就用容器的；创造源这类没有容器的节点用类型上声明的 key。
+        ResourceKey firstKey = effectiveResourceKey(first, firstStorage);
+        ResourceKey secondKey = effectiveResourceKey(second, secondStorage);
+        if (firstKey != null && secondKey != null && !firstKey.equals(secondKey)) {
             return ConnectResult.RESOURCE_MISMATCH;
         }
         if (!settings.allowCreativeStorage()
-                && (isCreativeStorage(firstStorage) || isCreativeStorage(secondStorage))) {
+                && (isCreativeStorage(firstStorage) || isCreativeStorage(secondStorage)
+                || isCreativeNode(first) || isCreativeNode(second))) {
             // 服务端策略：不允许创造/无限源参与网络（专用服务器常见要求）
             return ConnectResult.CREATIVE_DISABLED;
         }
@@ -895,6 +898,11 @@ public final class Topology {
             if (!world.isLoaded(candidate)) {
                 continue;
             }
+            NodeState candidateState = states.get(candidate);
+            if (candidateState != null && isCreativeNode(candidateState)) {
+                // 创造源不参与自动扫描：它不是接收端，连上来只会多一条没用的线
+                continue;
+            }
             ResourceStorage storage = world.storageAt(candidate);
             if (storage == null) {
                 // 不承载资源的节点（纯代理）不参与扫描，否则会在代理之间乱建边
@@ -940,12 +948,13 @@ public final class Topology {
     public TransferReport settle() {
         long moved = 0L;
         long lost = 0L;
+        long created = 0L;
         int collectorTotal = 0;
         int distributorTotal = 0;
         Map<NetworkId, Long> perNetwork = new LinkedHashMap<NetworkId, Long>();
         List<NodePos> broken = new ArrayList<NodePos>();
         if (!settings.enabled()) {
-            return new TransferReport(0L, 0L, 0, 0, perNetwork);
+            return new TransferReport(0L, 0L, 0L, 0, 0, perNetwork);
         }
 
         List<NetworkId> ids = sortedNetworkIds();
@@ -974,6 +983,7 @@ public final class Topology {
                 moved += inserted;
             }
             lost += networkLost;
+            created += collected[2];
             collectorTotal += countByDirection(members, true);
             distributorTotal += countByDirection(members, false);
         }
@@ -984,13 +994,14 @@ public final class Topology {
             }
             reconcile();
         }
-        return new TransferReport(moved, lost, collectorTotal, distributorTotal, perNetwork);
+        return new TransferReport(moved, lost, created, collectorTotal, distributorTotal, perNetwork);
     }
 
-    /** 第一阶段：收集。返回 {新的缓冲量, 途中损耗}。 */
+    /** 第一阶段：收集。返回 {新的缓冲量, 途中损耗, 创造源产出}。 */
     private long[] collect(List<NodePos> members, NodePos chosenStrong,
                            long buffer, long capacity, List<NodePos> broken) {
         long lost = 0L;
+        long created = 0L;
         for (int m = 0; m < members.size(); m++) {
             NodePos node = members.get(m);
             NodeState state = states.get(node);
@@ -1000,6 +1011,18 @@ public final class Topology {
             if (!world.isLoaded(node)) {
                 // 收集方自己没加载就不该动手：否则会替一个不存在的接收方把源抽干，
                 // 资源卡在缓冲里，玩家回来时才发现源空了
+                continue;
+            }
+            if (isCreativeNode(state) && node.equals(chosenStrong)) {
+                // 创造源：不读任何容器，直接按节点速率补进缓冲（容量仍然受限）。
+                // 一个网络最多一个强源，所以这里只在它被选为强源时产出。
+                long space = capacity - buffer;
+                if (space > 0L) {
+                    long limit = transferLimit(state);
+                    long want = limit == UNLIMITED ? space : Math.min(space, limit);
+                    buffer += want;
+                    created += want;
+                }
                 continue;
             }
             if (!pulls(state.type())) {
@@ -1017,6 +1040,10 @@ public final class Topology {
             List<NodePos> suppliers = graph.predecessors(node);
             for (int s = 0; s < suppliers.size(); s++) {
                 NodePos supplier = suppliers.get(s);
+                if (isCreativeNode(supplier)) {
+                    // 创造源由收集阶段的专门分支产出，不能再当成容器被抽一次
+                    continue;
+                }
                 if (!world.isLoaded(supplier)) {
                     continue;
                 }
@@ -1044,7 +1071,7 @@ public final class Topology {
                 }
                 long space = capacity - buffer;
                 if (space <= 0L) {
-                    return new long[]{buffer, lost};
+                    return new long[]{buffer, lost, created};
                 }
                 long want = space;
                 if (limit != UNLIMITED) {
@@ -1073,7 +1100,7 @@ public final class Topology {
                 }
             }
         }
-        return new long[]{buffer, lost};
+        return new long[]{buffer, lost, created};
     }
 
     /** 第二阶段：分发。返回 {实际分发量, 剩余缓冲, 途中损耗}。 */
@@ -1110,6 +1137,10 @@ public final class Topology {
             List<NodePos> targets = graph.successors(node);
             for (int t = 0; t < targets.size(); t++) {
                 NodePos target = targets.get(t);
+                if (isCreativeNode(target)) {
+                    // 创造源不接收资源：它不是容器，也不是汇
+                    continue;
+                }
                 if (!world.isLoaded(target)) {
                     continue;
                 }
@@ -1251,6 +1282,9 @@ public final class Topology {
         List<NodePos> candidates = graph.predecessors(node);
         for (int i = 0; i < candidates.size(); i++) {
             NodePos supplier = candidates.get(i);
+            if (isCreativeNode(supplier)) {
+                continue;
+            }
             if (!world.isLoaded(supplier)) {
                 continue;
             }
@@ -1300,6 +1334,9 @@ public final class Topology {
         List<NodePos> candidates = graph.successors(node);
         for (int i = 0; i < candidates.size(); i++) {
             NodePos target = candidates.get(i);
+            if (isCreativeNode(target)) {
+                continue;
+            }
             if (!world.isLoaded(target)) {
                 continue;
             }
@@ -1574,8 +1611,36 @@ public final class Topology {
         if (!world.isLoaded(pos)) {
             return false;
         }
+        NodeState state = states.get(pos);
+        if (state != null && isCreativeNode(state)) {
+            // 创造节点本身就是强源；策略关掉时按"不参与"处理
+            return settings.allowCreativeStorage();
+        }
         ResourceStorage storage = world.storageAt(pos);
         return storage != null && storage.valid() && storage.creative();
+    }
+
+    /** 该节点是否声明了创造规则（{@link NodeRole#CREATIVE}）。 */
+    private boolean isCreativeNode(NodePos pos) {
+        NodeState state = states.get(pos);
+        return state != null && isCreativeNode(state);
+    }
+
+    private static boolean isCreativeNode(NodeState state) {
+        return state != null && state.type().hasRole(NodeRole.CREATIVE);
+    }
+
+    /**
+     * 节点的资源身份：容器优先，没有容器时用类型上声明的 {@link ResourceKey}。
+     *
+     * <p>创造源通常没有容器，资源身份只能由注册时声明的 key 提供；
+     * 这也是"注册任意 mod 的任何资源"的落点。</p>
+     */
+    private static ResourceKey effectiveResourceKey(NodeState state, ResourceStorage storage) {
+        if (storage != null && storage.valid()) {
+            return storage.key();
+        }
+        return state == null ? null : state.type().resource();
     }
 
     /** 该位置上的容器是不是创造/无限源；取不到容器按"不是"处理。 */
@@ -1632,6 +1697,13 @@ public final class Topology {
                 // 未加载不算故障；否则玩家一走远，诊断里就全是"容器失效"
                 continue;
             }
+            if (isCreativeNode(state)) {
+                // 创造源本来就没有容器，不能报"容器失效"；孤立仍然值得提醒
+                if (graph.neighbors(pos).isEmpty()) {
+                    result.add(new Diagnostic(Diagnostic.Kind.ORPHAN_NODE, pos, "节点没有任何连接"));
+                }
+                continue;
+            }
             ResourceStorage storage = world.storageAt(pos);
             if (storage == null || !storage.valid()) {
                 result.add(new Diagnostic(Diagnostic.Kind.INVALID_CONTAINER, pos,
@@ -1664,14 +1736,17 @@ public final class Topology {
             for (int m = 0; m < members.size(); m++) {
                 NodePos pos = members.get(m);
                 ResourceStorage storage = world.storageAt(pos);
-                if (storage == null || !storage.valid()) {
+                // 没有容器的节点（创造源等）用类型上声明的资源参与一致性检查
+                ResourceKey key = storage != null && storage.valid()
+                        ? storage.key() : effectiveResourceKey(states.get(pos), null);
+                if (key == null) {
                     continue;
                 }
                 if (resource == null) {
-                    resource = storage.key();
-                } else if (!resource.equals(storage.key())) {
+                    resource = key;
+                } else if (!resource.equals(key)) {
                     result.add(new Diagnostic(Diagnostic.Kind.RESOURCE_MISMATCH, pos,
-                            "网络 " + id + " 同时承载 " + resource + " 与 " + storage.key()));
+                            "网络 " + id + " 同时承载 " + resource + " 与 " + key));
                     break;
                 }
             }

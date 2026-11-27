@@ -30,6 +30,7 @@ public final class NodeType {
     private final Set<NodeRole> roles;
     private final Set<NodeRule> rules;
     private final Set<LinkRule> linkRules;
+    private final ResourceKey resource;
     private final NodeSettings defaultSettings;
     private final NodeFilter defaultFilter;
     private final NodeScreenSpec screenSpec;
@@ -41,6 +42,7 @@ public final class NodeType {
         this.roles = Collections.unmodifiableSet(new LinkedHashSet<NodeRole>(builder.roles));
         this.rules = Collections.unmodifiableSet(new LinkedHashSet<NodeRule>(builder.rules));
         this.linkRules = Collections.unmodifiableSet(new LinkedHashSet<LinkRule>(builder.linkRules));
+        this.resource = builder.resource;
         this.defaultSettings = builder.defaultSettings;
         this.defaultFilter = builder.defaultFilter;
         this.screenSpec = builder.screenSpec;
@@ -56,6 +58,17 @@ public final class NodeType {
 
     public LocalizedText displayName() {
         return displayName;
+    }
+
+    /**
+     * 该类型承载的资源；可为 {@code null}（例如纯代理节点）。
+     *
+     * <p>为什么放在类型上：创造源这种节点可能<b>没有容器</b>，资源身份就无处声明；
+     * 而"注册任意 mod 的资源"正是靠这里的 {@link ResourceKey}——它只是一个
+     * {@code namespace:path}，库不解释语义。</p>
+     */
+    public ResourceKey resource() {
+        return resource;
     }
 
     /** 给玩家看的短名；没有设置时返回 {@code null}。 */
@@ -163,6 +176,7 @@ public final class NodeType {
         return id.equals(that.id)
                 && displayName.equals(that.displayName)
                 && (alias == null ? that.alias == null : alias.equals(that.alias))
+                && (resource == null ? that.resource == null : resource.equals(that.resource))
                 && roles.equals(that.roles)
                 && rules.equals(that.rules)
                 && linkRules.equals(that.linkRules)
@@ -176,6 +190,7 @@ public final class NodeType {
         int result = id.hashCode();
         result = 31 * result + displayName.hashCode();
         result = 31 * result + (alias == null ? 0 : alias.hashCode());
+        result = 31 * result + (resource == null ? 0 : resource.hashCode());
         result = 31 * result + roles.hashCode();
         result = 31 * result + rules.hashCode();
         result = 31 * result + linkRules.hashCode();
@@ -202,6 +217,7 @@ public final class NodeType {
         private NodeSettings defaultSettings = NodeSettings.DEFAULT;
         private NodeFilter defaultFilter = Filters.ALLOW_ALL;
         private NodeScreenSpec screenSpec = NodeScreenSpec.EMPTY;
+        private ResourceKey resource;
 
         private Builder(TypeId id, LocalizedText displayName) {
             if (id == null) {
@@ -281,6 +297,12 @@ public final class NodeType {
             return this;
         }
 
+        /** 声明这个节点承载的资源（任意 {@code namespace:path}，库不解释语义）。 */
+        public Builder resource(ResourceKey value) {
+            this.resource = value;
+            return this;
+        }
+
         /** 声明界面表单；不声明时只有运行状态页。 */
         public Builder screenSpec(NodeScreenSpec spec) {
             if (spec == null) {
@@ -337,6 +359,9 @@ public final class NodeType {
                         break;
                     case STORAGE:
                         target.add(NodeRole.STORE);
+                        break;
+                    case CREATIVE:
+                        target.add(NodeRole.CREATIVE);
                         break;
                     default:
                         break;

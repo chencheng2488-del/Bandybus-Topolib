@@ -86,6 +86,19 @@ class NodeRulesTest {
     }
 
     @Test
+    void creativePresetMapsToCreativeRoleAndCarriesAnyResourceKey() {
+        ResourceKey anyModKey = ResourceKey.of("some_other_mod", "strange_energy");
+        NodeType type = builder("creative")
+                .rule(NodeRules.CREATIVE)
+                .resource(anyModKey)
+                .build();
+
+        assertTrue(type.hasRole(NodeRole.CREATIVE));
+        assertTrue(type.hasPreset(NodeRule.Preset.CREATIVE));
+        assertEquals(anyModKey, type.resource(), "资源 key 原样保存，库不解释语义");
+    }
+
+    @Test
     void rulesAreImmutable() {
         NodeType type = builder("frozen").rule(NodeRules.STORAGE).build();
         assertThrows(UnsupportedOperationException.class,

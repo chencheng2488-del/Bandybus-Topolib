@@ -297,7 +297,8 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
 | 调试命令 | ✅ | `inspect` / `validate` / `stats` / `network list` / `network rename` / `exclude list|clear` / `edge` / `set` / `setrate` |
 
 **没做的（明确留给 v0.2+）**：每节点过滤器与过滤页、`latencyTicks` / `priority` / `tier` 的行为、
-`PACKET` 传输模式、边级/网络级过滤、事件 API、图 GUI、性能基准。
+`PACKET` 传输模式、边级/网络级过滤、事件 API、图 GUI、性能基准；
+预制规则里的 `FILTER` / `CONTROLLER` / `VOID` 也还没做（`CREATIVE` 已在 2026-11-28 落地）。
 
 ---
 

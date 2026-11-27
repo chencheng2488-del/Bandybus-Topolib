@@ -9,28 +9,32 @@ import java.util.Map;
 /**
  * 一次 {@link Topology#settle()} 的结果。
  *
- * <p>只统计"实际发生了什么"，不是"计划做什么"：数字全部来自资源容器真实返回的量。
- * 这让"守恒"可以被外部断言，而不是靠引擎自说自话。</p>
+ * <p>只统计"实际发生了什么"，不是"计划做什么"：数字全部来自资源容器真实返回的量。</p>
  *
  * <p><b>守恒等式</b>（单次结算，逐网络求和）：</p>
  * <pre>
  *   实际输入 = 实际输出(moved) + 损耗(lost) + 网络缓冲增量
  * </pre>
- * <p>损耗是真实消失的量（边属性 {@code lossBasisPoints}），必须单列，
- * 否则接上线损后守恒断言会误报。<b>接 GT/IC2 那种"线损"时这就是要看的字段。</b></p>
+ * <p>两个例外必须单列，否则守恒断言会误报：</p>
+ * <ul>
+ *   <li>{@link #lost()}：线损等真实消失的量（边属性 {@code lossBasisPoints}）；</li>
+ *   <li>{@link #created()}：创造源"无中生有"的量——它没有输入，守恒对它本来就不成立。</li>
+ * </ul>
  */
 public final class TransferReport {
 
     private final long moved;
     private final long lost;
+    private final long created;
     private final int sourceCount;
     private final int sinkCount;
     private final Map<NetworkId, Long> perNetwork;
 
-    TransferReport(long moved, long lost, int sourceCount, int sinkCount,
+    TransferReport(long moved, long lost, long created, int sourceCount, int sinkCount,
                    Map<NetworkId, Long> perNetwork) {
         this.moved = moved;
         this.lost = lost;
+        this.created = created;
         this.sourceCount = sourceCount;
         this.sinkCount = sinkCount;
         this.perNetwork = Collections.unmodifiableMap(new LinkedHashMap<NetworkId, Long>(perNetwork));
@@ -44,6 +48,16 @@ public final class TransferReport {
     /** 本次在传输途中损耗掉的总量；没有配损耗时恒为 0。 */
     public long lost() {
         return lost;
+    }
+
+    /**
+     * 本次由创造源"无中生有"的总量。
+     *
+     * <p>这部分不是从任何容器抽出来的，所以不计入守恒；单列出来，
+     * 才能把"资源凭空变多"和"线损/丢数据"区分开。</p>
+     */
+    public long created() {
+        return created;
     }
 
     public int sourceCount() {
@@ -63,6 +77,7 @@ public final class TransferReport {
     public String toString() {
         return "TransferReport{moved=" + moved
                 + ", lost=" + lost
+                + ", created=" + created
                 + ", sources=" + sourceCount
                 + ", sinks=" + sinkCount
                 + ", networks=" + perNetwork + '}';

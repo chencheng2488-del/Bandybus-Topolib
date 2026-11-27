@@ -6,6 +6,7 @@ import com.bandybus.topolib.api.LocalizedText;
 import com.bandybus.topolib.api.NodeFilter;
 import com.bandybus.topolib.api.NodeRule;
 import com.bandybus.topolib.api.NodeSettings;
+import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.api.screen.NodeScreenSpec;
@@ -50,6 +51,7 @@ public final class NodeRegistration {
     private NodeSettings settings = NodeSettings.DEFAULT;
     private NodeFilter filter = Filters.ALLOW_ALL;
     private NodeScreenSpec screen = NodeScreenSpec.EMPTY;
+    private ResourceKey resource;
     private final List<Runnable> bindings = new ArrayList<Runnable>();
 
     private NodeRegistration(TypeId id) {
@@ -125,6 +127,19 @@ public final class NodeRegistration {
         return this;
     }
 
+    /**
+     * 声明这个节点承载的资源。任意 {@code namespace:path} 都行，库不解释语义。
+     *
+     * <p>没有容器的节点（例如创造源）靠它声明"我产的是哪种资源"。</p>
+     */
+    public NodeRegistration resource(ResourceKey value) {
+        if (value == null) {
+            throw new NullPointerException("resource 不能为 null");
+        }
+        this.resource = value;
+        return this;
+    }
+
     /** 声明式界面规格；不声明时只有运行状态页。 */
     public NodeRegistration screen(NodeScreenSpec value) {
         if (value == null) {
@@ -179,6 +194,9 @@ public final class NodeRegistration {
         NodeType.Builder builder = NodeType.builder(id, displayNameOrAlias());
         if (alias != null) {
             builder.alias(alias);
+        }
+        if (resource != null) {
+            builder.resource(resource);
         }
         for (NodeRule rule : rules) {
             builder.rule(rule);
