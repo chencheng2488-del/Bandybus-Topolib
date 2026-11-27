@@ -1,3 +1,5 @@
 rootProject.name = 'BandyBus-Topolib'
 
 include 'topolib-graph'
+include 'topolib-api'
+include 'topolib-core'

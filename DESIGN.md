@@ -360,20 +360,26 @@ public interface SpatialIndex<N> {
 
 ### 5.4 公平分配
 
-**结论：DRR（差额轮询）+ `long` 余额。**
+**结论：整数水位法（max-min fairness / progressive filling）。**
+
+> **修订（2026-11-27，M1 实现期）**：原方案定的是 DRR（差额轮询）。实做时发现它和结算场景不匹配——
+> DRR 是为"不知道未来需求、每 tick 只发一小笔"的流式场景设计的；而结算时每个端点的需求已经通过
+> 模拟精确知道，用 DRR 会引入轮数上限或收敛问题。水位法一次调用就能给出精确的公平份额且没有残留状态，
+> 因此改用水位法，DRR 未实现。
 
 ```
-for each endpoint i:  credit[i] += quantum[i]
-for i in roundRobinOrder(start):
-    send = min(demand[i], credit[i], remaining)
-    credit[i] -= send;  remaining -= send
-    credit[i] = min(credit[i], 2 * quantum[i])   // 余额封顶，防信用累积
-start = (start + 1) % n                           // 起点轮转，防末位饿死
+未饱和集合 = 所有端点
+while 还有可用量 and 未饱和集合非空:
+    share = 剩余量 / 未饱和端点数
+    for 每个未饱和端点:
+        给 min(需求, 上限, share)；拿满的移出未饱和集合
+收尾: 除不尽的零头按索引顺序每个端点补 1
 ```
 
-性质：`O(N)`/tick、`O(1)`/端点、整数精确、天然支持 `long`、**守恒可直接断言**。
+性质：整数精确、天然支持 `long`、**守恒可直接断言**、未饱和端点的份额彼此相差不超过 1。
+复杂度 `O(N × 饱和轮数)`，实际通常 1–3 轮。
 
-对比：纯轮询不分权重；加权轮询受单元大小影响会饿死小端点；WFQ/SFQ 用虚拟完成时间 + 堆 `O(log N)`，对 mod 场景过度。若将来需要**可证明的 max-min 公平**，换整数水位法（progressive filling）。
+对比：纯轮询不分权重；加权轮询受单元大小影响会饿死小端点；WFQ/SFQ 用虚拟完成时间 + 堆 `O(log N)`，对 mod 场景过度。
 
 ### 5.5 快照与事件
 
@@ -532,7 +538,7 @@ public interface TransferRule {
 |---|---|---|
 | 1 | **收集需求**：遍历本 tick 活跃网络，收集各端点的供给与需求 | Pipe Graph 的需求批处理思路（**注：无公开源码，仅作思路参考**） |
 | 2 | **模拟**：用 `simulate=true` 求解每个端点"最多能收多少" | Mekanism `Target.sendToAcceptors` 的 `sendPossible` |
-| 3 | **分配**：DRR 按权重与优先级分配，保留余数 | Mekanism `SplitInfo` + DRR |
+| 3 | **分配**：水位法按最大最小公平分配，受各端点上限约束 | Mekanism `SplitInfo` 的公平拆分思路 |
 | 4 | **提交**：只对模拟过的量执行真实 `insert` | 守恒的前提 |
 | 5 | **清理**：失效节点/边、满缓冲、断源 | 现有 `validateLinks` |
 | 6 | **同步**：每 N tick 推一次摘要增量 | 见 8.5 |
@@ -958,7 +964,7 @@ public final class FieldSpec {
 |---|---|---|
 | 增量连通性 | 每步全量 BFS | 分量划分完全相同 |
 | 空间索引范围查询 | `O(n²)` 暴力距离过滤 | 结果集合相同 |
-| DRR 分配 | 贪心平均分配 | `Σ分配 ≤ 可用量` 且无端点长期为 0 |
+| 水位法分配 | 贪心平均分配 | `Σ分配 ≤ 可用量` 且未饱和端点份额相差 ≤ 1 |
 
 随机生成 1000 组操作序列，固定 seed，逐组比对。
 
@@ -1040,7 +1046,7 @@ Botania 的 `grid/ManaNetworkData` 与 Ars 版 89% 相同（819 行 vs 860 行�
 
 | 里程碑 | 内容 | 验收标准 | 估时 |
 |---|---|---|---|
-| **M0** | `topolib-graph`：图、连通性、空间索引、DRR、快照 | 单测 + oracle 对拍全绿；JMH 达 12.5 门槛；CI 检查零依赖 | 2 周 |
+| **M0** | `topolib-graph`：图、连通性、空间索引、水位法分配、快照 | 单测 + oracle 对拍全绿；JMH 达 12.5 门槛；CI 检查零依赖 | 2 周 |
 | **M1** | `topolib-api` + `topolib-core`：自有类型、NodeType/ConnectPolicy、注册表、结算管线、扫描、诊断；`WorldAccess`/`DataStore` 用内存实现 | 纯 JVM 跑通"两个节点连接 → 结算 → 断开"；存档编解码往返一致 | 3 周 |
 | **M2** | `topolib-mc` + `topolib-forge`：转换器、`SavedData`、三个包、注册 | `topolib-test` 五种节点能连/断/扫描；存档重载不丢 | 3 周 |
 | **M3** | `topolib-client`：通用 Screen、链接器、光束 | 测试 mod 里能开 GUI、连/断、看到光束；服务端校验生效 | 3 周 |
@@ -1149,7 +1155,8 @@ Botania 的 `grid/ManaNetworkData` 与 Ars 版 89% 相同（819 行 vs 860 行�
 - [Guava `GraphsExplained`](https://github.com/google/guava/wiki/GraphsExplained)：`Graph` / `ValueGraph` / `Network` 三层表示；算法只收 `SuccessorsFunction`
 - [JGraphT User Overview](https://jgrapht.org/guide/UserOverview)：`GraphTypeBuilder`、`GraphSpecificsStrategy`、算法集中在 `org.jgrapht.alg.interfaces`
 - [Dynamic connectivity（Wikipedia）](https://en.wikipedia.org/wiki/Dynamic_connectivity)：并查集只支持增量；HLT 全动态 `O(log²n)`；工程折中是"生成森林 + 小侧 BFS"
-- [Deficit round robin](https://en.wikipedia.org/wiki/Deficit_round_robin) / [Max-min fairness](https://en.wikipedia.org/wiki/Max-min_fairness)
+- [Max-min fairness](https://en.wikipedia.org/wiki/Max-min_fairness)：水位法分配的依据
+- [Deficit round robin](https://en.wikipedia.org/wiki/Deficit_round_robin)：曾考虑但未采用，原因见 5.4
 - [Teschner et al., 2003](https://cgl.ethz.ch/Downloads/Publications/Papers/2003/Tes03/Tes03.pdf)：空间哈希网格的实践依据
 
 ### 18.4 Minecraft 工程

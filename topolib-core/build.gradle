@@ -1,0 +1,16 @@
+// topolib-core —— 引擎层：网络注册表、连接、结算、诊断、持久化。
+//
+// 依赖 topolib-api 与 topolib-graph，仍然不接触 Minecraft 与任何加载器：
+// 世界访问与数据存储通过两个 SPI 注入，因此引擎可以完全在纯 JVM 里测试。
+
+dependencies {
+    api project(':topolib-graph')
+    api project(':topolib-api')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+tasks.named('test') {
+    timeout = Duration.ofMinutes(5)
+}

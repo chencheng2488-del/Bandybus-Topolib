@@ -1,0 +1,14 @@
+// topolib-api —— 拓扑语义层：零 Minecraft 依赖、零第三方依赖的纯 Java 8。
+//
+// 这一层定义"拓扑是什么"：节点类型、角色、连接规则、过滤、资源抽象、设置。
+// 它不接触 Minecraft，也不接触加载器，因此可以被任何 Java 项目使用，
+// 也可以在纯 JVM 里完整测试。
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+tasks.named('test') {
+    timeout = Duration.ofMinutes(5)
+}

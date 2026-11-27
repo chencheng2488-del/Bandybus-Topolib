@@ -56,11 +56,9 @@ tasks.register('verifyCorePurity') {
                         return
                     }
                     def target = trimmed.substring('import '.length()).replace(';', '').trim()
-                    if (target.startsWith('net.minecraft.') ||
-                            target.startsWith('net.minecraftforge.') ||
-                            target.startsWith('net.neoforged.') ||
-                            target.startsWith('net.fabricmc.') ||
-                            !(target.startsWith('java.') || target.startsWith('javax.'))) {
+                    def ownPackage = target.startsWith('com.bandybus.topolib.')
+                    def jdkPackage = target.startsWith('java.') || target.startsWith('javax.')
+                    if (!ownPackage && !jdkPackage) {
                         offenders << "${name}/${file.name}:${number}  ${target}"
                     }
                 }
