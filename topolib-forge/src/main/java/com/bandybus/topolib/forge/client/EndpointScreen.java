@@ -47,6 +47,8 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
 
     private int ticks;
     private int page;
+    /** 上次建控件时的表单签名；快照到齐后签名会变，需要重建控件。 */
+    private String builtSpec = "";
 
     public EndpointScreen(EndpointMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -89,6 +91,7 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
             slot++;
         }
         updateVisibility();
+        builtSpec = signature(spec());
         request();
     }
 
@@ -96,10 +99,25 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     protected void containerTick() {
         super.containerTick();
         ticks++;
+        // init() 早于第一份快照到达，那时还读不到表单；快照到齐后必须重建控件，
+        // 否则只会画出标签、没有任何输入框。
+        if (!signature(spec()).equals(builtSpec)) {
+            rebuildWidgets();
+            return;
+        }
         if (ticks % TICK_INTERVAL == 0) {
             request();
         }
         applySnapshot();
+    }
+
+    private static String signature(NodeScreenSpec spec) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < spec.fields().size(); i++) {
+            builder.append(spec.fields().get(i).key()).append(':')
+                    .append(spec.fields().get(i).kind()).append(';');
+        }
+        return builder.toString();
     }
 
     private void request() {
@@ -147,13 +165,20 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     }
 
     private static String currentValue(TopolibNetwork.StateSnapshot snapshot, String key) {
-        if ("rate".equals(key)) {
-            return snapshot.rate() < 0 ? "0" : Integer.toString(snapshot.rate());
-        }
-        if (key.startsWith("range")) {
+        if (snapshot == null) {
             return "0";
         }
-        return "0";
+        Integer value = snapshot.fields().get(key);
+        if (value == null) {
+            return "0";
+        }
+        // 速率与范围用 -1 表示"沿用类型默认"，那是内部表示，不能显示给玩家：
+        // 留空即可，玩家不动它就不会提交（applyAll 会跳过空值）。
+        // 偏移允许负数，所以不能套这条规则。
+        if (value < 0 && ("rate".equals(key) || key.startsWith("range"))) {
+            return "";
+        }
+        return Integer.toString(value);
     }
 
     // ------------------------------------------------------------------ 绘制

@@ -90,6 +90,18 @@ public final class TopolibNetwork {
         if ("rangeZ".equals(key)) {
             return settings.withRange(settings.rangeX(), settings.rangeY(), Math.max(0, value));
         }
+        if ("offsetX".equals(key)) {
+            return settings.withOffset(value, settings.offsetY(), settings.offsetZ());
+        }
+        if ("offsetY".equals(key)) {
+            return settings.withOffset(settings.offsetX(), value, settings.offsetZ());
+        }
+        if ("offsetZ".equals(key)) {
+            return settings.withOffset(settings.offsetX(), settings.offsetY(), value);
+        }
+        if ("showRange".equals(key)) {
+            return settings.withShowRange(value != 0);
+        }
         return null;
     }
 
@@ -196,7 +208,8 @@ public final class TopolibNetwork {
     public record StateSnapshot(NodePos pos, String typeId, long networkId,
                                 long buffer, long capacity, int links,
                                 boolean enabled, int rate,
-                                java.util.List<Link> connections) {
+                                java.util.List<Link> connections,
+                                java.util.Map<String, Integer> fields) {
 
         static void encode(StateSnapshot message, FriendlyByteBuf buffer) {
             writePos(buffer, message.pos);
@@ -214,6 +227,11 @@ public final class TopolibNetwork {
                 writePos(buffer, link.other());
                 buffer.writeByte(link.direction());
                 buffer.writeUtf(link.typeId());
+            }
+            buffer.writeVarInt(message.fields.size());
+            for (java.util.Map.Entry<String, Integer> entry : message.fields.entrySet()) {
+                buffer.writeUtf(entry.getKey());
+                buffer.writeVarInt(entry.getValue());
             }
         }
 
@@ -234,8 +252,13 @@ public final class TopolibNetwork {
                 String otherType = buffer.readUtf();
                 connections.add(new Link(other, direction, otherType));
             }
+            int fieldCount = Math.min(buffer.readVarInt(), 32);
+            java.util.Map<String, Integer> fields = new java.util.LinkedHashMap<String, Integer>();
+            for (int i = 0; i < fieldCount; i++) {
+                fields.put(buffer.readUtf(), buffer.readVarInt());
+            }
             return new StateSnapshot(pos, typeId, networkId, stored, capacity, links,
-                    enabled, rate, connections);
+                    enabled, rate, connections, fields);
         }
 
         static void handle(StateSnapshot message, Supplier<NetworkEvent.Context> supplier) {
@@ -384,6 +407,18 @@ public final class TopolibNetwork {
             connections.add(new Link(other, direction,
                     otherType == null ? "" : otherType.id().toString()));
         }
+        java.util.Map<String, Integer> values = new java.util.LinkedHashMap<String, Integer>();
+        if (settings != null) {
+            values.put("rate", settings.rate());
+            values.put("rangeX", settings.rangeX());
+            values.put("rangeY", settings.rangeY());
+            values.put("rangeZ", settings.rangeZ());
+            values.put("offsetX", settings.offsetX());
+            values.put("offsetY", settings.offsetY());
+            values.put("offsetZ", settings.offsetZ());
+            values.put("showRange", settings.showRange() ? 1 : 0);
+            values.put("enabled", settings.enabled() ? 1 : 0);
+        }
         return new StateSnapshot(pos, type.toString(),
                 network == null ? -1L : network.id().value(),
                 network == null ? 0L : network.buffer(),
@@ -391,6 +426,6 @@ public final class TopolibNetwork {
                 topology.linksFrom(pos).size(),
                 settings != null && settings.enabled(),
                 settings == null ? 0 : settings.rate(),
-                connections);
+                connections, values);
     }
 }
