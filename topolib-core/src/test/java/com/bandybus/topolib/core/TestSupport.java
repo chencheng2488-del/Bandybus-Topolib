@@ -26,6 +26,9 @@ final class TestSupport {
     static final TypeId LONELY_ID = TypeId.of("test", "lonely_node");
     static final TypeId SCANNER_ID = TypeId.of("test", "scanner_node");
     static final TypeId TARGET_ID = TypeId.of("test", "scan_target");
+    static final TypeId RELAY_ID = TypeId.of("test", "relay_node");
+    static final TypeId TX_ID = TypeId.of("test", "wireless_tx");
+    static final TypeId RX_ID = TypeId.of("test", "wireless_rx");
 
     private TestSupport() {
     }
@@ -58,6 +61,23 @@ final class TestSupport {
         types.register(NodeType.builder(TARGET_ID, LocalizedText.literal("扫描目标"))
                 .roles(NodeRole.ACCEPT, NodeRole.STORE)
                 .linkRule(com.bandybus.topolib.api.LinkRule.inbound(SCANNER_ID))
+                .build());
+        // 只声明 RELAY 一个角色：验证"中继不需要额外声明 OFFER/ACCEPT 也能两头参与"
+        types.register(NodeType.builder(RELAY_ID, LocalizedText.literal("中继"))
+                .roles(NodeRole.RELAY)
+                .linkRule(com.bandybus.topolib.api.LinkRule.inbound(SOURCE_ID))
+                .linkRule(com.bandybus.topolib.api.LinkRule.outbound(SINK_ID))
+                .linkRule(com.bandybus.topolib.api.LinkRule.inbound(TX_ID))
+                .build());
+        types.register(NodeType.builder(TX_ID, LocalizedText.literal("无线发送"))
+                .roles(NodeRole.WIRELESS_TX)
+                .linkRule(com.bandybus.topolib.api.LinkRule.inbound(SOURCE_ID))
+                .linkRule(com.bandybus.topolib.api.LinkRule.both(RX_ID))
+                .build());
+        types.register(NodeType.builder(RX_ID, LocalizedText.literal("无线接收"))
+                .roles(NodeRole.WIRELESS_RX)
+                .linkRule(com.bandybus.topolib.api.LinkRule.both(TX_ID))
+                .linkRule(com.bandybus.topolib.api.LinkRule.outbound(SINK_ID))
                 .build());
         return types;
     }

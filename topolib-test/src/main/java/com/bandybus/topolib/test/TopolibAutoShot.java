@@ -60,15 +60,27 @@ public final class TopolibAutoShot {
     private static void step(Minecraft minecraft) {
         if (stage == 0 && ticks >= 60) {
             first = minecraft.player.blockPosition();
-            // 往正南和正东各放一个，保证无论玩家朝向哪边都至少有一条光束在视野里
-            second = first.offset(0, 0, 4);
-            BlockPos third = first.offset(4, 0, 0);
+            // 七个方向各放一个汇：无论玩家朝向哪边都至少有几条光束在视野里，
+            // 同时让"连接列表分页"在截图上真的出现（一页 5 条、共 7 条）。
+            int[][] offsets = {
+                    {0, 0, 4}, {4, 0, 0}, {0, 0, -4}, {-4, 0, 0},
+                    {4, 0, 4}, {-4, 0, 4}, {4, 0, -4}
+            };
+            second = first.offset(offsets[0][0], offsets[0][1], offsets[0][2]);
+            // 上一次跑留下的节点会让 create 失败，先清空保证截图可重复
+            command(minecraft, "topolibtest clear");
             command(minecraft, "topolibtest create source " + coords(first));
-            command(minecraft, "topolibtest create sink " + coords(second));
-            command(minecraft, "topolibtest create store " + coords(third));
-            command(minecraft, "topolibtest link " + coords(first) + " " + coords(second));
-            command(minecraft, "topolibtest link " + coords(first) + " " + coords(third));
-            log("created=3");
+            for (int i = 0; i < offsets.length; i++) {
+                BlockPos sink = first.offset(offsets[i][0], offsets[i][1], offsets[i][2]);
+                command(minecraft, "topolibtest create sink " + coords(sink));
+                command(minecraft, "topolibtest link " + coords(first) + " " + coords(sink));
+            }
+            // 打开范围显示：世界截图里应当出现以节点为中心的线框，设置页的开关应当是 ON
+            command(minecraft, "topolib set " + coords(first) + " showRange 1");
+            command(minecraft, "topolib set " + coords(first) + " rangeX 8");
+            command(minecraft, "topolib set " + coords(first) + " rangeY 6");
+            command(minecraft, "topolib set " + coords(first) + " rangeZ 8");
+            log("created=8");
             stage = 1;
             return;
         }

@@ -244,4 +244,40 @@ class PersistenceTest {
         restored.loadFrom(store, NAME);
         assertFalse(restored.isDirectlyLinked(TestSupport.pos(0), TestSupport.pos(1)));
     }
+
+    @Test
+    void unregisteringANodeRemovesItFromTheSave() {
+        add(0, TestSupport.SOURCE_ID, 100L, 0L);
+        add(1, TestSupport.SINK_ID, 100L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+        topology.saveTo(store, NAME);
+
+        // 玩家拆掉方块：注销之后必须从存档消失。早先"未知条目全保留"的实现
+        // 会把它原样写回，表现为拆了又复活。
+        topology.unregister(TestSupport.pos(1));
+        topology.saveTo(store, NAME);
+
+        Topology restored = newTopology();
+        assertTrue(restored.loadFrom(store, NAME));
+        assertEquals(1, restored.nodeCount(), "被拆掉的节点不该复活");
+        assertFalse(restored.isRegistered(TestSupport.pos(1)));
+        assertTrue(restored.isRegistered(TestSupport.pos(0)));
+    }
+
+    @Test
+    void disconnectingRemovesTheLinkFromTheSave() {
+        add(0, TestSupport.SOURCE_ID, 100L, 0L);
+        add(1, TestSupport.SINK_ID, 100L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+        topology.saveTo(store, NAME);
+
+        assertTrue(topology.disconnect(TestSupport.pos(0), TestSupport.pos(1)));
+        topology.saveTo(store, NAME);
+
+        Topology restored = newTopology();
+        assertTrue(restored.loadFrom(store, NAME));
+        assertFalse(restored.isDirectlyLinked(TestSupport.pos(0), TestSupport.pos(1)),
+                "断开过的连接不该被写回存档");
+        assertEquals(0, restored.linksFrom(TestSupport.pos(0)).size());
+    }
 }

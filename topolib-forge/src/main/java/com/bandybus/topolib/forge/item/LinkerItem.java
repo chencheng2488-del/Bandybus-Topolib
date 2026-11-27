@@ -3,6 +3,7 @@ package com.bandybus.topolib.forge.item;
 import com.bandybus.topolib.api.ConnectResult;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.core.Topology;
+import com.bandybus.topolib.forge.TopolibAccess;
 import com.bandybus.topolib.forge.TopolibServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -79,8 +80,24 @@ public final class LinkerItem extends Item {
         }
 
         SELECTIONS.remove(id);
+        if (!TopolibAccess.canModifyBoth(topology, first, pos, player)) {
+            message(player, Component.translatable("topolib.linker.denied"));
+            return InteractionResult.SUCCESS;
+        }
+
+        // 已连接 → 断开（设计 §9.2 的交互表：普通右键是"切换"）。
+        // 自动边要先走 disconnectAuto，那一步会顺手写进排除表，扫描不会马上再连回来；
+        // 顺序不能反：先 disconnect 删干净了，disconnectAuto 就找不到自动边，也就不会记排除。
+        if (topology.isDirectlyLinked(first, pos)) {
+            boolean removedAuto = topology.disconnectAuto(first, pos);
+            boolean removed = topology.disconnect(first, pos) || removedAuto;
+            message(player, Component.translatable(removed
+                    ? "topolib.linker.disconnected" : "topolib.result.not_linked"));
+            return InteractionResult.SUCCESS;
+        }
+
         ConnectResult result = topology.connect(first, pos);
-        if (result == ConnectResult.OK) {
+        if (result.isSuccess()) {
             message(player, Component.translatable("topolib.linker.connected",
                     describe(first), describe(pos)));
         } else {

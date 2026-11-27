@@ -4,6 +4,7 @@ import com.bandybus.topolib.api.ConnectResult;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.core.DataStore;
 import com.bandybus.topolib.core.Topology;
+import com.bandybus.topolib.core.TransferReport;
 import com.bandybus.topolib.forge.TopolibServer;
 import com.bandybus.topolib.mc.storage.TopolibSavedData;
 import net.minecraft.core.BlockPos;
@@ -69,6 +70,9 @@ public final class TopolibSelfTest {
             return 1;
         }
         Topology topology = TopolibServer.topology(server);
+        // 上一次跑完的存档里还留着节点；自测必须从空拓扑开始，
+        // 否则第二轮会在"位置已登记"上失败，看起来像功能坏了其实是测试不可重入
+        log("cleared=" + resetTopology(topology));
 
         // 1. 创建源与汇
         TestNodes.VirtualStorage source = TestHarness.create(level, base, TestNodes.SOURCE, 100L);
@@ -124,6 +128,82 @@ public final class TopolibSelfTest {
                 .getValue(net.minecraft.resources.ResourceLocation.tryParse(
                         "bandybus_topolib:linker"));
         failures += check("linker_registered=" + (linker != null), linker != null);
+
+        // 9. 边属性：容量与损耗在真实结算里生效
+        failures += edgeAttributeScenario(level, base.offset(16, 0, 0));
+
+        // 10. 自动扫描排除表：断开之后扫描不能连回来，重置后才恢复
+        failures += exclusionScenario(level, base.offset(-24, 0, -24));
+
+        // 11. 配置确实被读成了核心参数（加载器 ↔ 核心的接缝）
+        failures += check("config_capacity=" + com.bandybus.topolib.forge.TopolibConfig
+                .settings().networkCapacity(),
+                com.bandybus.topolib.forge.TopolibConfig.settings().networkCapacity() > 0L);
+        return failures;
+    }
+
+    /** 清掉虚拟容器与已登记节点，让自测可以反复跑。 */
+    private static int resetTopology(Topology topology) {
+        TestHarness.clear();
+        int cleared = 0;
+        for (NodePos pos : topology.nodes()) {
+            if (topology.unregister(pos)) {
+                cleared++;
+            }
+        }
+        return cleared;
+    }
+
+    /** 边属性：每 tick 上限 30、损耗 10% → 实收 27，损耗 3 单列。 */
+    private static int edgeAttributeScenario(ServerLevel level, BlockPos base) {
+        int failures = 0;
+        TestNodes.VirtualStorage source = TestHarness.create(level, base, TestNodes.SOURCE, 100L);
+        TestNodes.VirtualStorage sink =
+                TestHarness.create(level, base.offset(2, 0, 0), TestNodes.SINK, 0L);
+        if (source == null || sink == null) {
+            return check("edge_setup", false);
+        }
+        Topology topology = TopolibServer.topology(level.getServer());
+        NodePos from = TopolibServer.posOf(level, base);
+        NodePos to = TopolibServer.posOf(level, base.offset(2, 0, 0));
+        failures += check("edge_connect=" + topology.connect(from, to),
+                topology.isDirectlyLinked(from, to));
+        topology.setEdgeAttrs(from, to,
+                new com.bandybus.topolib.graph.EdgeAttrs(30L, 0L, 0, 1000, 0, 0, false, true));
+
+        TransferReport report = topology.settle();
+        // moved 记的是"真正进了容器"的量：发出 30、损耗 3、到账 27。
+        // 上限生效的证据是"发出正好 30"，所以这里看 moved + lost 的和。
+        failures += check("edge_delivered=" + report.moved(), report.moved() == 27L);
+        failures += check("edge_capacity=" + (report.moved() + report.lost()),
+                report.moved() + report.lost() == 30L);
+        failures += check("edge_loss=" + report.lost(), report.lost() == 3L);
+        failures += check("edge_sink=" + sink.amount(), sink.amount() == 27L);
+        return failures;
+    }
+
+    /** 排除表：扫描建边 → 手动断开 → 扫描不该再连 → 清空排除表 → 扫描恢复。 */
+    private static int exclusionScenario(ServerLevel level, BlockPos base) {
+        int failures = 0;
+        TestHarness.create(level, base, TestNodes.SCANNER, 0L);
+        BlockPos targetBlock = base.offset(2, 0, 0);
+        TestHarness.create(level, targetBlock, TestNodes.STORE, 0L);
+        Topology topology = TopolibServer.topology(level.getServer());
+        NodePos scanner = TopolibServer.posOf(level, base);
+        NodePos target = TopolibServer.posOf(level, targetBlock);
+
+        topology.scan();
+        failures += check("exclude_scan", topology.isDirectlyLinked(scanner, target));
+
+        topology.disconnectAuto(scanner, target);
+        failures += check("exclude_recorded", topology.isExcludedAuto(scanner, target));
+
+        topology.scan();
+        failures += check("exclude_respected", !topology.isDirectlyLinked(scanner, target));
+
+        topology.clearExcluded(scanner);
+        topology.scan();
+        failures += check("exclude_reset", topology.isDirectlyLinked(scanner, target));
         return failures;
     }
 

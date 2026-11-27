@@ -32,13 +32,19 @@ public enum NodeRole {
     /** 主动按范围发现并连接目标。 */
     SCANNER;
 
-    /** 该角色是否会主动向外推资源。 */
+    /**
+     * 该角色是否会主动向外推资源。
+     *
+     * <p>{@link #RELAY} 算"会推"：它的语义是"收到即转发"，所以两头都参与。
+     * 只声明 {@code RELAY} 的节点（不额外声明 {@code OFFER}/{@code ACCEPT}）也会
+     * 在结算的两阶段里各出现一次，这是 v0.1 里"中继"的实现方式。</p>
+     */
     public boolean pushes() {
-        return this == OFFER || this == WIRELESS_RX;
+        return this == OFFER || this == WIRELESS_RX || this == RELAY;
     }
 
-    /** 该角色是否会主动向内取资源。 */
+    /** 该角色是否会主动向内取资源（{@link #RELAY} 同 {@link #pushes()} 的理由）。 */
     public boolean pulls() {
-        return this == ACCEPT || this == WIRELESS_TX;
+        return this == ACCEPT || this == WIRELESS_TX || this == RELAY;
     }
 }

@@ -40,13 +40,16 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     private static final int HEIGHT = 196;
     private static final int TICK_INTERVAL = 20;
     private static final int BUTTON_WIDTH = 48;
-    private static final int ROW = 14;
+    private static final int ROW = 12;
+    /** 连接列表一页显示几条：面板高 196，底部要留给「应用」与「重置自动」。 */
+    private static final int LINK_PAGE_SIZE = 5;
 
     private final Map<String, EditBox> boxes = new LinkedHashMap<String, EditBox>();
     private final List<FieldSpec> toggles = new ArrayList<FieldSpec>();
 
     private int ticks;
     private int page;
+    private int linkPage;
     /** 上次建控件时的表单签名；快照到齐后签名会变，需要重建控件。 */
     private String builtSpec = "";
 
@@ -218,9 +221,7 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         TopolibNetwork.StateSnapshot snapshot = snapshot();
         ScreenSkin skin = skin();
-        String title = snapshot == null ? Component.translatable("topolib.screen.waiting").getString()
-                : snapshot.typeId();
-        graphics.drawString(font, title, 10, 8, skin.colorText(), false);
+        graphics.drawString(font, title(snapshot), 10, 8, skin.colorText(), false);
 
         if (snapshot != null) {
             graphics.drawString(font, Component.translatable("topolib.screen.network",
@@ -242,6 +243,24 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         }
     }
 
+    /**
+     * 标题用节点类型的显示名（可翻译），拿不到类型时退回类型 id。
+     *
+     * <p>直接显示 {@code topolib_test.source} 那种原始 id，玩家看到的是一串内部标识；
+     * 显示名在 {@code NodeType} 上本来就有，不用它等于白存一份。</p>
+     */
+    private String title(TopolibNetwork.StateSnapshot snapshot) {
+        if (snapshot == null) {
+            return Component.translatable("topolib.screen.waiting").getString();
+        }
+        com.bandybus.topolib.api.NodeType type =
+                TopolibApi.nodeTypes().get(TypeId.parse(snapshot.typeId()));
+        if (type == null) {
+            return snapshot.typeId();
+        }
+        return Converters.to(type.displayName()).getString();
+    }
+
     private void renderMainPage(GuiGraphics graphics, TopolibNetwork.StateSnapshot snapshot,
                                 ScreenSkin skin) {
         graphics.drawString(font, Component.translatable("topolib.screen.rate"), 10, 38,
@@ -261,26 +280,59 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                     barX + 4, barY - 1, skin.colorText(), false);
         }
 
+        int total = snapshot == null ? 0 : snapshot.connections().size();
+        int pages = Math.max(1, (total + LINK_PAGE_SIZE - 1) / LINK_PAGE_SIZE);
+        if (linkPage >= pages) {
+            linkPage = pages - 1;
+        }
+        if (linkPage < 0) {
+            linkPage = 0;
+        }
+
         graphics.drawString(font, Component.translatable("topolib.screen.connections"), 10, 76,
                 skin.colorSubtle(), false);
+        graphics.drawString(font, Integer.toString(total), 84, 76, skin.colorText(), false);
         graphics.drawString(font, Component.translatable("topolib.screen.flow"),
                 imageWidth - 54, 76, skin.colorSubtle(), false);
 
-        if (snapshot == null) {
-            return;
+        if (snapshot != null) {
+            List<TopolibNetwork.Link> links = snapshot.connections();
+            int start = linkPage * LINK_PAGE_SIZE;
+            for (int i = 0; i < LINK_PAGE_SIZE; i++) {
+                int index = start + i;
+                if (index >= links.size()) {
+                    break;
+                }
+                TopolibNetwork.Link link = links.get(index);
+                int y = 92 + i * ROW;
+                graphics.drawString(font, arrow(link.direction()), 12, y,
+                        directionColor(link.direction(), skin), false);
+                graphics.drawString(font, shortName(link.typeId()) + "  " + coords(link.other()),
+                        24, y, skin.colorText(), false);
+                if (link.auto()) {
+                    // 自动边要有标记：不然玩家分不清"我连的"和"扫描连的"，
+                    // 断掉之后也看不懂为什么它自己又回来了
+                    graphics.drawString(font, "A", imageWidth - 92, y, skin.colorSubtle(), false);
+                }
+                String flow = Component.translatable(flowKey(link.direction())).getString();
+                graphics.drawString(font, flow, imageWidth - 54, y,
+                        directionColor(link.direction(), skin), false);
+            }
+            if (pages > 1) {
+                drawButton(graphics, 10, 150, 16, 12, "topolib.screen.prev", null, skin);
+                graphics.drawString(font, (linkPage + 1) + "/" + pages, 32, 152,
+                        skin.colorSubtle(), false);
+                drawButton(graphics, 62, 150, 16, 12, "topolib.screen.next", null, skin);
+            }
+            if (snapshot.excludedCount() > 0) {
+                graphics.drawString(font, snapshot.excludedCount()
+                                + Component.translatable("topolib.screen.excluded").getString(),
+                        94, imageHeight - 22, skin.colorSubtle(), false);
+            }
         }
-        List<TopolibNetwork.Link> links = snapshot.connections();
-        for (int i = 0; i < links.size() && i < 6; i++) {
-            TopolibNetwork.Link link = links.get(i);
-            int y = 92 + i * ROW;
-            graphics.drawString(font, arrow(link.direction()), 12, y,
-                    directionColor(link.direction(), skin), false);
-            graphics.drawString(font, shortName(link.typeId()) + "  " + coords(link.other()),
-                    26, y, skin.colorText(), false);
-            String flow = Component.translatable(flowKey(link.direction())).getString();
-            graphics.drawString(font, flow, imageWidth - 54, y,
-                    directionColor(link.direction(), skin), false);
-        }
+        // 「重置自动」：清掉自动边与排除表，让扫描重新接管
+        drawButton(graphics, 10, imageHeight - 26, 76, 16,
+                "topolib.screen.reset_auto", null, skin);
         drawButton(graphics, imageWidth - 74, imageHeight - 26, 64, 16,
                 "topolib.screen.apply", Boolean.TRUE, skin);
     }
@@ -300,7 +352,9 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
             graphics.drawString(font, Converters.to(field.label()), 10, y + 3,
                     skin.colorSubtle(), false);
             if (field.kind() == FieldSpec.Kind.TOGGLE) {
-                boolean on = snapshot != null && snapshot.enabled();
+                // 每个开关读自己的字段。早先这里一律读 enabled，
+                // 结果 showRange 这类开关不管怎么点都显示开关节点的总开关状态。
+                boolean on = fieldOn(snapshot, field.key());
                 drawButton(graphics, imageWidth - 76, y, 64, 14,
                         on ? "topolib.screen.on" : "topolib.screen.off", on, skin);
             }
@@ -402,13 +456,54 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
             }
         }
 
-        if (y >= imageHeight - 26 && y <= imageHeight - 10
-                && x >= imageWidth - 74 && x <= imageWidth - 10) {
-            applyAll();
-            return true;
+        if (page == 0 && y >= 150 && y <= 162) {
+            if (x >= 10 && x <= 26) {
+                linkPage = Math.max(0, linkPage - 1);
+                return true;
+            }
+            if (x >= 62 && x <= 78) {
+                linkPage++;
+                return true;
+            }
+        }
+
+        if (y >= imageHeight - 26 && y <= imageHeight - 10) {
+            if (x >= 10 && x <= 86) {
+                sendResetAuto();
+                return true;
+            }
+            if (x >= imageWidth - 74 && x <= imageWidth - 10) {
+                applyAll();
+                return true;
+            }
+        }
+
+        // 设置页的开关：绘制与点击都用同一套行号，避免"看着在第二行、点下去改了第一行"
+        if (page == 1) {
+            List<FieldSpec> fields = spec().fields();
+            int row = 0;
+            for (int i = 0; i < fields.size(); i++) {
+                FieldSpec field = fields.get(i);
+                if ("rate".equals(field.key())) {
+                    continue;
+                }
+                int rowY = 40 + row * 18;
+                row++;
+                if (field.kind() == FieldSpec.Kind.TOGGLE
+                        && y >= rowY && y <= rowY + 14
+                        && x >= imageWidth - 76 && x <= imageWidth - 12) {
+                    send(field.key(), fieldOn(snapshot(), field.key()) ? 0 : 1);
+                    return true;
+                }
+            }
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static boolean fieldOn(TopolibNetwork.StateSnapshot snapshot, String key) {
+        Integer value = snapshot == null ? null : snapshot.fields().get(key);
+        return value != null && value != 0;
     }
 
     /** 供无人值守截图切换页；与点击「设置」等价。 */
@@ -446,6 +541,11 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     private void send(String key, int value) {
         TopolibNetwork.channel().sendToServer(
                 new TopolibNetwork.SettingsUpdate(nodePos(), key, value));
+    }
+
+    private void sendResetAuto() {
+        TopolibNetwork.channel().sendToServer(
+                new TopolibNetwork.NodeAction(nodePos(), TopolibNetwork.ACTION_RESET_AUTO));
     }
 
     @Override

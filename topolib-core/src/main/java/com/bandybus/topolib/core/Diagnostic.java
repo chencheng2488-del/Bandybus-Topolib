@@ -24,7 +24,15 @@ public final class Diagnostic {
          * <p>正常路径下连边时就会被拒绝，所以这条通常意味着数据是读档恢复的、
          * 或者容器在运行期间变成了无限源。结算只会让位置最小的那个参与。</p>
          */
-        STRONG_SOURCE_MULTIPLE
+        STRONG_SOURCE_MULTIPLE,
+
+        /**
+         * 存在被停用（{@code enabled = false}）的边。
+         *
+         * <p>这是玩家自己关掉的，不是故障。诊断里单列出来是为了回答"为什么这一段不传"——
+         * 不列的话，"被停用"和"根本没连"在界面上看起来完全一样。</p>
+         */
+        BLOCKED_EDGE
     }
 
     private final Kind kind;

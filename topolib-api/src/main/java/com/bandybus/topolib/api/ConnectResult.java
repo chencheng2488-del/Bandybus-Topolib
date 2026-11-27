@@ -41,7 +41,24 @@ public enum ConnectResult {
     STRONG_SOURCE_LIMIT,
 
     /** 网络节点数或边数达到上限。 */
-    LIMIT_REACHED;
+    LIMIT_REACHED,
+
+    /**
+     * 这条<b>自动</b>连接被玩家手动排除过，扫描不该再把它连回来。
+     *
+     * <p>只拦自动扫描；玩家手动连接不受影响，否则排除表会变成"永久封禁"。</p>
+     */
+    EXCLUDED,
+
+    /** 引擎总开关关掉了（服务端配置），此时不做任何拓扑变更。 */
+    DISABLED,
+
+    /**
+     * 涉及创造/无限源的连接被服务端配置禁止。
+     *
+     * <p>专用服务器默认允许，管理员可以关掉，避免"无限源免费供电"。</p>
+     */
+    CREATIVE_DISABLED;
 
     public boolean isSuccess() {
         return this == OK || this == ALREADY;

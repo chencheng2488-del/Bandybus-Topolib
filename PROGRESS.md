@@ -1,6 +1,6 @@
 # Topolib 进度与踩坑记录
 
-> 更新：2026-11-27
+> 更新：2026-11-27 深夜（v0.1 功能补齐）
 > 用途：记录「做到哪了」「哪些坑已经踩过」「哪些东西和设计文档不一样」。
 > 设计取舍看 [DESIGN.md](DESIGN.md)，这里只记事实与教训。
 
@@ -11,17 +11,18 @@
 | 模块 | 依赖 | Java | 职责 | 测试 |
 |---|---|---|---|---:|
 | `topolib-graph` | 无 | 8 | 图、增量连通性、空间索引、公平分配 | 92 |
-| `topolib-api` | graph | 8 | 值类型、角色、连接策略、过滤、设置 | 70 |
-| `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算、自动扫描、诊断、持久化 | 74 |
+| `topolib-api` | graph | 8 | 值类型、角色、连接策略、过滤、设置 | 79 |
+| `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算、自动扫描、诊断、持久化 | 109 |
 | `topolib-mc` | core + MC | 17 | 类型转换、NBT 适配、SavedData、世界访问 | 24 |
-| `topolib-forge` | mc + Forge | 17 | 模组入口、节点登记门面、tick 结算、命令 | 0（需实机） |
-| `topolib-test` | forge | 17 | 游戏内测试载体：命令创建虚拟节点 | 0（需实机） |
-| `topolib-client` | — | — | 通用界面、链接器、渲染 | 未开始 |
+| `topolib-forge` | mc + Forge | 17 | 模组入口、配置、权限、tick、命令、界面、链接器、渲染 | 0（需实机） |
+| `topolib-test` | forge | 17 | 游戏内测试载体：命令造虚拟节点 + 自动自测 | 0（需实机） |
 
-**合计 260 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
-`topolib-mc` 由同一个任务强制**不得出现任何加载器包**，为将来接 Fabric / NeoForge 留好口子。
+**合计 304 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
+`topolib-mc` 由同一个任务强制**不得出现任何加载器包**；
+`topolib-forge` 也不得被核心反向依赖。
 
-进度：M0 / M1 / M2 完成（M2 已通过实机自测）；**M3 实现完成，画面部分待实机确认**；M4（接 Ars）未开始。
+进度：M0 / M1 / M2 完成（M2 已通过实机自测）；M3（客户端层：界面、链接器、渲染）实现完成；
+**v0.1（第一版）的功能面已基本补齐**，见第四节九；M4（接 Ars）未开始。
 
 ---
 
@@ -104,6 +105,20 @@ cd libraries\Topolib
 | **产物名带版本号后，旧 jar 会留在 build/libs** | 一直检查 `topolib-forge.jar`（14 KB 的旧文件），实际产物是 `topolib-forge-0.1.0.jar`（125 KB），白排查好几轮 | 排查打包先看时间戳与版本号，别只看名字 |
 | **缺 `pack.mcmeta` 会让语言文件全失效** | 界面里 `topolib.screen.tab.run` 这种原始键直接显示出来。日志早有 `Missing metadata in pack mod:...` 警告，被忽略了 | 每个模组 jar 都要有 `src/main/resources/pack.mcmeta`（1.20.1 用 `pack_format: 15`），否则 Forge 不把它的资源包注册进去；缺了还可能弹"Warning while loading mods"挡住启动 |
 
+### 3.6 v0.1 功能补齐期（2026-11-27 深夜）
+
+| 坑 | 表现 | 正确做法 |
+|---|---|---|
+| **总开关不能顺手也拦登记** | 第一版在 `registerNode` 里也判了 `enabled`，看着很"一致" | 关引擎是"不结算"，不是"假装世界上没节点"。若登记也被拦，下一次落盘会把全部节点写成空列表——**改个配置等于删档** |
+| **两阶段里同一条边各走一次** | 10% 损耗的边，收集扣一次、分发再扣一次，实际每 tick 吃掉 19% | 损耗只在**交付**（分发）时扣；收集是从相邻容器抽进缓冲，不计损 |
+| **`rateLimit` 直接除以 20** | 配 10/秒 得到 0，表现为"怎么都不传" | 换算出每 tick 上限后取 `max(1, …)`；0 仍然表示"不限" |
+| **排除表与「重置自动」混在一起** | 断开写排除、重置却不读排除，结果"重置"后照样连不上 | 两者的关系写进方法文档：`disconnectAuto` 写排除，`clearAutoLinks` 连排除一起清（重置 = 让扫描重新接管） |
+| **枚举新增值会改 `ordinal()`** | 连接结果靠 `ordinal()` 在包上传递，往中间插值会让两端错位 | 新结果码一律**追加在末尾**；同时把 `PROTOCOL` 从 `"1"` 提到 `"2"`（快照结构变了，两端不一致就该被 Forge 拒绝） |
+| **改了包结构忘了升协议** | 客户端旧包读新包会错位，表现为随机崩溃 | 只要字段增减就升 `PROTOCOL`；协议不匹配时 Forge 直接拒连，比错位读好查得多 |
+| **中文断言里用了英文引号** | 测试源码 `"…"扫描别连"…"` 直接编译失败，而且错误位置指向行号而非引号 | 中文文档/断言里嵌引用一律用 `「」`，别在 Java 字符串里写 `"` |
+| **`setEdgeAttrs` 靠删边重加** | 边是值类型，没有就地修改 | 批处理里删+加，方向不变；同时要注意"没有边"与"全被停用"是两种状态（前者返回 `false`，后者 `edgePlan` 返回 `null`） |
+| **重命名不能碰身份** | `NetworkId` 与 `displayName` 分离后，改名若顺手 reconcile 会换 id，缓冲看起来"丢了" | 改名只换 label，不动 assignment / buffer / component（设计不变量 I3） |
+
 ---
 
 ## 四、和设计文档不一样的地方
@@ -113,8 +128,14 @@ cd libraries\Topolib
 | §5.4 分配用 DRR（差额轮询） | **整数水位法**（max-min fairness） | 结算时需求已通过模拟精确已知，DRR 的"不知道未来需求"前提不成立；单次调用里 DRR 要么收敛慢要么被轮数上限截断 |
 | §6.1 `NodeHost` 接口 | **未采用**，改为 `WorldAccess.isLoaded` + `StorageResolver` | 原接口把类型/设置/存储混在一起，会造成同一状态有两个来源；拆开后引擎是设置与归属的唯一权威 |
 | §8.4 `DataView` 没有复制能力 | 新增 **`copyKey`** | 保留未知字段必须能按实现自身的类型系统整键复制 |
-| §7.1 `NodeScreenSpec` | **尚未实现**，推迟到 client 模块 | 没有消费者时先把接口定下来是过度设计 |
-| — | 删除了 `Diagnostic.Kind.LIMIT_REACHED` | 不可达 |
+| §7.1 `NodeScreenSpec` | **已实现**（`api/screen`：`NodeScreenSpec` / `FieldSpec` / `ScreenSkin`），界面仍在 `topolib-forge` 的 client 包里 | 库只有一个 MC 世代时没必要再拆一个模块；等接第二个加载器再拆 |
+| §9.3 四页签 | **两页**（运行 + 设置），连接列表做在主页面并支持分页与 AUTO 标记；过滤页未做 | 过滤页需要"每节点过滤器"，而当前 `NodeFilter` 只挂在类型默认值上（不落档、不可编辑），先做引擎能力再做界面 |
+| §6.1 `NodeRole` | `pulls()` / `pushes()` 把 `RELAY` 也算进去；结算不再写死角色名 | 中继的语义就是"两头参与"；写死角色名会让新增角色必须改结算代码 |
+| §6.4 边属性 | `capacity` / `rateLimit` / `lossBasisPoints` / `enabled` **已在结算里生效**；`latencyTicks` / `priority` / `tier` 仍是"存下来但不影响行为" | 前四项是 v0.1 验收项（速率、丢损、停用）；延迟与优先级要有队列/多路径才有意义，属 v0.2+ |
+| — | 新增 `Diagnostic.Kind.BLOCKED_EDGE` | 玩家停用一条边之后，"不传"与"没连"在界面上看起来一样，必须能解释 |
+| — | 删除 `Diagnostic.Kind.LIMIT_REACHED` | 不可达 |
+| §8.2 "未知字段保留" | **收窄为"读档时加载失败的条目才保留"** | 原实现把"本次没写出来的条目"一律写回。玩家拆掉一个节点后，它的条目同样不在写出集合里——两者在数据上无法区分，结果是**拆了又复活、断开又连回**。现在只有"类型未注册"（真正的读档失败）才保留，并补了两个回归测试 |
+| — | 网络条目不再保留孤儿项，`Network.displayName` 有了改名入口 | 网络由连通分量重建，孤立的网络条目只是垃圾；改名不碰 `NetworkId`（I3） |
 
 ---
 
@@ -197,36 +218,86 @@ cd libraries\Topolib
 source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / disconnect`
 全部 OK，`failures=0`。
 
+**2026-11-27 深夜（v0.1 功能补齐后）再次全绿**，多了四组检查：
+`edge_connect / edge_delivered=27 / edge_capacity=30 / edge_loss=3 / edge_sink=27`、
+`exclude_scan / exclude_recorded / exclude_respected / exclude_reset`、
+`config_capacity=10000`、`cleared=N`（每次从空拓扑开始）。
+`failures=0`，且**可以反复跑**（见下方"自测可重入"）。
+
+### 自测可重入
+
+第一版自测只能跑一次：世界存档里还留着上一轮的节点，第二轮 `create` 全部返回 null、
+`nodes_after_reload` 数不对。现在 `run()` 开头先 `resetTopology()`（注销全部节点 + 清虚拟容器），
+并打 `cleared=N` 日志。顺序不能反：先清拓扑再建节点，否则新节点会被"已登记"挡掉。
+
+> 这一条顺带暴露了持久化的一个真 bug：见第四节表格最后两行（拆除/断开的条目被"未知字段保留"
+> 逻辑写回，表现为拆了又复活）。已修并补了两个回归测试。
+
 ---
 
 ## 四点八、M3 客户端层（已实现，画面需实机确认）
 
 | 组成部分 | 实现 | 验证 |
 |---|---|---|
-| 网络包 | `RequestState` / `LinkAction` / `SettingsUpdate`（C2S），`StateSnapshot` / `ActionResult`（S2C） | 编译 + 服务端不崩 |
-| 链接器 | 右键节点 A 再右键 B；潜行右键取消。不走网络包，`useOn` 直接在服务端判定 | 编译 + 物品注册自测 |
+| 网络包 | `RequestState` / `LinkAction` / `SettingsUpdate` / `NodeAction`（C2S），`StateSnapshot` / `ActionResult`（S2C） | 编译 + 服务端自测 |
+| 链接器 | 右键节点 A 再右键 B：**已连则断开、未连则连接**（与设计 §9.2 一致）；潜行右键取消选择 | 编译 + 物品注册自测 |
 | 状态同步 | 打开界面与每 20 tick 请求一次；客户端只缓存服务端推来的快照 | 编译 |
-| 运行页 | 类型、网络、缓冲条、连接数；大数字缩写 | ✅ 截图确认 |
-| 设置页 | 按 `NodeScreenSpec` 渲染字段；用加减按钮代替输入框 | ✅ 截图确认 |
-| 光束渲染 | `RenderLevelStageEvent` 里按缓存快照画细长线框 | ✅ 截图确认 |
+| 运行页 | 类型、网络、缓冲条、连接数；大数字缩写；**连接列表分页（每页 5 条）+ 自动边 `A` 标记 + 排除条数** | ✅ 截图确认 |
+| 设置页 | 按 `NodeScreenSpec` 渲染字段；开关**读各自字段**、可点击；数值用输入框 + 底部「应用」 | ✅ 截图确认 |
+| 光束渲染 | `RenderLevelStageEvent` 里**手写两个顶点**画线段（一条中心线 + 六向偏移伪装粗度） | ✅ 截图确认 |
+| 范围框 | 按节点的 `showRange` / `range` / `offset` 画线框；偏移与扫描用的是同一组值 | ✅ 截图确认 |
 | 皮肤 | `ScreenSkin`（背景贴图 + 配色 + 控件图集），不填则纯色面板 | 编译通过 |
 
-无人值守验证方式：`TopolibAutoShot` 在客户端启动后自动造节点、连边、开界面、
-翻页截图、退出（`-Dtopolib.autoshot=true`）。截图里确认了：
+无人值守验证方式：`TopolibAutoShot` 在客户端启动后自动清场、造 1 源 + 7 汇、连边、开界面、
+翻页截图、退出（`-Dtopolib.autoshot=true`）。2026-11-27 深夜两轮截图确认了：
 
-- 状态页：页签 Status/Settings、类型 id、Network 6、Buffer 0/10.0k、Links 1、缓冲条
-- 设置页：`Enabled = ON`、`Rate = default`、每行 `-` / `+`
-- 光束：世界里能看到两条蓝色连线，界面打开时也透出来
+- 状态页：标题是类型**显示名**（`测试源`）、Network 编号、Buffer 条、Connections 7、
+  分页 `< 1/2 >`、「重置自动」与「应用」按钮
+- 设置页：`Enabled = ON`、`Range = 8/6/8`、`Offset = 0/0/0`、`Show range = ON`
+  （开关读的是自己的字段，不再是"一律显示总开关"）
+- 世界：光束是线段（能看见从源指向各汇的细线，界面打开时也透出来）；
+  范围框按配置（8/6/8）画成黄色线框，中心随 offset 移动
 
-截图过程中修掉两个显示问题：缺 `pack.mcmeta` 导致所有文案变成原始键；
-`Rate` 把内部"未设置"的 `-1` 直接显示给玩家（改为 `default`）。
+截图过程中修掉的显示问题：缺 `pack.mcmeta` 导致所有文案变成原始键；
+`Rate` 把内部"未设置"的 `-1` 直接显示给玩家（改为留空）；
+设置页的开关一律读 `enabled`（导致 `showRange` 点了没反应也显示错的态）；
+开关画出来却不响应点击（现在按"绘制与点击同一套行号"实现）；
+标题显示原始类型 id（现在用 `NodeType.displayName()`）。
 
 三条刻意的取舍：
 
-1. **设置用按钮不用输入框**：输入框要处理"玩家打字时不被服务端快照覆盖"（原实现的
-   `setIfIdle`），那是一整类时序 bug。按钮天然没有，代价是输入慢——先正确再顺手。
+1. **设置用输入框 + 底部「应用」批量提交**：编辑中的框不被服务端快照覆盖（原实现的
+   `setIfIdle`），但只在点「应用」时提交——避免每敲一个字符发一次包。
 2. **渲染只画服务端同步过的连接**：看不见 = 没同步到，不是"没连上"。这个区别对排查很重要。
 3. **超出同步范围的网络只显示计数**：单次快照最多带 32 个邻居位置，防止大网络撑爆包。
+
+---
+
+## 四点九、v0.1 功能补齐（2026-11-27 深夜）
+
+目标是"第一版设计里的大部分功能能真的用"，不是"字段都在"。逐项对照：
+
+| v0.1 项目 | 状态 | 落点 |
+|---|---|---|
+| 单资源 / 单图 / 同维度 | ✅ | `ResourceKey` + 连通分量；跨维度连接返回 `DIMENSION_MISMATCH` |
+| `NodeType` 注册与节点实例 | ✅ | `NodeTypes` + `Topology.registerNode`（返回 `RegisterResult`，能区分"类型没注册/玩家超限"） |
+| 六条核心规则 + 自动扫描 | ✅ | 角色语义集中在 `NodeRole.pulls()/pushes()`；`RELAY` 两头参与；`WIRELESS_TX/RX` 经网络缓冲；`SCANNER` 自动建边 |
+| 节点级过滤 | ⚠️ 引擎有、界面无 | `Filters` 组合器 + `NodeFilter.canConnect/accepts`；**每节点过滤器还不落档、不能在界面编辑** |
+| 自动扫描 + 排除列表 + 重置自动 | ✅ | `excludeAuto` / `isExcludedAuto` / `excludedOf` / `clearExcluded`；`disconnectAuto` 自动写排除表；界面「重置自动」与 `/topolib exclude clear` |
+| 网络缓冲 / 守恒 / 速率 / 丢损 | ✅ | 两阶段结算 + 水位法；`TransferReport.moved()` 与 `lost()` 分列；边属性 `capacity` / `rateLimit` / `lossBasisPoints` / `enabled` 真的生效 |
+| 端点上限 | ✅ | 每网络节点数（`maxNodesPerNetwork`）+ **每玩家节点数**（`maxNodesPerPlayer`）；超限返回 `PLAYER_LIMIT` |
+| `SavedData` 持久化 / owner / 失效清理 | ✅ | 未知字段保留 + **未知类型条目才保留**（修掉"拆了复活"）；放置时写入 owner；失效容器注销 |
+| 服务端总开关 / 创造源开关 | ✅ | `TopolibConfig`（`engine.enabled`、`policy.allowCreativeStorage`、上限、扫描/落盘间隔）；核心用 `TopologySettings` 执行 |
+| 通用链接器 / 光束 / 范围框 | ✅ | 链接器连接/断开/取消；光束是线段；范围框按实际扫描参数 |
+| 通用 GUI：状态 / 连接 / 过滤 / 设置 | ⚠️ 三缺一 | 运行页 +（连接列表分页、AUTO 标记）+ 设置页；**过滤页未做**（依赖"每节点过滤器"先落地） |
+| 权限（owner / OP） | ✅ | `TopolibAccess`：无主=公共、有主=本人或 OP；链接器、设置包、节点动作包、命令都走它 |
+| 网络改名 | ✅ | `Topology.renameNetwork`（只换 label，不动身份与缓冲）+ `/topolib network rename` |
+| 调试命令 | ✅ | `inspect` / `validate` / `stats` / `network list` / `network rename` / `exclude list|clear` / `edge` / `set` / `setrate` |
+
+**没做的（明确留给 v0.2+）**：每节点过滤器与过滤页、`latencyTicks` / `priority` / `tier` 的行为、
+`PACKET` 传输模式、边级/网络级过滤、事件 API、图 GUI、性能基准。
+
+---
 
 
 
@@ -242,13 +313,20 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
   实机自测通过；但同一张网运多种物品（多资源缓冲）未实现，需要把网络缓冲从 `long` 改成小库存。
 - **线缆直传模式（模式 B）预留不实现**：GT/IC2 的能量网本身成熟，替换是负收益；
   正确做法是 capability 互操作。详见 `DESIGN.md` §6.7.1。
-- **`topolib-forge` 只做到编译通过**：模组入口、事件订阅、tick 结算、命令都写好了，但**没有实机验证**。事件总线注册、命令树、`SavedData` 落盘时机这些都需要 gametest 或实机才能确认。
-- **只做了直供**：同一网络内 `OFFER` 送 `ACCEPT` / `STORE`。无线缓冲（`WIRELESS_TX` / `WIRELESS_RX`）与 `RELAY` 只有角色定义，没有传输行为。
+- **每节点过滤器还没有落档与界面**：`NodeFilter` 目前只挂在 `NodeType.defaultFilter()` 上，
+  所以"这个节点不能连那种类型"是**类型级**的，不是**节点级**的。过滤页排在它后面。
+- **`latencyTicks` / `priority` / `tier` 只存不用**：延迟要有队列、优先级要多路径、
+  tier 要有等级体系才有意义，属于 v0.2+。`capacity` / `rateLimit` / `lossBasisPoints` / `enabled` 已生效。
 - **网络协调是全量重算**：每次结构变更 `O(节点数)`。正确性优先，性能等有压力再说。
 - **边表只增不减**：删除靠失效标记，长时间高频增删会让边表缓慢增长。
 - **`split` 的成员表维护是 `O(旧分量)`**：桥被删时才触发。
 - **没有性能基准**：设计文档里的 p99 门槛还没实测。
-- **`topolib-client` 未开始**：界面、链接器、渲染都还没有。
+- **客户端层在 `topolib-forge` 里**：`EndpointScreen` / `TopolibRender` / `LinkerItem` 都放在 forge 模块的
+  `client` / `item` 包下，没有独立的 `topolib-client`。只有一个加载器时代这样做更省事，
+  接第二个加载器时再拆（API 侧的类型已经在 `api/screen` 里，不需要动）。
+- **`topolib-forge` 的运行时验证只有自测**：模组入口、配置、命令、界面、渲染都靠
+  `topolib-test` 的命令与自动截图验证；真实附属（Ars）的接入尚未开始，玩家实际操作路径
+  （拆方块、跨区块、多人权限）还没逐个走过。
 
 ---
 
@@ -287,11 +365,13 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
 
 ## 八、下一步
 
-1. **重做结算管线**（见第四点五节）——两阶段、经过网络缓冲、边局部化。这是接 Ars 的前置条件。
-2. **`topolib-client`**：通用界面、链接器、光束渲染。
-3. **接到真实附属**：先把 Ars 接进来（无存档包袱），再考虑 Botania（需要迁移器）。
-4. **性能基准**：把设计文档 §12.5 的门槛真正测出来。
-5. **多加载器**：等 Forge + Ars 跑通之后再动。
+1. **每节点过滤器 + 过滤页**：`NodeState` 持有 `NodeFilter`、序列化进节点条目，
+   然后界面加第三页（白/黑名单按类型、资源、维度、owner）。这是 v0.1 唯一还缺的功能项。
+2. **接到真实附属**：先把 Ars 接进来（无存档包袱），再考虑 Botania（需要迁移器）。
+3. **性能基准**：把设计文档 §12.5 的门槛真正测出来（现在全是正确性测试）。
+4. **多加载器**：等 Forge + Ars 跑通之后再动；核心三层已经可复用。
+5. **边属性的行为补全**：`latencyTicks`（延迟队列）、`priority`（多路径择优）、`tier`（等级不匹配拦截）。
+6. **事件 API**：`NodeAdded/Removed`、`LinkAdded/Removed`、`TransferPre/Post`——附属要联动时需要。
 
 ---
 

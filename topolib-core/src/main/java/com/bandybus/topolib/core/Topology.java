@@ -35,10 +35,11 @@ import java.util.UUID;
 /**
  * 拓扑引擎：把图结构、网络身份、连接判定与资源结算组装起来。
  *
- * <p><b>结算模型（v0.2）</b>：两阶段 + 网络缓冲。{@link NodeRole#ACCEPT} /
- * {@link NodeRole#WIRELESS_TX} 节点把<b>入边邻居</b>的资源收进网络缓冲；
- * {@link NodeRole#OFFER} / {@link NodeRole#WIRELESS_RX} 节点把缓冲按最大最小公平
- * 发给<b>出边邻居</b>。{@code RELAY} 仍未实现，只参与连接方向推导。</p>
+ * <p><b>结算模型（v0.2）</b>：两阶段 + 网络缓冲。会"向内取"的角色（{@link NodeRole#ACCEPT} /
+ * {@link NodeRole#WIRELESS_TX} / {@link NodeRole#RELAY}）把<b>入边邻居</b>的资源收进网络缓冲；
+ * 会"向外推"的角色（{@link NodeRole#OFFER} / {@link NodeRole#WIRELESS_RX} /
+ * {@link NodeRole#RELAY}）把缓冲按最大最小公平发给出边邻居。角色语义集中在
+ * {@link NodeRole#pulls()} / {@link NodeRole#pushes()} 两处，结算不再写死角色名。</p>
  *
  * <p><b>结构变更的开销</b>：每次注册、注销、连接、断开之后都会重新协调一次网络归属，
  * 代价是 {@code O(节点数)}。这样做是为了正确性优先；等确有性能压力再改成增量协调。</p>
@@ -69,6 +70,14 @@ public final class Topology {
     /** 节点位置索引；自动扫描靠它做范围查询，避免每次扫描都遍历全部节点。 */
     private final SpatialHashIndex<NodePos> index = new SpatialHashIndex<NodePos>(16.0);
     private final Map<NodePos, NodeState> states = new LinkedHashMap<NodePos, NodeState>();
+    /**
+     * 自动扫描的排除表：扫描器 → 它<b>不该再连</b>的目标。
+     *
+     * <p>为什么需要：玩家手动断开一条自动连接后，下一次扫描会立刻把它连回来——
+     * 那等于"断开按钮没有用"。所以断开时把这目标记进排除表，扫描跳过它；
+     * 玩家点「重置自动连接」时排除表与自动边一起清空，扫描重新接管。</p>
+     */
+    private final Map<NodePos, Set<NodePos>> excluded = new LinkedHashMap<NodePos, Set<NodePos>>();
     private Map<NetworkId, Network> networks = new LinkedHashMap<NetworkId, Network>();
     private Map<NodePos, NetworkId> assignment = new LinkedHashMap<NodePos, NetworkId>();
     private long nextNetworkId;
@@ -98,10 +107,31 @@ public final class Topology {
     /**
      * 登记一个节点。
      *
+     * <p>等价于 {@link #registerNode}，但把"类型未注册"当成编程错误抛出来
+     * （消费者忘了在初始化阶段注册类型，静默失败只会更难查）。</p>
+     *
      * @return 该位置此前没有节点时为 {@code true}
      * @throws IllegalStateException 节点类型未注册
      */
     public boolean register(NodePos pos, NodeType type, UUID owner, NodeSettings nodeSettings) {
+        RegisterResult result = registerNode(pos, type, owner, nodeSettings);
+        if (result == RegisterResult.TYPE_NOT_REGISTERED) {
+            throw new IllegalStateException("节点类型未注册：" + type.id());
+        }
+        return result == RegisterResult.OK;
+    }
+
+    /**
+     * 登记一个节点，并给出失败的具体原因。
+     *
+     * <p>比返回布尔多出来的两件事：类型没注册、该玩家节点数超限。
+     * 它们的处理方式完全不同（编错代码 / 玩法限制），不该都压成一个 {@code false}。</p>
+     *
+     * <p><b>总开关关闭时登记照常进行</b>：关掉引擎是"不结算"，不是"假装世界上没有节点"。
+     * 如果这里也拒登记，下一次存档就会把已有节点全部写成空列表——关一下配置等于删档。</p>
+     */
+    public RegisterResult registerNode(NodePos pos, NodeType type, UUID owner,
+                                       NodeSettings nodeSettings) {
         if (pos == null) {
             throw new NullPointerException("pos 不能为 null");
         }
@@ -112,10 +142,15 @@ public final class Topology {
             throw new NullPointerException("settings 不能为 null");
         }
         if (!types.contains(type.id())) {
-            throw new IllegalStateException("节点类型未注册：" + type.id());
+            return RegisterResult.TYPE_NOT_REGISTERED;
         }
         if (states.containsKey(pos)) {
-            return false;
+            return RegisterResult.ALREADY;
+        }
+        int limit = settings.maxNodesPerPlayer();
+        if (limit > 0 && owner != null && nodesOfOwner(owner) >= limit) {
+            // 只统计有 owner 的节点：无主节点（命令/测试造出来的）不算在某个人头上
+            return RegisterResult.PLAYER_LIMIT;
         }
         // 以注册表里的实例为准：调用方传进来的可能只是"等价的另一个对象"，
         // 统一用注册表那份可以避免同一类型出现两套默认设置。
@@ -124,7 +159,7 @@ public final class Topology {
         graph.addNode(pos);
         index.update(pos, pos.x(), pos.y(), pos.z());
         reconcile();
-        return true;
+        return RegisterResult.OK;
     }
 
     /**
@@ -132,6 +167,20 @@ public final class Topology {
      */
     public boolean register(NodePos pos, NodeType type, UUID owner) {
         return register(pos, type, owner, type.defaultSettings());
+    }
+
+    /** 该归属者当前登记了多少个节点；{@code null} 表示无主节点，返回 0。 */
+    public int nodesOfOwner(UUID owner) {
+        if (owner == null) {
+            return 0;
+        }
+        int count = 0;
+        for (NodeState state : states.values()) {
+            if (owner.equals(state.owner())) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** 注销节点及其全部连接。 */
@@ -151,6 +200,12 @@ public final class Topology {
         states.remove(pos);
         graph.removeNode(pos);
         index.remove(pos);
+        // 排除表里不能留下已注销的位置：否则玩家拆了又放，新放的节点会继承旧的排除记录
+        excluded.remove(pos);
+        java.util.Iterator<Set<NodePos>> iterator = excluded.values().iterator();
+        while (iterator.hasNext()) {
+            iterator.next().remove(pos);
+        }
     }
 
     // ------------------------------------------------------------------ 查询
@@ -220,6 +275,28 @@ public final class Topology {
         return id == null ? null : networks.get(id);
     }
 
+    /**
+     * 给网络改显示名。
+     *
+     * <p>身份是 {@link NetworkId}，名字只是标签：改名不影响缓冲、连通性、任何判定
+     * （设计不变量 I3）。把"身份 = 名字"拆开之后必须给出这个入口——
+     * 拆开了却不提供改名的方法，等于把能力留在图纸上。</p>
+     *
+     * @return 网络不存在时返回 {@code false}
+     */
+    public boolean renameNetwork(NetworkId id, String displayName) {
+        if (id == null) {
+            return false;
+        }
+        Network network = networks.get(id);
+        if (network == null) {
+            return false;
+        }
+        networks.put(id, network.withDisplayName(displayName));
+        topologyVersion++;
+        return true;
+    }
+
     /** 结构版本号；每次注册、注销、连接、断开、改设置都会加一。 */
     public long version() {
         return topologyVersion;
@@ -259,6 +336,13 @@ public final class Topology {
         if (first == null || second == null) {
             return ConnectResult.INVALID_NODE;
         }
+        if (!settings.enabled()) {
+            return ConnectResult.DISABLED;
+        }
+        if (auto && (isExcludedAuto(a, b) || isExcludedAuto(b, a))) {
+            // 玩家手动断开过的目标，自动扫描不该再连回来（两个方向都算）
+            return ConnectResult.EXCLUDED;
+        }
 
         NodeFilter firstFilter = first.type().defaultFilter();
         NodeFilter secondFilter = second.type().defaultFilter();
@@ -276,6 +360,11 @@ public final class Topology {
         if (firstStorage != null && secondStorage != null
                 && !firstStorage.key().equals(secondStorage.key())) {
             return ConnectResult.RESOURCE_MISMATCH;
+        }
+        if (!settings.allowCreativeStorage()
+                && (isCreativeStorage(firstStorage) || isCreativeStorage(secondStorage))) {
+            // 服务端策略：不允许创造/无限源参与网络（专用服务器常见要求）
+            return ConnectResult.CREATIVE_DISABLED;
         }
 
         int componentA = graph.componentId(a);
@@ -460,7 +549,8 @@ public final class Topology {
      * 删除该节点上的全部自动连接（两个方向），手动连接保留。
      *
      * <p>对应附属界面里的「重置自动连接」：扫描建立的关系可以一键清掉，
-     * 但玩家手动连的边不该被误删。</p>
+     * 但玩家手动连的边不该被误删。<b>同时清空这个节点的排除表</b>——
+     * "重置"的语义就是让扫描重新接管，留着排除表会让重置后照样连不上。</p>
      *
      * @return 删除的边数
      */
@@ -481,10 +571,86 @@ public final class Topology {
                 removed++;
             }
         }
+        excluded.remove(pos);
         if (removed > 0) {
             reconcile();
         }
         return removed;
+    }
+
+    // ------------------------------------------------------------------ 排除表
+
+    /**
+     * 把一个目标写进扫描器的排除表，并断掉两者之间已有的自动边。
+     *
+     * <p>这是玩家"我就是要断开这条线"的落点：只记一条边不够，因为下一次扫描会重新建边。
+     * 排除表只影响<b>自动</b>连接，玩家手动连接不受限制。</p>
+     *
+     * @return 排除表是否因此发生变化（重复排除返回 {@code false}）
+     */
+    public boolean excludeAuto(NodePos scanner, NodePos target) {
+        if (scanner == null || target == null || scanner.equals(target)) {
+            return false;
+        }
+        if (!states.containsKey(scanner) || !states.containsKey(target)) {
+            return false;
+        }
+        boolean changed = excludedSetFor(scanner).add(target);
+        // 已经连上的自动边要立刻断掉，否则"排除"要等下一次扫描才生效
+        List<Edge<NodePos>> forward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(scanner, target));
+        for (int i = 0; i < forward.size(); i++) {
+            if (forward.get(i).attrs.auto && graph.removeEdge(forward.get(i))) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            reconcile();
+        }
+        return changed;
+    }
+
+    /**
+     * 清空某个扫描器的排除表（界面上的「重置自动」）。
+     *
+     * <p>只清排除表，不删已有的自动边：调用方通常先 {@link #clearAutoLinks} 再调这里，
+     * 也有人只想"允许扫描重新发现"，那就单调这一个。</p>
+     *
+     * @return 被清掉的条目数
+     */
+    public int clearExcluded(NodePos scanner) {
+        Set<NodePos> set = scanner == null ? null : excluded.remove(scanner);
+        return set == null ? 0 : set.size();
+    }
+
+    /** 目标是否在扫描器的排除表里。 */
+    public boolean isExcludedAuto(NodePos scanner, NodePos target) {
+        if (scanner == null || target == null) {
+            return false;
+        }
+        Set<NodePos> set = excluded.get(scanner);
+        return set != null && set.contains(target);
+    }
+
+    /** 某个扫描器的排除表，按位置排序；没有则返回空集合。 */
+    public Set<NodePos> excludedOf(NodePos scanner) {
+        Set<NodePos> set = scanner == null ? null : excluded.get(scanner);
+        if (set == null || set.isEmpty()) {
+            return Collections.emptySet();
+        }
+        return Collections.unmodifiableSet(new TreeSet<NodePos>(set));
+    }
+
+    private Set<NodePos> excludedSetFor(NodePos scanner) {
+        Set<NodePos> set = excluded.get(scanner);
+        if (set == null) {
+            set = new LinkedHashSet<NodePos>();
+            excluded.put(scanner, set);
+        }
+        return set;
+    }
+
+    private void recordExclusionsBetween(NodePos from, NodePos to) {
+        excludedSetFor(from).add(to);
     }
 
     /**
@@ -501,6 +667,9 @@ public final class Topology {
     /**
      * 断开两个节点之间的<b>自动</b>连接；手动连接不受影响。
      *
+     * <p>断掉的每一条自动边都会写进<b>排除表</b>（起点 → 终点），
+     * 这样下一次扫描不会把玩家刚断开的线原样连回来。</p>
+     *
      * @return 是否真的删掉了自动边
      */
     public boolean disconnectAuto(NodePos a, NodePos b) {
@@ -510,13 +679,17 @@ public final class Topology {
         boolean removed = false;
         List<Edge<NodePos>> forward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(a, b));
         for (int i = 0; i < forward.size(); i++) {
-            if (forward.get(i).attrs.auto && graph.removeEdge(forward.get(i))) {
+            Edge<NodePos> edge = forward.get(i);
+            if (edge.attrs.auto && graph.removeEdge(edge)) {
+                recordExclusionsBetween(edge.from, edge.to);
                 removed = true;
             }
         }
         List<Edge<NodePos>> backward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(b, a));
         for (int i = 0; i < backward.size(); i++) {
-            if (backward.get(i).attrs.auto && graph.removeEdge(backward.get(i))) {
+            Edge<NodePos> edge = backward.get(i);
+            if (edge.attrs.auto && graph.removeEdge(edge)) {
+                recordExclusionsBetween(edge.from, edge.to);
                 removed = true;
             }
         }
@@ -544,6 +717,50 @@ public final class Topology {
             }
         }
         return false;
+    }
+
+    /**
+     * 修改两个节点之间直接边的属性（速率、损耗、优先级、是否启用）。
+     *
+     * <p>边是不可变值类型，所以做法是"删掉重加"；方向不变。
+     * 有多条平行边时会合并成一条（当前没有"选第几条"的界面，合并比留一半新一半旧更好解释）。</p>
+     *
+     * <p>没有这个入口的话，{@link EdgeAttrs} 里那些字段就只是存档里的装饰——
+     * "配置了限速但完全没效果"比"没做限速"更糟。</p>
+     *
+     * @return 是否真的改到了边（没有边、位置未登记、参数非法都返回 {@code false}）
+     */
+    public boolean setEdgeAttrs(NodePos from, NodePos to, EdgeAttrs attrs) {
+        if (from == null || to == null || attrs == null || from.equals(to)) {
+            return false;
+        }
+        if (!states.containsKey(from) || !states.containsKey(to)) {
+            return false;
+        }
+        List<Edge<NodePos>> existing = new ArrayList<Edge<NodePos>>(graph.edgesBetween(from, to));
+        if (existing.isEmpty()) {
+            return false;
+        }
+        graph.beginBatch();
+        try {
+            for (int i = 0; i < existing.size(); i++) {
+                graph.removeEdge(existing.get(i));
+            }
+            graph.addEdge(from, to, attrs);
+        } finally {
+            graph.endBatch();
+        }
+        topologyVersion++;
+        return true;
+    }
+
+    /** 两个节点之间第一条边的属性；没有边返回 {@code null}。 */
+    public EdgeAttrs edgeAttrsBetween(NodePos from, NodePos to) {
+        if (from == null || to == null) {
+            return null;
+        }
+        List<Edge<NodePos>> edges = graph.edgesBetween(from, to);
+        return edges.isEmpty() ? null : edges.get(0).attrs;
     }
 
     // ------------------------------------------------------------------ 自动扫描
@@ -593,7 +810,13 @@ public final class Topology {
         int rx = Math.max(0, state.settings().rangeX());
         int ry = Math.max(0, state.settings().rangeY());
         int rz = Math.max(0, state.settings().rangeZ());
-        TreeSet<NodePos> candidates = candidatesInBox(scanner, rx, ry, rz);
+        // 范围盒的中心是"节点 + 偏移"：偏移让玩家把扫描区推到墙的另一侧，
+        // 之前只存不生效，是"设置页里有个框但怎么调都没反应"的那类坑。
+        int cx = scanner.x() + state.settings().offsetX();
+        int cy = scanner.y() + state.settings().offsetY();
+        int cz = scanner.z() + state.settings().offsetZ();
+        TreeSet<NodePos> candidates = candidatesInBox(scanner, cx, cy, cz, rx, ry, rz);
+        Set<NodePos> excludedTargets = excludedOf(scanner);
 
         int changed = 0;
         List<Edge<NodePos>> out = graph.outEdges(scanner);
@@ -602,10 +825,11 @@ public final class Topology {
             if (!edge.attrs.auto) {
                 continue;
             }
-            if (!states.containsKey(edge.to) || !candidates.contains(edge.to)) {
-                if (graph.removeEdge(edge)) {
-                    changed++;
-                }
+            boolean keep = states.containsKey(edge.to)
+                    && candidates.contains(edge.to)
+                    && !excludedTargets.contains(edge.to);
+            if (!keep && graph.removeEdge(edge)) {
+                changed++;
             }
         }
 
@@ -613,6 +837,10 @@ public final class Topology {
         for (NodePos target : candidates) {
             if (added >= MAX_AUTO_LINKS_PER_SCAN) {
                 break;
+            }
+            if (excludedTargets.contains(target)) {
+                // 玩家手动断开过的目标：不连，且不进下面的"已连"判断
+                continue;
             }
             if (!graph.edgesBetween(scanner, target).isEmpty()
                     || !graph.edgesBetween(target, scanner).isEmpty()) {
@@ -626,10 +854,15 @@ public final class Topology {
         return changed;
     }
 
-    /** 范围盒内的候选节点，按位置排序；排除自身、未加载与不承载资源的节点。 */
-    private TreeSet<NodePos> candidatesInBox(NodePos scanner, int rx, int ry, int rz) {
+    /**
+     * 范围盒内的候选节点，按位置排序；排除自身、未加载、不承载资源的节点。
+     *
+     * @param center 盒子中心（= 扫描器位置 + 偏移）
+     */
+    private TreeSet<NodePos> candidatesInBox(NodePos scanner, int centerX, int centerY, int centerZ,
+                                             int rx, int ry, int rz) {
         double radius = Math.sqrt((double) rx * rx + (double) ry * ry + (double) rz * rz);
-        List<NodePos> raw = index.query(scanner.x(), scanner.y(), scanner.z(), radius);
+        List<NodePos> raw = index.query(centerX, centerY, centerZ, radius);
         TreeSet<NodePos> result = new TreeSet<NodePos>();
         for (int i = 0; i < raw.size(); i++) {
             NodePos candidate = raw.get(i);
@@ -639,13 +872,21 @@ public final class Topology {
             if (!candidate.dimension().equals(scanner.dimension())) {
                 continue;
             }
-            if (Math.abs(candidate.x() - scanner.x()) > rx
-                    || Math.abs(candidate.y() - scanner.y()) > ry
-                    || Math.abs(candidate.z() - scanner.z()) > rz) {
+            if (Math.abs(candidate.x() - centerX) > rx
+                    || Math.abs(candidate.y() - centerY) > ry
+                    || Math.abs(candidate.z() - centerZ) > rz) {
                 continue;
             }
-            if (!world.isLoaded(candidate) || world.storageAt(candidate) == null) {
+            if (!world.isLoaded(candidate)) {
+                continue;
+            }
+            ResourceStorage storage = world.storageAt(candidate);
+            if (storage == null) {
                 // 不承载资源的节点（纯代理）不参与扫描，否则会在代理之间乱建边
+                continue;
+            }
+            if (!settings.allowCreativeStorage() && storage.valid() && storage.creative()) {
+                // 服务端不允许创造源时，扫描也不该把它自动接进网络
                 continue;
             }
             result.add(candidate);
@@ -660,15 +901,22 @@ public final class Topology {
      *
      * <p><b>两阶段模型（v0.2）</b>：</p>
      * <ol>
-     *   <li><b>收集</b>：具备 {@link NodeRole#ACCEPT} / {@link NodeRole#WIRELESS_TX} 的节点
-     *       从<b>自己的入边邻居</b>抽取资源，放进所属网络的缓冲。</li>
-     *   <li><b>分发</b>：具备 {@link NodeRole#OFFER} / {@link NodeRole#WIRELESS_RX} 的节点
-     *       从网络缓冲取出资源，按最大最小公平分给<b>自己的出边邻居</b>。</li>
+     *   <li><b>收集</b>：角色会"向内取"的节点（{@link NodeRole#ACCEPT} /
+     *       {@link NodeRole#WIRELESS_TX} / {@link NodeRole#RELAY}）从<b>自己的入边邻居</b>
+     *       抽取资源，放进所属网络的缓冲。</li>
+     *   <li><b>分发</b>：角色会"向外推"的节点（{@link NodeRole#OFFER} /
+     *       {@link NodeRole#WIRELESS_RX} / {@link NodeRole#RELAY}）从网络缓冲取出资源，
+     *       按最大最小公平分给<b>自己的出边邻居</b>。</li>
      * </ol>
      *
      * <p>为什么要先汇聚再分散、而不是点对点直传：真实消费者的连线是局部的
      * （信标只连自己的井、锚点只连自己的池）。把整个连通分量当成全连接池，
      * 会让"只连到信标 A 的井被信标 B 抽走"，行为就变了。</p>
+     *
+     * <p><b>边属性在这里生效</b>：{@code enabled = false} 的边整条跳过；
+     * 每 tick 上限（{@code capacity}，或 {@code rateLimit / 20}）限制这一 tick 能过多少；
+     * {@code lossBasisPoints} 在途中真实吃掉一部分，并记进 {@link TransferReport#lost()}。
+     * 损耗会打破"总量不变"，所以必须单列，不能让守恒断言把它算成丢数据。</p>
      *
      * <p><b>强源唯一</b>：一个网络最多允许一个无限源
      * （{@link ResourceStorage#creative()}）。连边时会拒绝第二个；若通过读档等途径
@@ -676,10 +924,14 @@ public final class Topology {
      */
     public TransferReport settle() {
         long moved = 0L;
+        long lost = 0L;
         int collectorTotal = 0;
         int distributorTotal = 0;
         Map<NetworkId, Long> perNetwork = new LinkedHashMap<NetworkId, Long>();
         List<NodePos> broken = new ArrayList<NodePos>();
+        if (!settings.enabled()) {
+            return new TransferReport(0L, 0L, 0, 0, perNetwork);
+        }
 
         List<NetworkId> ids = sortedNetworkIds();
         for (int i = 0; i < ids.size(); i++) {
@@ -695,18 +947,20 @@ public final class Topology {
 
             NodePos chosenStrong = electStrongSource(members);
             long capacity = network.capacity();
-            long buffer = collect(members, chosenStrong, network.buffer(), capacity, broken);
-            long[] distributed = distribute(members, buffer, broken);
+            long[] collected = collect(members, chosenStrong, network.buffer(), capacity, broken);
+            long[] distributed = distribute(members, collected[0], broken);
             long inserted = distributed[0];
-            buffer = distributed[1];
+            long buffer = distributed[1];
+            long networkLost = collected[1] + distributed[2];
 
             networks.put(id, network.withBuffer(buffer));
             if (inserted > 0L) {
                 perNetwork.put(id, Long.valueOf(inserted));
                 moved += inserted;
             }
-            collectorTotal += countRoles(members, NodeRole.ACCEPT, NodeRole.WIRELESS_TX);
-            distributorTotal += countRoles(members, NodeRole.OFFER, NodeRole.WIRELESS_RX);
+            lost += networkLost;
+            collectorTotal += countByDirection(members, true);
+            distributorTotal += countByDirection(members, false);
         }
 
         if (!broken.isEmpty()) {
@@ -715,12 +969,13 @@ public final class Topology {
             }
             reconcile();
         }
-        return new TransferReport(moved, collectorTotal, distributorTotal, perNetwork);
+        return new TransferReport(moved, lost, collectorTotal, distributorTotal, perNetwork);
     }
 
-    /** 第一阶段：收集。返回新的缓冲量。 */
-    private long collect(List<NodePos> members, NodePos chosenStrong,
-                         long buffer, long capacity, List<NodePos> broken) {
+    /** 第一阶段：收集。返回 {新的缓冲量, 途中损耗}。 */
+    private long[] collect(List<NodePos> members, NodePos chosenStrong,
+                           long buffer, long capacity, List<NodePos> broken) {
+        long lost = 0L;
         for (int m = 0; m < members.size(); m++) {
             NodePos node = members.get(m);
             NodeState state = states.get(node);
@@ -732,8 +987,7 @@ public final class Topology {
                 // 资源卡在缓冲里，玩家回来时才发现源空了
                 continue;
             }
-            if (!state.type().hasRole(NodeRole.ACCEPT)
-                    && !state.type().hasRole(NodeRole.WIRELESS_TX)) {
+            if (!pulls(state.type())) {
                 continue;
             }
             long limit = transferLimit(state);
@@ -753,13 +1007,22 @@ public final class Topology {
                     broken.add(supplier);
                     continue;
                 }
+                if (!settings.allowCreativeStorage() && storage.creative()) {
+                    // 服务端不允许创造源：它既不参与结算，也不占"强源"名额
+                    continue;
+                }
                 if (storage.creative() && !supplier.equals(chosenStrong)) {
                     // 强源唯一：本网络已经选了别的强源，这一个不参与
                     continue;
                 }
+                EdgePlan plan = edgePlan(supplier, node);
+                if (plan == null) {
+                    // 这条边被停用（enabled = false），整条跳过
+                    continue;
+                }
                 long space = capacity - buffer;
                 if (space <= 0L) {
-                    return buffer;
+                    return new long[]{buffer, lost};
                 }
                 long want = space;
                 if (limit != UNLIMITED) {
@@ -768,23 +1031,33 @@ public final class Topology {
                         break;
                     }
                 }
+                if (plan.capacity != UNLIMITED) {
+                    want = Math.min(want, plan.capacity);
+                }
+                if (want <= 0L) {
+                    continue;
+                }
                 long got = storage.extract(want, false);
                 if (got < 0L || got > want) {
                     throw new IllegalStateException(
                             "容器 extract 返回越界值：" + got + "（请求 " + want + "）");
                 }
+                // 收集是"从相邻容器抽进缓冲"，不计损耗：损耗记在真正交付给对端的那一步
+                // （见 distribute），而两阶段模型里同一条边两段都走，计两次会让一条 10% 的边
+                // 每 tick 吃掉 19%。
                 buffer += got;
                 if (limit != UNLIMITED) {
                     remaining -= got;
                 }
             }
         }
-        return buffer;
+        return new long[]{buffer, lost};
     }
 
-    /** 第二阶段：分发。返回 {实际分发量, 剩余缓冲}。 */
+    /** 第二阶段：分发。返回 {实际分发量, 剩余缓冲, 途中损耗}。 */
     private long[] distribute(List<NodePos> members, long buffer, List<NodePos> broken) {
         long insertedTotal = 0L;
+        long lostTotal = 0L;
         long available = buffer;
 
         for (int m = 0; m < members.size() && available > 0L; m++) {
@@ -797,12 +1070,12 @@ public final class Topology {
                 // 分发方没加载就别动缓冲，否则资源会在无人接手时被算作"已分发"
                 continue;
             }
-            if (!state.type().hasRole(NodeRole.OFFER)
-                    && !state.type().hasRole(NodeRole.WIRELESS_RX)) {
+            if (!pushes(state.type())) {
                 continue;
             }
 
             List<ResourceStorage> storages = new ArrayList<ResourceStorage>();
+            List<EdgePlan> plans = new ArrayList<EdgePlan>();
             List<NodePos> targets = graph.successors(node);
             for (int t = 0; t < targets.size(); t++) {
                 NodePos target = targets.get(t);
@@ -817,7 +1090,15 @@ public final class Topology {
                     broken.add(target);
                     continue;
                 }
+                if (!settings.allowCreativeStorage() && storage.creative()) {
+                    continue;
+                }
+                EdgePlan plan = edgePlan(node, target);
+                if (plan == null) {
+                    continue;
+                }
                 storages.add(storage);
+                plans.add(plan);
             }
             int count = storages.size();
             if (count == 0) {
@@ -834,9 +1115,14 @@ public final class Topology {
                     throw new IllegalStateException("容器 insert(simulate) 返回越界值："
                             + accepted + "（请求 " + space + "）");
                 }
-                demands[i] = accepted;
+                long demand = accepted;
+                EdgePlan plan = plans.get(i);
+                if (plan.capacity != UNLIMITED) {
+                    demand = Math.min(demand, plan.capacity);
+                }
+                demands[i] = demand;
                 limits[i] = UNLIMITED;
-                totalDemand += accepted;
+                totalDemand += demand;
             }
             if (totalDemand == 0L) {
                 continue;
@@ -853,26 +1139,140 @@ public final class Topology {
             }
 
             long[] allocation = WaterFillingAllocator.allocate(demands, limits, budget);
-            long movedHere = 0L;
+            long spent = 0L;
             for (int i = 0; i < count; i++) {
                 if (allocation[i] <= 0L) {
                     continue;
                 }
-                long got = storages.get(i).insert(allocation[i], false);
-                if (got < 0L || got > allocation[i]) {
+                long loss = lossOf(allocation[i], plans.get(i).lossBasisPoints);
+                long arrived = allocation[i] - loss;
+                long got = arrived > 0L ? storages.get(i).insert(arrived, false) : 0L;
+                if (got < 0L || got > arrived) {
                     throw new IllegalStateException("容器 insert 返回越界值："
-                            + got + "（请求 " + allocation[i] + "）");
+                            + got + "（请求 " + arrived + "）");
                 }
-                movedHere += got;
+                // 损耗是真实消失的量；对端没收下的部分不算损耗，留在缓冲里下次再发，
+                // 否则"模拟说能收、提交却没全收"会表现为资源凭空蒸发。
+                spent += got + loss;
+                lostTotal += loss;
+                insertedTotal += got;
             }
-            available -= movedHere;
-            insertedTotal += movedHere;
+            available -= spent;
         }
-        return new long[]{insertedTotal, available};
+        return new long[]{insertedTotal, available, lostTotal};
     }
 
-    /** 一个网络里唯一允许参与的无限源；没有则返回 null。成员已按位置排序，因此结果确定。 */
+    /** 该类型是否有"向内取"的角色。 */
+    private static boolean pulls(NodeType type) {
+        for (NodeRole role : type.roles()) {
+            if (role.pulls()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 该类型是否有"向外推"的角色。 */
+    private static boolean pushes(NodeType type) {
+        for (NodeRole role : type.roles()) {
+            if (role.pushes()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 一对节点之间"实际生效"的边参数；多条平行边合并。 */
+    private static final class EdgePlan {
+
+        /** 每 tick 上限；{@link #UNLIMITED} 表示不限。 */
+        final long capacity;
+
+        /** 损耗，万分比。 */
+        final int lossBasisPoints;
+
+        EdgePlan(long capacity, int lossBasisPoints) {
+            this.capacity = capacity;
+            this.lossBasisPoints = lossBasisPoints;
+        }
+    }
+
+    /**
+     * 汇总 {@code from → to} 之间所有<b>启用的</b>平行边。
+     *
+     * <p>规则：容量按可用边求和（两条并联就是更大的带宽）；损耗取最小值（走最好那条）。
+     * 全部边都停用时返回 {@code null}——这比返回"容量 0"更能表达"这条路被关掉了"，
+     * 调用方也就不会把它当成"这个端点满了"。</p>
+     */
+    private EdgePlan edgePlan(NodePos from, NodePos to) {
+        List<Edge<NodePos>> edges = graph.edgesBetween(from, to);
+        boolean any = false;
+        boolean limited = false;
+        long capacity = 0L;
+        int loss = 0;
+        boolean lossSeen = false;
+        for (int i = 0; i < edges.size(); i++) {
+            EdgeAttrs attrs = edges.get(i).attrs;
+            if (!attrs.enabled) {
+                continue;
+            }
+            any = true;
+            long perTick = perTickCapacity(attrs);
+            if (perTick != UNLIMITED) {
+                limited = true;
+                capacity = saturatedAdd(capacity, perTick);
+            }
+            if (!lossSeen || attrs.lossBasisPoints < loss) {
+                loss = attrs.lossBasisPoints;
+                lossSeen = true;
+            }
+        }
+        if (!any) {
+            return null;
+        }
+        return new EdgePlan(limited ? capacity : UNLIMITED, loss);
+    }
+
+    /**
+     * 一条边的每 tick 上限。
+     *
+     * <p>{@code capacity} 本身就是每 tick 上限；{@code rateLimit} 是每秒上限，
+     * 换算成每 tick（向下取整，<b>至少 1</b>——否则配 10/t 会得到 0，表现为"怎么都不传"）。
+     * 两者都是 0 表示不限。</p>
+     */
+    private static long perTickCapacity(EdgeAttrs attrs) {
+        if (attrs.capacity > 0L) {
+            return attrs.capacity;
+        }
+        if (attrs.rateLimit > 0L) {
+            return Math.max(1L, attrs.rateLimit / 20L);
+        }
+        return UNLIMITED;
+    }
+
+    private static long saturatedAdd(long a, long b) {
+        long sum = a + b;
+        return sum < 0L ? Long.MAX_VALUE : sum;
+    }
+
+    /** 按万分比算损耗量；先除后乘，避免 {@code amount * basisPoints} 溢出。 */
+    private static long lossOf(long amount, int basisPoints) {
+        if (amount <= 0L || basisPoints <= 0) {
+            return 0L;
+        }
+        if (basisPoints >= 10000) {
+            return amount;
+        }
+        long whole = amount / 10000L;
+        long rest = amount % 10000L;
+        return whole * basisPoints + rest * basisPoints / 10000L;
+    }
+
+    /** 一个网络里唯一允许参与的无限源；没有或服务端禁用创造源时返回 null。 */
     private NodePos electStrongSource(List<NodePos> members) {
+        if (!settings.allowCreativeStorage()) {
+            return null;
+        }
         for (int i = 0; i < members.size(); i++) {
             NodePos pos = members.get(i);
             if (isStrongSource(pos)) {
@@ -890,6 +1290,11 @@ public final class Topology {
         return storage != null && storage.valid() && storage.creative();
     }
 
+    /** 该位置上的容器是不是创造/无限源；取不到容器按"不是"处理。 */
+    private static boolean isCreativeStorage(ResourceStorage storage) {
+        return storage != null && storage.valid() && storage.creative();
+    }
+
     /** 统计一组节点里的无限源个数；未加载的位置无法判断，按"不是"处理。 */
     private int countStrongSources(List<NodePos> members) {
         int count = 0;
@@ -901,11 +1306,16 @@ public final class Topology {
         return count;
     }
 
-    private int countRoles(List<NodePos> members, NodeRole first, NodeRole second) {
+    /**
+     * 统计一组节点里"会向内取"或"会向外推"的节点数。
+     *
+     * @param pull {@code true} 统计取料方，{@code false} 统计推料方
+     */
+    private int countByDirection(List<NodePos> members, boolean pull) {
         int count = 0;
         for (int i = 0; i < members.size(); i++) {
             NodeState state = states.get(members.get(i));
-            if (state != null && (state.type().hasRole(first) || state.type().hasRole(second))) {
+            if (state != null && (pull ? pulls(state.type()) : pushes(state.type()))) {
                 count++;
             }
         }
@@ -942,6 +1352,19 @@ public final class Topology {
             }
             if (graph.neighbors(pos).isEmpty()) {
                 result.add(new Diagnostic(Diagnostic.Kind.ORPHAN_NODE, pos, "节点没有任何连接"));
+            }
+        }
+
+        // 被停用的边要单独报：玩家关掉一条边之后，"不传"和"根本没连"在界面上看起来一样
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            List<Edge<NodePos>> out = graph.outEdges(pos);
+            for (int e = 0; e < out.size(); e++) {
+                Edge<NodePos> edge = out.get(e);
+                if (!edge.attrs.enabled) {
+                    result.add(new Diagnostic(Diagnostic.Kind.BLOCKED_EDGE, pos,
+                            "到 " + edge.to + " 的边已被停用"));
+                }
             }
         }
 
@@ -1020,9 +1443,22 @@ public final class Topology {
     private static final String KEY_EDGE_TIER = "edgeTier";
     private static final String KEY_EDGE_AUTO = "auto";
     private static final String KEY_EDGE_ENABLED = "enabled";
+    private static final String KEY_EXCLUSIONS = "exclusions";
+    private static final String KEY_SCANNER = "scanner";
+    private static final String KEY_TARGET = "target";
 
     /** 上一次读入或写出的根数据，用于保留引擎不认识的字段。 */
     private DataView rawRoot;
+
+    /**
+     * 读档时因"节点类型没注册"而没能加载的节点键。
+     *
+     * <p>写回时<b>只</b>保留这些条目。为什么不能保留"所有没写出来的条目"：
+     * 玩家拆掉一个节点之后，它的条目同样不在"本次写出"的集合里，
+     * 两者在数据上无法区分——全保留等于拆了又复活，全丢则会在附属没装时删档。
+     * 只有存档里记录的"类型找不到"是真正的读档失败，才值得原样留着。</p>
+     */
+    private final Set<String> orphanNodes = new LinkedHashSet<String>();
 
     /**
      * 把当前状态写入存储。
@@ -1043,6 +1479,7 @@ public final class Topology {
         root.remove(KEY_NODES);
         root.remove(KEY_LINKS);
         root.remove(KEY_NETWORKS);
+        root.remove(KEY_EXCLUSIONS);
         root.putInt(KEY_DATA_VERSION, DATA_VERSION);
         root.putLong(KEY_NEXT_NETWORK, nextNetworkId);
 
@@ -1070,7 +1507,7 @@ public final class Topology {
             }
             state.settings().writeTo(settingsView);
         }
-        appendUnknownEntries(root, previousRoot, KEY_NODES, writtenNodes, nodeKeyExtractor);
+        appendOrphanEntries(root, previousRoot, KEY_NODES, orphanNodes, writtenNodes, nodeKeyExtractor);
 
         Set<String> writtenLinks = new LinkedHashSet<String>();
         for (int i = 0; i < sorted.size(); i++) {
@@ -1095,14 +1532,12 @@ public final class Topology {
                 writeAttrs(entry, edge.attrs);
             }
         }
-        appendUnknownEntries(root, previousRoot, KEY_LINKS, writtenLinks, linkKeyExtractor);
+        appendOrphanLinks(root, previousRoot, writtenLinks);
 
-        Set<String> writtenNetworks = new LinkedHashSet<String>();
         List<NetworkId> ids = sortedNetworkIds();
         for (int i = 0; i < ids.size(); i++) {
             NetworkId id = ids.get(i);
             Network network = networks.get(id);
-            writtenNetworks.add(Long.toString(id.value()));
             DataView entry = root.appendChild(KEY_NETWORKS);
             copyUnknownFields(previousRoot, KEY_NETWORKS, networkMatcher(id),
                     networkKeyExtractor, entry);
@@ -1121,7 +1556,24 @@ public final class Topology {
             entry.putLong(KEY_CAPACITY, network.capacity());
             entry.putInt(KEY_PRIORITY, network.priority());
         }
-        appendUnknownEntries(root, previousRoot, KEY_NETWORKS, writtenNetworks, networkKeyExtractor);
+
+        // 排除表：扫描器的"别再连它"清单。按位置排序写出，保证同一状态得到同样的字节。
+        List<NodePos> scanners = new ArrayList<NodePos>(excluded.keySet());
+        Collections.sort(scanners);
+        for (int i = 0; i < scanners.size(); i++) {
+            NodePos scanner = scanners.get(i);
+            Set<NodePos> targets = excluded.get(scanner);
+            if (targets == null) {
+                continue;
+            }
+            List<NodePos> sortedTargets = new ArrayList<NodePos>(targets);
+            Collections.sort(sortedTargets);
+            for (int t = 0; t < sortedTargets.size(); t++) {
+                DataView entry = root.appendChild(KEY_EXCLUSIONS);
+                writePos(entry.createChild(KEY_SCANNER), scanner);
+                writePos(entry.createChild(KEY_TARGET), sortedTargets.get(t));
+            }
+        }
 
         rawRoot = root.copy();
         store.save(name, root);
@@ -1165,6 +1617,7 @@ public final class Topology {
             NodeType type = types.get(typeId);
             if (type == null) {
                 // 类型没注册：跳过，但保存时会原样写回，不丢玩家数据
+                orphanNodes.add(keyOf(pos));
                 continue;
             }
             NodeSettings nodeSettings = entry.child(KEY_SETTINGS) == null
@@ -1214,6 +1667,23 @@ public final class Topology {
             nextNetworkId = Math.max(nextNetworkId, id + 1L);
         }
 
+        List<DataView> exclusionEntries = root.children(KEY_EXCLUSIONS);
+        for (int i = 0; i < exclusionEntries.size(); i++) {
+            DataView entry = exclusionEntries.get(i);
+            DataView scannerView = entry.child(KEY_SCANNER);
+            DataView targetView = entry.child(KEY_TARGET);
+            if (scannerView == null || targetView == null) {
+                continue;
+            }
+            NodePos scanner = readPos(scannerView);
+            if (!states.containsKey(scanner)) {
+                // 扫描器没登记（类型未注册或方块已拆）：这条排除记录已经没有宿主，直接丢掉，
+                // 否则会随着存档一直增长
+                continue;
+            }
+            excludedSetFor(scanner).add(readPos(targetView));
+        }
+
         reconcile();
         return true;
     }
@@ -1224,6 +1694,8 @@ public final class Topology {
         index.clear();
         networks.clear();
         assignment.clear();
+        excluded.clear();
+        orphanNodes.clear();
         nextNetworkId = 0L;
         rawRoot = null;
     }
@@ -1307,24 +1779,64 @@ public final class Topology {
         }
     }
 
-    private static void appendUnknownEntries(DataView root, DataView previousRoot, String listKey,
-                                             Set<String> written,
-                                             java.util.function.Function<DataView, String> keyExtractor) {
-        if (previousRoot == null) {
+    /**
+     * 把上一份数据里"读档时就加载不了"的条目原样写回。
+     *
+     * @param preserve 只保留这些键；为空的集合表示一条都不保留
+     * @param written  本次已经写出的键；避免同一个键写两遍
+     */
+    private static void appendOrphanEntries(DataView root, DataView previousRoot, String listKey,
+                                            Set<String> preserve, Set<String> written,
+                                            java.util.function.Function<DataView, String> keyExtractor) {
+        if (previousRoot == null || preserve.isEmpty()) {
             return;
         }
         List<DataView> children = previousRoot.children(listKey);
         for (int i = 0; i < children.size(); i++) {
             DataView child = children.get(i);
             String key = keyExtractor.apply(child);
-            if (key != null && written.contains(key)) {
+            if (key == null || written.contains(key) || !preserve.contains(key)) {
                 continue;
             }
-            DataView entry = root.appendChild(listKey);
-            String[] keys = child.keys();
-            for (int k = 0; k < keys.length; k++) {
-                entry.copyKey(child, keys[k]);
+            appendCopy(root, listKey, child);
+        }
+    }
+
+    /**
+     * 保留"两端有一端是未知类型节点"的连接。
+     *
+     * <p>其余没写出来的连接一律按删除处理：玩家断开一条边之后它同样不在本次写出的集合里，
+     * 若也保留，下一次读档就会把断开的边连回来。</p>
+     */
+    private void appendOrphanLinks(DataView root, DataView previousRoot, Set<String> written) {
+        if (previousRoot == null || orphanNodes.isEmpty()) {
+            return;
+        }
+        List<DataView> children = previousRoot.children(KEY_LINKS);
+        for (int i = 0; i < children.size(); i++) {
+            DataView child = children.get(i);
+            String key = linkKeyExtractor.apply(child);
+            if (key == null || written.contains(key)) {
+                continue;
             }
+            DataView fromView = child.child(KEY_FROM);
+            DataView toView = child.child(KEY_TO);
+            if (fromView == null || toView == null) {
+                continue;
+            }
+            boolean touchesOrphan = orphanNodes.contains(keyOf(readPos(fromView)))
+                    || orphanNodes.contains(keyOf(readPos(toView)));
+            if (touchesOrphan) {
+                appendCopy(root, KEY_LINKS, child);
+            }
+        }
+    }
+
+    private static void appendCopy(DataView root, String listKey, DataView source) {
+        DataView entry = root.appendChild(listKey);
+        String[] keys = source.keys();
+        for (int k = 0; k < keys.length; k++) {
+            entry.copyKey(source, keys[k]);
         }
     }
 

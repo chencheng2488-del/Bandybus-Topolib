@@ -32,11 +32,11 @@ public final class TopolibServer {
     /** 存档数据名；必须带 modid 前缀，否则会和别的模组撞车。 */
     public static final String SAVE_NAME = "bandybus_topolib_topology_v1";
 
-    /** 落盘间隔（tick）。 */
-    public static final int SAVE_INTERVAL_TICKS = 200;
+    /** 落盘间隔（tick）的默认值；配置里可改。 */
+    public static final int DEFAULT_SAVE_INTERVAL_TICKS = 200;
 
-    /** 自动扫描间隔（tick）。扫描比结算贵得多，不能每 tick 做。 */
-    public static final int SCAN_INTERVAL_TICKS = 20;
+    /** 自动扫描间隔（tick）的默认值；扫描比结算贵得多，不能每 tick 做。 */
+    public static final int DEFAULT_SCAN_INTERVAL_TICKS = 20;
 
     private static final Map<MinecraftServer, ServerState> STATES =
             new HashMap<MinecraftServer, ServerState>();
@@ -96,7 +96,7 @@ public final class TopolibServer {
                 TopolibApi.nodeTypes(),
                 DeclarativeConnectPolicy.INSTANCE,
                 new ServerWorldAccess(server, COMPOSITE_RESOLVER),
-                TopologySettings.DEFAULT);
+                TopolibConfig.settings());
         try {
             topology.loadFrom(store, SAVE_NAME);
         } catch (RuntimeException exception) {
@@ -116,16 +116,20 @@ public final class TopolibServer {
         if (state == null) {
             return;
         }
-        state.topology.settle();
+        // 总开关在加载器层也判一次：核心会返回空报告，但每 tick 遍历全部网络仍然是白烧 CPU
+        boolean engineEnabled = TopolibConfig.enabled();
+        if (engineEnabled) {
+            state.topology.settle();
 
-        state.ticksSinceScan++;
-        if (state.ticksSinceScan >= SCAN_INTERVAL_TICKS) {
-            state.ticksSinceScan = 0;
-            state.topology.scan();
+            state.ticksSinceScan++;
+            if (state.ticksSinceScan >= TopolibConfig.scanIntervalTicks()) {
+                state.ticksSinceScan = 0;
+                state.topology.scan();
+            }
         }
 
         state.ticksSinceSave++;
-        if (state.ticksSinceSave >= SAVE_INTERVAL_TICKS) {
+        if (state.ticksSinceSave >= TopolibConfig.saveIntervalTicks()) {
             state.ticksSinceSave = 0;
             state.topology.saveTo(state.store, SAVE_NAME);
         }

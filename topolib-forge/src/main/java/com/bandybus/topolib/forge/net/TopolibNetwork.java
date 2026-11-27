@@ -27,13 +27,18 @@ import java.util.function.Supplier;
  */
 public final class TopolibNetwork {
 
-    public static final String PROTOCOL = "1";
+    /** 协议版本；包结构一变就要跟着加。2：连接条目多了 auto 标记，快照多了排除表条目数。 */
+    public static final String PROTOCOL = "2";
 
     private static final int ID_REQUEST_STATE = 0;
     private static final int ID_LINK_ACTION = 1;
     private static final int ID_STATE_SNAPSHOT = 2;
     private static final int ID_ACTION_RESULT = 3;
     private static final int ID_SETTINGS_UPDATE = 4;
+    private static final int ID_NODE_ACTION = 5;
+
+    /** 节点操作：清空自动连接与排除表（界面上的「重置自动」）。 */
+    public static final int ACTION_RESET_AUTO = 0;
 
     /** 单次快照最多携带多少条连接；防止大网络把包撑爆。 */
     static final int MAX_CONNECTIONS = 32;
@@ -66,14 +71,19 @@ public final class TopolibNetwork {
                 ActionResult::encode, ActionResult::decode, ActionResult::handle);
         channel.registerMessage(ID_SETTINGS_UPDATE, SettingsUpdate.class,
                 SettingsUpdate::encode, SettingsUpdate::decode, SettingsUpdate::handle);
+        channel.registerMessage(ID_NODE_ACTION, NodeAction.class,
+                NodeAction::encode, NodeAction::decode, NodeAction::handle);
     }
 
     /**
      * 按字段 key 把值写回节点设置。
      *
+     * <p>公开给命令层复用：界面走包、命令走本地调用，但"哪个 key 对应哪个字段"
+     * 只能有一份实现，否则两边迟早对不上（对不上的表现是"命令改了、界面不改"）。</p>
+     *
      * @return 写回后的设置；key 不认识时返回 {@code null}
      */
-    static com.bandybus.topolib.api.NodeSettings applyField(
+    public static com.bandybus.topolib.api.NodeSettings applyField(
             com.bandybus.topolib.api.NodeSettings settings, String key, int value) {
         if ("enabled".equals(key)) {
             return settings.withEnabled(value != 0);
@@ -176,17 +186,25 @@ public final class TopolibNetwork {
             context.enqueueWork(() -> {
                 ActionResult result;
                 if (!withinReach(player, message.from) || !withinReach(player, message.to)) {
-                    result = new ActionResult(-1, message.from, message.to);
+                    result = new ActionResult(CODE_TOO_FAR, message.from, message.to);
                 } else if (!TopolibServer.isReady(player.server)) {
-                    result = new ActionResult(-2, message.from, message.to);
+                    result = new ActionResult(CODE_NOT_READY, message.from, message.to);
                 } else {
                     Topology topology = TopolibServer.topology(player.server);
-                    if (message.connect) {
+                    if (!com.bandybus.topolib.forge.TopolibAccess.canModifyBoth(
+                            topology, message.from, message.to, player)) {
+                        // 服务端权威：客户端的请求只是请求，权限不够就不该有副作用
+                        result = new ActionResult(CODE_DENIED, message.from, message.to);
+                    } else if (message.connect) {
                         ConnectResult outcome = topology.connect(message.from, message.to);
                         result = new ActionResult(outcome.ordinal(), message.from, message.to);
                     } else {
-                        boolean removed = topology.disconnect(message.from, message.to);
-                        result = new ActionResult(removed ? 100 : 101, message.from, message.to);
+                        // 先按"自动边"断开：那样会同时写进排除表，扫描不会立刻连回来。
+                        // 手动边不写排除表（玩家的决定，不是扫描的发现）。
+                        boolean removed = topology.disconnectAuto(message.from, message.to);
+                        removed = topology.disconnect(message.from, message.to) || removed;
+                        result = new ActionResult(removed ? CODE_DISCONNECTED : CODE_NOT_LINKED,
+                                message.from, message.to);
                     }
                 }
                 channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
@@ -196,9 +214,16 @@ public final class TopolibNetwork {
         }
     }
 
-    /** 服务端推送的某个位置的状态快照。 */
-    /** 一条连接：对端位置、方向、对端类型。方向取值见 {@link #DIR_OUT} 等。 */
-    public record Link(NodePos other, int direction, String typeId) {
+    /** 回执码：断开/未连/被拒/太远/引擎未就绪。0 起的码是 {@link ConnectResult} 的序数。 */
+    public static final int CODE_DISCONNECTED = 100;
+    public static final int CODE_NOT_LINKED = 101;
+    public static final int CODE_DENIED = 102;
+    public static final int CODE_TOO_FAR = -1;
+    public static final int CODE_NOT_READY = -2;
+    public static final int CODE_NO_NODE = -3;
+
+    /** 一条连接：对端位置、方向、对端类型、是否自动边。方向取值见 {@link #DIR_OUT} 等。 */
+    public record Link(NodePos other, int direction, String typeId, boolean auto) {
     }
 
     public static final int DIR_OUT = 0;
@@ -209,7 +234,8 @@ public final class TopolibNetwork {
                                 long buffer, long capacity, int links,
                                 boolean enabled, int rate,
                                 java.util.List<Link> connections,
-                                java.util.Map<String, Integer> fields) {
+                                java.util.Map<String, Integer> fields,
+                                int excludedCount) {
 
         static void encode(StateSnapshot message, FriendlyByteBuf buffer) {
             writePos(buffer, message.pos);
@@ -227,12 +253,14 @@ public final class TopolibNetwork {
                 writePos(buffer, link.other());
                 buffer.writeByte(link.direction());
                 buffer.writeUtf(link.typeId());
+                buffer.writeBoolean(link.auto());
             }
             buffer.writeVarInt(message.fields.size());
             for (java.util.Map.Entry<String, Integer> entry : message.fields.entrySet()) {
                 buffer.writeUtf(entry.getKey());
                 buffer.writeVarInt(entry.getValue());
             }
+            buffer.writeVarInt(message.excludedCount);
         }
 
         static StateSnapshot decode(FriendlyByteBuf buffer) {
@@ -250,15 +278,17 @@ public final class TopolibNetwork {
                 NodePos other = readPos(buffer);
                 int direction = buffer.readByte();
                 String otherType = buffer.readUtf();
-                connections.add(new Link(other, direction, otherType));
+                boolean auto = buffer.readBoolean();
+                connections.add(new Link(other, direction, otherType, auto));
             }
             int fieldCount = Math.min(buffer.readVarInt(), 32);
             java.util.Map<String, Integer> fields = new java.util.LinkedHashMap<String, Integer>();
             for (int i = 0; i < fieldCount; i++) {
                 fields.put(buffer.readUtf(), buffer.readVarInt());
             }
+            int excludedCount = buffer.readVarInt();
             return new StateSnapshot(pos, typeId, networkId, stored, capacity, links,
-                    enabled, rate, connections, fields);
+                    enabled, rate, connections, fields, excludedCount);
         }
 
         static void handle(StateSnapshot message, Supplier<NetworkEvent.Context> supplier) {
@@ -308,17 +338,22 @@ public final class TopolibNetwork {
             }
             context.enqueueWork(() -> {
                 if (!withinReach(player, message.pos)) {
-                    reply(player, -1, message.pos);
+                    reply(player, CODE_TOO_FAR, message.pos);
                     return;
                 }
                 if (!TopolibServer.isReady(player.server)) {
-                    reply(player, -2, message.pos);
+                    reply(player, CODE_NOT_READY, message.pos);
                     return;
                 }
                 Topology topology = TopolibServer.topology(player.server);
+                if (!com.bandybus.topolib.forge.TopolibAccess.canModify(
+                        topology, message.pos, player)) {
+                    reply(player, CODE_DENIED, message.pos);
+                    return;
+                }
                 com.bandybus.topolib.api.NodeSettings current = topology.settingsAt(message.pos);
                 if (current == null) {
-                    reply(player, -3, message.pos);
+                    reply(player, CODE_NO_NODE, message.pos);
                     return;
                 }
                 com.bandybus.topolib.api.NodeSettings updated =
@@ -349,19 +384,87 @@ public final class TopolibNetwork {
         }
     }
 
+    /**
+     * 客户端请求一个"节点级动作"。
+     *
+     * <p>目前只有「重置自动」：清掉这个节点的自动边与排除表，让扫描重新接管。
+     * 不做成设置项是因为它不是数值，硬塞进 {@link SettingsUpdate} 会让"key 必须是字段名"
+     * 这条约定出现例外。</p>
+     */
+    public record NodeAction(NodePos pos, int action) {
+
+        static void encode(NodeAction message, FriendlyByteBuf buffer) {
+            writePos(buffer, message.pos);
+            buffer.writeVarInt(message.action);
+        }
+
+        static NodeAction decode(FriendlyByteBuf buffer) {
+            return new NodeAction(readPos(buffer), buffer.readVarInt());
+        }
+
+        static void handle(NodeAction message, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            ServerPlayer player = context.getSender();
+            if (player == null) {
+                context.setPacketHandled(true);
+                return;
+            }
+            context.enqueueWork(() -> {
+                if (!withinReach(player, message.pos)) {
+                    reply(player, CODE_TOO_FAR, message.pos);
+                    return;
+                }
+                if (!TopolibServer.isReady(player.server)) {
+                    reply(player, CODE_NOT_READY, message.pos);
+                    return;
+                }
+                Topology topology = TopolibServer.topology(player.server);
+                if (!com.bandybus.topolib.forge.TopolibAccess.canModify(topology, message.pos, player)) {
+                    reply(player, CODE_DENIED, message.pos);
+                    return;
+                }
+                if (message.action == ACTION_RESET_AUTO) {
+                    topology.clearAutoLinks(message.pos);
+                    topology.clearExcluded(message.pos);
+                    reply(player, 200, message.pos);
+                } else {
+                    reply(player, 201, message.pos);
+                    return;
+                }
+                StateSnapshot snapshot = snapshotOf(player, message.pos);
+                if (snapshot != null) {
+                    channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(
+                            () -> player), snapshot);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+
+        private static void reply(ServerPlayer player, int code, NodePos pos) {
+            channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    new ActionResult(code, pos, pos));
+        }
+    }
+
     /** 回执码 → 给玩家看的说明。 */
     public static String describe(int code) {
-        if (code == 100) {
+        if (code == CODE_DISCONNECTED) {
             return "topolib.result.disconnected";
         }
-        if (code == 101) {
+        if (code == CODE_NOT_LINKED) {
             return "topolib.result.not_linked";
         }
-        if (code == -1) {
+        if (code == CODE_DENIED) {
+            return "topolib.result.denied";
+        }
+        if (code == CODE_TOO_FAR) {
             return "topolib.result.too_far";
         }
-        if (code == -2) {
+        if (code == CODE_NOT_READY) {
             return "topolib.result.not_ready";
+        }
+        if (code == CODE_NO_NODE) {
+            return "topolib.result.not_a_node";
         }
         if (code >= 0 && code < ConnectResult.values().length) {
             return "topolib.result." + ConnectResult.values()[code].name().toLowerCase();
@@ -405,7 +508,8 @@ public final class TopolibNetwork {
             int direction = out && in ? DIR_BOTH : out ? DIR_OUT : DIR_IN;
             com.bandybus.topolib.api.NodeType otherType = topology.typeAt(other);
             connections.add(new Link(other, direction,
-                    otherType == null ? "" : otherType.id().toString()));
+                    otherType == null ? "" : otherType.id().toString(),
+                    topology.isAutoLink(pos, other)));
         }
         java.util.Map<String, Integer> values = new java.util.LinkedHashMap<String, Integer>();
         if (settings != null) {
@@ -426,6 +530,6 @@ public final class TopolibNetwork {
                 topology.linksFrom(pos).size(),
                 settings != null && settings.enabled(),
                 settings == null ? 0 : settings.rate(),
-                connections, values);
+                connections, values, topology.excludedOf(pos).size());
     }
 }

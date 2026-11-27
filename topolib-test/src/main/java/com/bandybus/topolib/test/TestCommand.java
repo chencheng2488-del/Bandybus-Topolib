@@ -70,6 +70,8 @@ public final class TestCommand {
                         .then(Commands.argument("times", IntegerArgumentType.integer(1, 1000))
                                 .executes(context -> settle(context.getSource(),
                                         IntegerArgumentType.getInteger(context, "times")))))
+                .then(Commands.literal("clear")
+                        .executes(context -> clear(context.getSource())))
                 .then(Commands.literal("info")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(context -> info(context.getSource(),
@@ -161,6 +163,24 @@ public final class TestCommand {
         long total = moved;
         source.sendSuccess(() -> literal("结算 " + times + " 次，共搬运 " + total), false);
         return (int) Math.min(Integer.MAX_VALUE, total);
+    }
+
+    /** 清空全部虚拟节点：让截图/手测每次从同样的状态开始。 */
+    private static int clear(CommandSourceStack source) {
+        if (!ready(source)) {
+            return 0;
+        }
+        Topology topology = TestHarness.topology(source.getLevel());
+        int cleared = 0;
+        for (NodePos pos : topology.nodes()) {
+            if (topology.unregister(pos)) {
+                cleared++;
+            }
+        }
+        TestHarness.clear();
+        int total = cleared;
+        source.sendSuccess(() -> literal("已清空 " + total + " 个测试节点"), true);
+        return cleared;
     }
 
     private static int info(CommandSourceStack source, BlockPos pos) {
