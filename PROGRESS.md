@@ -11,18 +11,19 @@
 | 模块 | 依赖 | Java | 职责 | 测试 |
 |---|---|---|---|---:|
 | `topolib-graph` | 无 | 8 | 图、增量连通性、空间索引、公平分配 | 92 |
-| `topolib-api` | graph | 8 | 值类型、角色、连接策略、过滤、设置 | 79 |
-| `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算、自动扫描、诊断、持久化 | 109 |
+| `topolib-api` | graph | 8 | 值类型、角色、规则、连接策略、过滤、设置 | 87 |
+| `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算（含自定义规则）、自动扫描、诊断、持久化 | 116 |
 | `topolib-mc` | core + MC | 17 | 类型转换、NBT 适配、SavedData、世界访问 | 24 |
-| `topolib-forge` | mc + Forge | 17 | 模组入口、配置、权限、tick、命令、界面、链接器、渲染 | 0（需实机） |
+| `topolib-forge` | mc + Forge | 17 | 模组入口、**Node 注册门面**、配置、权限、tick、命令、界面、链接器、渲染 | 0（需实机） |
 | `topolib-test` | forge | 17 | 游戏内测试载体：命令造虚拟节点 + 自动自测 | 0（需实机） |
 
-**合计 304 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
+**合计 319 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
 `topolib-mc` 由同一个任务强制**不得出现任何加载器包**；
 `topolib-forge` 也不得被核心反向依赖。
 
 进度：M0 / M1 / M2 完成（M2 已通过实机自测）；M3（客户端层：界面、链接器、渲染）实现完成；
-**v0.1（第一版）的功能面已基本补齐**，见第四节九；M4（接 Ars）未开始。
+**v0.1（第一版）的功能面已基本补齐**（见第四节九）；**Node 注册 / 规则 / 别名 / 方块绑定已落地**（见第四点十）；
+M4（接 Ars）进行中：附属已改用新的注册门面，传输所有权尚未完成迁移。
 
 ---
 
@@ -136,6 +137,7 @@ cd libraries\Topolib
 | — | 删除 `Diagnostic.Kind.LIMIT_REACHED` | 不可达 |
 | §8.2 "未知字段保留" | **收窄为"读档时加载失败的条目才保留"** | 原实现把"本次没写出来的条目"一律写回。玩家拆掉一个节点后，它的条目同样不在写出集合里——两者在数据上无法区分，结果是**拆了又复活、断开又连回**。现在只有"类型未注册"（真正的读档失败）才保留，并补了两个回归测试 |
 | — | 网络条目不再保留孤儿项，`Network.displayName` 有了改名入口 | 网络由连通分量重建，孤立的网络条目只是垃圾；改名不碰 `NetworkId`（I3） |
+| §6.5 / §10 `TransferRule` | **已落地为 `NodeRule` + `PullRule` / `PushRule` 上下文** | 预制规则由引擎执行；自定义规则在对应阶段替代预制行为，只能通过受限上下文改缓冲。规则挂在 `NodeType` 上，注册时随类型一起声明 |
 
 ---
 
@@ -303,7 +305,61 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
 
 ---
 
-## 五、已知限制
+## 四点十、Node 注册 / 规则 / 别名 / 绑定（2026-11-28）
+
+目标：注册一个节点应该跟"注册一个注册表变量"同形——**一条链说完"它是什么规则、叫什么、对应哪个方块"**。
+之前这三件事分散在 `NodeType.builder` 与 `NodeBindings` 两处，漏一处就只生效一半。
+
+### 现在长这样（附属的真实代码）
+
+```java
+NodeRegistration.of(SourceNetworkTopolib.BEACON)      // 类型 id
+    .alias("魔源信标")                                  // 别名：界面/列表优先显示它
+    .rule(NodeRules.SINK_PULL, NodeRules.WIRELESS_TX)  // 预制规则（也可传自定义规则）
+    .linkRule(LinkRule.inbound(STORAGE))               // 能连谁、朝哪连
+    .settings(NodeSettings.DEFAULT.withRate(1000))     // 默认设置
+    .bindBlockEntity(SourceBeaconTile.class)           // 跟真方块绑定
+    .register();
+```
+
+### 规则分两种来源
+
+| 来源 | 形态 | 谁执行 |
+|---|---|---|
+| 预制 | `NodeRules.SINK_PULL / SOURCE_PUSH / RELAY / WIRELESS_TX / WIRELESS_RX / SCANNER / STORAGE` | 引擎 |
+| 自定义 | `NodeRules.pull(id, ctx -> …)` / `NodeRules.push(id, ctx -> …)` / `NodeRules.custom(...)` | 规则实现 |
+
+自定义规则拿到的是受限上下文：`suppliers()/targets()`（已由引擎筛掉未加载、失效、边停用的目标）、
+`budget()`（节点速率上限）、`bufferSpace()/bufferAmount()`，并且**只能**通过
+`deposit(amount)` / `withdraw(amount)` 改网络缓冲。
+
+### 三条硬约束（都有测试）
+
+1. **自定义规则替代该阶段的预制行为**，不同时跑。同时跑就是"引擎算一遍、规则再算一遍"，
+   同一份资源会被搬两遍（`CustomRuleTest` 的两个 `ReplacesPreset` 用例）。
+2. **预算与缓冲容量由引擎守住**：规则想超额也存不进去；拉取阶段超出预算的部分不该被抽出
+   （规则要自己先看 `budget()`，这是规则实现的契约）。
+3. **损耗必须用 `ctx.lost(...)` 单列**，进 `TransferReport.lost()`；混进守恒断言会误报。
+
+### 角色是推导出来的
+
+`NodeType.Builder` 在只给了规则、没给角色时，从预制规则推出角色
+（`SINK_PULL→ACCEPT`、`SOURCE_PUSH→OFFER`、`RELAY→RELAY`、`SCANNER→SCANNER`、`STORAGE→STORE`…）。
+所以注册节点不需要同时维护"规则表"和"角色表"两份东西；自定义规则推不出角色，需要显式给。
+
+### 别名
+
+`alias` 与 `displayName` 分工：`displayName` 是可翻译的完整名，`alias` 是"列表里一行放得下"的短名。
+界面标题优先用 `alias`（`EndpointScreen.title`），没有才回退 `displayName`。
+
+### 已验证 / 未验证
+
+- **已验证**：api 8 个 + core 5 个规则测试；319 个单测全绿；Ars 附属改用新门面后编译通过。
+- **未验证**：Ars 的 tile 仍在自己搬一份（双泵还没拆）。要拆掉它，得先把
+  `SourceDeviceSettings` 同步成库的 `NodeSettings`、把 `lossPercent` 映射成默认边属性——
+  这两项没做完之前，删 tile 逻辑会变成"看起来在传、语义变了"。
+
+---
 
 - **只支持"单一资源 × 一个 long 数量"**：魔力、魔源、FE/RF、mB 流体（每种流体一个句柄）、
   Mekanism 化学品都能接；**物品不行**（不是标量），**GT/IC2 的电压电流也不行**（语义在边上）。

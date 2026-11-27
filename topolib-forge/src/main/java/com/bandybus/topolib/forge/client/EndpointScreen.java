@@ -258,6 +258,11 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         if (type == null) {
             return snapshot.typeId();
         }
+        // 注册时起的别名优先：它才是"列表里一行放得下"的名字
+        String alias = type.alias();
+        if (alias != null) {
+            return alias;
+        }
         return Converters.to(type.displayName()).getString();
     }
 

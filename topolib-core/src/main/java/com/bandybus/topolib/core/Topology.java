@@ -8,12 +8,18 @@ import com.bandybus.topolib.api.MemoryDataView;
 import com.bandybus.topolib.api.NodeFilter;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeRole;
+import com.bandybus.topolib.api.NodeRule;
 import com.bandybus.topolib.api.NodeSettings;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.api.NetworkId;
+import com.bandybus.topolib.api.PullContext;
+import com.bandybus.topolib.api.PullRule;
+import com.bandybus.topolib.api.PushContext;
+import com.bandybus.topolib.api.PushRule;
 import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.ResourceStorage;
+import com.bandybus.topolib.api.StorageRef;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.graph.Edge;
 import com.bandybus.topolib.graph.EdgeAttrs;
@@ -990,6 +996,13 @@ public final class Topology {
             if (!pulls(state.type())) {
                 continue;
             }
+            // 自定义拉取规则替代预制行为：两者同时跑会把同一份资源搬两遍
+            List<PullRule> customPull = state.type().customPullRules();
+            if (!customPull.isEmpty()) {
+                long[] custom = collectWithRules(node, state, customPull, buffer, capacity, broken);
+                buffer = custom[0];
+                continue;
+            }
             long limit = transferLimit(state);
             long remaining = limit;
             List<NodePos> suppliers = graph.predecessors(node);
@@ -1071,6 +1084,15 @@ public final class Topology {
                 continue;
             }
             if (!pushes(state.type())) {
+                continue;
+            }
+            // 自定义推送规则替代预制行为（同上：避免双重搬运）
+            List<PushRule> customPush = state.type().customPushRules();
+            if (!customPush.isEmpty()) {
+                long[] custom = distributeWithRules(node, state, customPush, available, broken);
+                available = custom[0];
+                insertedTotal += custom[1];
+                lostTotal += custom[2];
                 continue;
             }
 
@@ -1162,8 +1184,21 @@ public final class Topology {
         return new long[]{insertedTotal, available, lostTotal};
     }
 
-    /** 该类型是否有"向内取"的角色。 */
+    /**
+     * 该类型在拉取阶段是否有行为。
+     *
+     * <p>判定顺序：自定义拉取规则 → 预制规则 → 角色（兼容只声明角色的旧类型）。
+     * 自定义规则存在时由 {@link #collectWithRules} 执行，这里只负责"要不要进入收集阶段"。</p>
+     */
     private static boolean pulls(NodeType type) {
+        if (!type.customPullRules().isEmpty()) {
+            return true;
+        }
+        for (NodeRule rule : type.rules()) {
+            if (rule.pulls()) {
+                return true;
+            }
+        }
         for (NodeRole role : type.roles()) {
             if (role.pulls()) {
                 return true;
@@ -1172,14 +1207,258 @@ public final class Topology {
         return false;
     }
 
-    /** 该类型是否有"向外推"的角色。 */
+    /** 该类型在推送阶段是否有行为（判定顺序同 {@link #pulls}）。 */
     private static boolean pushes(NodeType type) {
+        if (!type.customPushRules().isEmpty()) {
+            return true;
+        }
+        for (NodeRule rule : type.rules()) {
+            if (rule.pushes()) {
+                return true;
+            }
+        }
         for (NodeRole role : type.roles()) {
             if (role.pushes()) {
                 return true;
             }
         }
         return false;
+    }
+
+    // ------------------------------------------------------------------ 自定义规则执行
+
+    /**
+     * 用自定义规则做收集。
+     *
+     * <p>引擎只做三件事：筛出合法的入边容器、守住"缓冲容量 + 本 tick 预算"、
+     * 把规则存进来的量记进缓冲。规则自己决定抽谁、抽多少、按什么顺序——
+     * 这正是"不同 mod 有不同规则"的落点。</p>
+     *
+     * @return {新的缓冲量, 本阶段损耗（收集不计损，恒为 0，保留形状）}
+     */
+    private long[] collectWithRules(NodePos node, NodeState state, List<PullRule> rules,
+                                    long buffer, long capacity, List<NodePos> broken) {
+        List<StorageRef> suppliers = new ArrayList<StorageRef>();
+        List<NodePos> candidates = graph.predecessors(node);
+        for (int i = 0; i < candidates.size(); i++) {
+            NodePos supplier = candidates.get(i);
+            if (!world.isLoaded(supplier)) {
+                continue;
+            }
+            ResourceStorage storage = world.storageAt(supplier);
+            if (storage == null) {
+                continue;
+            }
+            if (!storage.valid()) {
+                broken.add(supplier);
+                continue;
+            }
+            if (!settings.allowCreativeStorage() && storage.creative()) {
+                continue;
+            }
+            EdgePlan plan = edgePlan(supplier, node);
+            if (plan == null) {
+                continue;
+            }
+            suppliers.add(new StorageRef(supplier, storage));
+        }
+        if (suppliers.isEmpty()) {
+            return new long[]{buffer, 0L};
+        }
+        long budget = transferLimit(state);
+        CustomPullContext context = new CustomPullContext(node, budget, capacity, buffer, suppliers);
+        for (int i = 0; i < rules.size(); i++) {
+            long moved = rules.get(i).pull(context);
+            if (moved < 0L) {
+                throw new IllegalStateException("自定义拉取规则返回负值：" + moved);
+            }
+        }
+        return new long[]{context.buffer(), 0L};
+    }
+
+    /**
+     * 用自定义规则做分发。
+     *
+     * <p>规则取出的量由 {@link PushContext#withdraw} 记账，报给 {@link PushContext#lost} 的量
+     * 会进 {@link TransferReport#lost()}。规则返回值只用于报告，账本以缓冲为准，
+     * 所以"规则算错自己说搬了多少"不会污染守恒。</p>
+     *
+     * @return {新的缓冲余量, 实际分发量, 损耗}
+     */
+    private long[] distributeWithRules(NodePos node, NodeState state, List<PushRule> rules,
+                                       long available, List<NodePos> broken) {
+        List<StorageRef> targets = new ArrayList<StorageRef>();
+        List<NodePos> candidates = graph.successors(node);
+        for (int i = 0; i < candidates.size(); i++) {
+            NodePos target = candidates.get(i);
+            if (!world.isLoaded(target)) {
+                continue;
+            }
+            ResourceStorage storage = world.storageAt(target);
+            if (storage == null) {
+                continue;
+            }
+            if (!storage.valid()) {
+                broken.add(target);
+                continue;
+            }
+            if (!settings.allowCreativeStorage() && storage.creative()) {
+                continue;
+            }
+            EdgePlan plan = edgePlan(node, target);
+            if (plan == null) {
+                continue;
+            }
+            targets.add(new StorageRef(target, storage));
+        }
+        if (targets.isEmpty()) {
+            return new long[]{available, 0L, 0L};
+        }
+        long budget = transferLimit(state);
+        CustomPushContext context = new CustomPushContext(node, budget, available, targets);
+        long reportedMoved = 0L;
+        for (int i = 0; i < rules.size(); i++) {
+            long moved = rules.get(i).push(context);
+            if (moved < 0L) {
+                throw new IllegalStateException("自定义推送规则返回负值：" + moved);
+            }
+            reportedMoved += moved;
+        }
+        // 账本以"实际从缓冲取走"为准：规则返回值只用于报告
+        long withdrawn = context.withdrawn();
+        return new long[]{available - withdrawn, reportedMoved, context.lost()};
+    }
+
+    /** 拉取规则的上下文：预算与缓冲容量都由引擎守住，规则只能通过 deposit 入账。 */
+    private static final class CustomPullContext implements PullContext {
+
+        private final NodePos self;
+        private final long budget;
+        private final long capacity;
+        private final List<StorageRef> suppliers;
+        private long buffer;
+
+        CustomPullContext(NodePos self, long budget, long capacity, long buffer,
+                          List<StorageRef> suppliers) {
+            this.self = self;
+            this.budget = budget;
+            this.capacity = capacity;
+            this.buffer = buffer;
+            this.suppliers = suppliers;
+        }
+
+        @Override
+        public NodePos self() {
+            return self;
+        }
+
+        @Override
+        public long budget() {
+            return budget;
+        }
+
+        @Override
+        public long bufferSpace() {
+            return Math.max(0L, capacity - buffer);
+        }
+
+        @Override
+        public long bufferAmount() {
+            return buffer;
+        }
+
+        @Override
+        public List<StorageRef> suppliers() {
+            return suppliers;
+        }
+
+        @Override
+        public long deposit(long amount) {
+            if (amount <= 0L) {
+                return 0L;
+            }
+            long space = bufferSpace();
+            if (budget != UNLIMITED) {
+                space = Math.min(space, budget);
+            }
+            long stored = Math.min(space, amount);
+            buffer += stored;
+            return stored;
+        }
+
+        long buffer() {
+            return buffer;
+        }
+    }
+
+    /** 推送规则的上下文：预算、缓冲余量、"取走多少"与"损耗多少"由引擎记账。 */
+    private static final class CustomPushContext implements PushContext {
+
+        private final NodePos self;
+        private final long budget;
+        private final List<StorageRef> targets;
+        private long buffer;
+        private long withdrawn;
+        private long lost;
+
+        CustomPushContext(NodePos self, long budget, long buffer, List<StorageRef> targets) {
+            this.self = self;
+            this.budget = budget;
+            this.buffer = buffer;
+            this.targets = targets;
+        }
+
+        @Override
+        public NodePos self() {
+            return self;
+        }
+
+        @Override
+        public long budget() {
+            return budget;
+        }
+
+        @Override
+        public long bufferAmount() {
+            return buffer;
+        }
+
+        @Override
+        public List<StorageRef> targets() {
+            return targets;
+        }
+
+        @Override
+        public long withdraw(long amount) {
+            if (amount <= 0L) {
+                return 0L;
+            }
+            long room = buffer;
+            if (budget != UNLIMITED) {
+                room = Math.min(room, budget - withdrawn);
+            }
+            long taken = Math.min(room, amount);
+            if (taken > 0L) {
+                buffer -= taken;
+                withdrawn += taken;
+            }
+            return taken;
+        }
+
+        @Override
+        public void lost(long amount) {
+            if (amount > 0L) {
+                lost += amount;
+            }
+        }
+
+        long withdrawn() {
+            return withdrawn;
+        }
+
+        long lost() {
+            return lost;
+        }
     }
 
     /** 一对节点之间"实际生效"的边参数；多条平行边合并。 */
