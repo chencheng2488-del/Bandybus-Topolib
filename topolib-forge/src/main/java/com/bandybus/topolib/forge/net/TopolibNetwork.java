@@ -33,6 +33,7 @@ public final class TopolibNetwork {
     private static final int ID_LINK_ACTION = 1;
     private static final int ID_STATE_SNAPSHOT = 2;
     private static final int ID_ACTION_RESULT = 3;
+    private static final int ID_SETTINGS_UPDATE = 4;
 
     /** 操作距离上限（格）。超过就拒绝，防止远程改别人的网络。 */
     private static final double MAX_REACH = 8.0D;
@@ -60,6 +61,33 @@ public final class TopolibNetwork {
                 StateSnapshot::encode, StateSnapshot::decode, StateSnapshot::handle);
         channel.registerMessage(ID_ACTION_RESULT, ActionResult.class,
                 ActionResult::encode, ActionResult::decode, ActionResult::handle);
+        channel.registerMessage(ID_SETTINGS_UPDATE, SettingsUpdate.class,
+                SettingsUpdate::encode, SettingsUpdate::decode, SettingsUpdate::handle);
+    }
+
+    /**
+     * 按字段 key 把值写回节点设置。
+     *
+     * @return 写回后的设置；key 不认识时返回 {@code null}
+     */
+    static com.bandybus.topolib.api.NodeSettings applyField(
+            com.bandybus.topolib.api.NodeSettings settings, String key, int value) {
+        if ("enabled".equals(key)) {
+            return settings.withEnabled(value != 0);
+        }
+        if ("rate".equals(key)) {
+            return settings.withRate(Math.max(0, value));
+        }
+        if ("rangeX".equals(key)) {
+            return settings.withRange(Math.max(0, value), settings.rangeY(), settings.rangeZ());
+        }
+        if ("rangeY".equals(key)) {
+            return settings.withRange(settings.rangeX(), Math.max(0, value), settings.rangeZ());
+        }
+        if ("rangeZ".equals(key)) {
+            return settings.withRange(settings.rangeX(), settings.rangeY(), Math.max(0, value));
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ 编码辅助
@@ -155,7 +183,8 @@ public final class TopolibNetwork {
 
     /** 服务端推送的某个位置的状态快照。 */
     public record StateSnapshot(NodePos pos, String typeId, long networkId,
-                                long buffer, long capacity, int links) {
+                                long buffer, long capacity, int links,
+                                boolean enabled, int rate) {
 
         static void encode(StateSnapshot message, FriendlyByteBuf buffer) {
             writePos(buffer, message.pos);
@@ -164,11 +193,14 @@ public final class TopolibNetwork {
             buffer.writeVarLong(message.buffer);
             buffer.writeVarLong(message.capacity);
             buffer.writeVarInt(message.links);
+            buffer.writeBoolean(message.enabled);
+            buffer.writeVarInt(message.rate);
         }
 
         static StateSnapshot decode(FriendlyByteBuf buffer) {
             return new StateSnapshot(readPos(buffer), buffer.readUtf(), buffer.readLong(),
-                    buffer.readVarLong(), buffer.readVarLong(), buffer.readVarInt());
+                    buffer.readVarLong(), buffer.readVarLong(), buffer.readVarInt(),
+                    buffer.readBoolean(), buffer.readVarInt());
         }
 
         static void handle(StateSnapshot message, Supplier<NetworkEvent.Context> supplier) {
@@ -180,7 +212,6 @@ public final class TopolibNetwork {
 
     /** 操作结果回执。code 见 {@link #describe(int)}。 */
     public record ActionResult(int code, NodePos from, NodePos to) {
-
         static void encode(ActionResult message, FriendlyByteBuf buffer) {
             buffer.writeVarInt(message.code);
             writePos(buffer, message.from);
@@ -194,6 +225,69 @@ public final class TopolibNetwork {
         static void handle(ActionResult message, Supplier<NetworkEvent.Context> context) {
             context.get().enqueueWork(() -> ClientStateCache.lastResult(message));
             context.get().setPacketHandled(true);
+        }
+    }
+
+    /** 客户端提交一个设置项。 */
+    public record SettingsUpdate(NodePos pos, String key, int value) {
+
+        static void encode(SettingsUpdate message, FriendlyByteBuf buffer) {
+            writePos(buffer, message.pos);
+            buffer.writeUtf(message.key);
+            buffer.writeVarInt(message.value);
+        }
+
+        static SettingsUpdate decode(FriendlyByteBuf buffer) {
+            return new SettingsUpdate(readPos(buffer), buffer.readUtf(), buffer.readVarInt());
+        }
+
+        static void handle(SettingsUpdate message, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            ServerPlayer player = context.getSender();
+            if (player == null) {
+                context.setPacketHandled(true);
+                return;
+            }
+            context.enqueueWork(() -> {
+                if (!withinReach(player, message.pos)) {
+                    reply(player, -1, message.pos);
+                    return;
+                }
+                if (!TopolibServer.isReady(player.server)) {
+                    reply(player, -2, message.pos);
+                    return;
+                }
+                Topology topology = TopolibServer.topology(player.server);
+                com.bandybus.topolib.api.NodeSettings current = topology.settingsAt(message.pos);
+                if (current == null) {
+                    reply(player, -3, message.pos);
+                    return;
+                }
+                com.bandybus.topolib.api.NodeSettings updated =
+                        applyField(current, message.key, message.value);
+                if (updated == null) {
+                    // 认不出的 key 直接拒绝：界面与引擎的字段名必须严格对应，
+                    // 静默忽略会让玩家以为设置生效了。
+                    reply(player, 201, message.pos);
+                    return;
+                }
+                if (!topology.updateSettings(message.pos, updated)) {
+                    reply(player, 202, message.pos);
+                    return;
+                }
+                reply(player, 200, message.pos);
+                StateSnapshot snapshot = snapshotOf(player, message.pos);
+                if (snapshot != null) {
+                    channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(
+                            () -> player), snapshot);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+
+        private static void reply(ServerPlayer player, int code, NodePos pos) {
+            channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    new ActionResult(code, pos, pos));
         }
     }
 
@@ -237,10 +331,13 @@ public final class TopolibNetwork {
             return null;
         }
         Network network = topology.networkAt(pos);
+        com.bandybus.topolib.api.NodeSettings settings = topology.settingsAt(pos);
         return new StateSnapshot(pos, type.toString(),
                 network == null ? -1L : network.id().value(),
                 network == null ? 0L : network.buffer(),
                 network == null ? 0L : network.capacity(),
-                topology.linksFrom(pos).size());
+                topology.linksFrom(pos).size(),
+                settings != null && settings.enabled(),
+                settings == null ? 0 : settings.rate());
     }
 }
