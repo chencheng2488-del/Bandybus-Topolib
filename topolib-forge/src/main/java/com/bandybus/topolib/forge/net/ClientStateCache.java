@@ -35,6 +35,11 @@ public final class ClientStateCache {
         return SNAPSHOTS.get(pos);
     }
 
+    /** 当前缓存的所有快照；渲染层遍历用。 */
+    public static java.util.Collection<TopolibNetwork.StateSnapshot> all() {
+        return SNAPSHOTS.values();
+    }
+
     public static TopolibNetwork.ActionResult lastResult() {
         return lastResult;
     }
