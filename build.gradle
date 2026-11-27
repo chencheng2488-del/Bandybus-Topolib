@@ -4,6 +4,10 @@
 // 只有这样才能用同一份代码覆盖 Minecraft 1.7.10 到 26.x。
 // 适配层与加载器模块的 Java 版本跟随它们所服务的 Minecraft 版本。
 
+// 核心三层必须是 Java 8 字节码：只有这样才能用同一份代码覆盖 Minecraft 1.7.10 到 26.x。
+// 适配层与加载器模块的 Java 版本跟随它们所服务的 Minecraft 版本，因此不在这里强制。
+def javaEightModules = ['topolib-graph', 'topolib-api', 'topolib-core']
+
 subprojects {
     apply plugin: 'java-library'
 
@@ -12,7 +16,9 @@ subprojects {
     }
 
     tasks.withType(JavaCompile).configureEach {
-        options.release = 8
+        if (project.name in javaEightModules) {
+            options.release = 8
+        }
         options.encoding = 'UTF-8'
         options.compilerArgs << '-Xlint:all' << '-Xlint:-options'
     }

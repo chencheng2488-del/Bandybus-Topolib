@@ -363,6 +363,10 @@ public final class Topology {
                 if (state == null || !state.settings().enabled()) {
                     continue;
                 }
+                if (!world.isLoaded(pos)) {
+                    // 区块未加载：跳过，绝不能当成"容器失效"注销掉
+                    continue;
+                }
                 ResourceStorage storage = world.storageAt(pos);
                 if (storage == null || !storage.valid()) {
                     broken.add(pos);
@@ -531,6 +535,10 @@ public final class Topology {
             NodePos pos = sorted.get(i);
             NodeState state = states.get(pos);
             if (state == null) {
+                continue;
+            }
+            if (!world.isLoaded(pos)) {
+                // 未加载不算故障；否则玩家一走远，诊断里就全是"容器失效"
                 continue;
             }
             ResourceStorage storage = world.storageAt(pos);

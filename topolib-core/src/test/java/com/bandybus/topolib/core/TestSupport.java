@@ -144,6 +144,9 @@ final class TestSupport {
     static final class TestWorld implements WorldAccess {
         final Map<NodePos, ResourceStorage> storages = new LinkedHashMap<NodePos, ResourceStorage>();
 
+        /** 标记为"未加载"的位置，用来验证引擎是跳过而不是注销。 */
+        final java.util.Set<NodePos> unloaded = new java.util.LinkedHashSet<NodePos>();
+
         TestStorage put(NodePos pos, TestStorage storage) {
             storages.put(pos, storage);
             return storage;
@@ -157,6 +160,11 @@ final class TestSupport {
 
         void remove(NodePos pos) {
             storages.remove(pos);
+        }
+
+        @Override
+        public boolean isLoaded(NodePos pos) {
+            return !unloaded.contains(pos);
         }
 
         @Override
