@@ -1,4 +1,4 @@
-package com.bandybus.topolib.mc.item;
+package com.bandybus.topolib.forge.item;
 
 import com.bandybus.topolib.api.LocalizedText;
 import com.bandybus.topolib.api.ResourceKey;

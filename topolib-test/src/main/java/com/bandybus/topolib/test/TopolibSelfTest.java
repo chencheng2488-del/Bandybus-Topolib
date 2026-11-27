@@ -138,8 +138,8 @@ public final class TopolibSelfTest {
                 new net.minecraft.world.item.ItemStack(
                         net.minecraft.world.item.Items.EMERALD);
 
-        com.bandybus.topolib.mc.item.ItemStorageView diamonds =
-                new com.bandybus.topolib.mc.item.ItemStorageView(handler, diamond,
+        com.bandybus.topolib.forge.item.ItemStorageView diamonds =
+                new com.bandybus.topolib.forge.item.ItemStorageView(handler, diamond,
                         com.bandybus.topolib.api.ResourceKey.of("topolib_test", "diamond"));
 
         failures += check("item_capacity=" + diamonds.capacity(), diamonds.capacity() == 128L);
