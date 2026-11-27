@@ -3,6 +3,7 @@ package com.bandybus.topolib.core;
 import com.bandybus.topolib.api.LocalizedText;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeRole;
+import com.bandybus.topolib.api.NodeSettings;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.api.ResourceKey;
@@ -23,6 +24,8 @@ final class TestSupport {
     static final TypeId SINK_ID = TypeId.of("test", "sink_node");
     static final TypeId STORE_ID = TypeId.of("test", "store_node");
     static final TypeId LONELY_ID = TypeId.of("test", "lonely_node");
+    static final TypeId SCANNER_ID = TypeId.of("test", "scanner_node");
+    static final TypeId TARGET_ID = TypeId.of("test", "scan_target");
 
     private TestSupport() {
     }
@@ -46,6 +49,15 @@ final class TestSupport {
                 .build());
         types.register(NodeType.builder(LONELY_ID, LocalizedText.literal("孤立"))
                 .roles(NodeRole.STORE)
+                .build());
+        types.register(NodeType.builder(SCANNER_ID, LocalizedText.literal("扫描器"))
+                .roles(NodeRole.OFFER, NodeRole.SCANNER)
+                .linkRule(com.bandybus.topolib.api.LinkRule.outbound(TARGET_ID))
+                .defaultSettings(NodeSettings.DEFAULT.withRange(8, 8, 8))
+                .build());
+        types.register(NodeType.builder(TARGET_ID, LocalizedText.literal("扫描目标"))
+                .roles(NodeRole.ACCEPT, NodeRole.STORE)
+                .linkRule(com.bandybus.topolib.api.LinkRule.inbound(SCANNER_ID))
                 .build());
         return types;
     }

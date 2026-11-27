@@ -35,6 +35,9 @@ public final class TopolibServer {
     /** 落盘间隔（tick）。 */
     public static final int SAVE_INTERVAL_TICKS = 200;
 
+    /** 自动扫描间隔（tick）。扫描比结算贵得多，不能每 tick 做。 */
+    public static final int SCAN_INTERVAL_TICKS = 20;
+
     private static final Map<MinecraftServer, ServerState> STATES =
             new HashMap<MinecraftServer, ServerState>();
 
@@ -56,6 +59,7 @@ public final class TopolibServer {
         final Topology topology;
         final DataStore store;
         int ticksSinceSave;
+        int ticksSinceScan;
 
         ServerState(Topology topology, DataStore store) {
             this.topology = topology;
@@ -113,6 +117,13 @@ public final class TopolibServer {
             return;
         }
         state.topology.settle();
+
+        state.ticksSinceScan++;
+        if (state.ticksSinceScan >= SCAN_INTERVAL_TICKS) {
+            state.ticksSinceScan = 0;
+            state.topology.scan();
+        }
+
         state.ticksSinceSave++;
         if (state.ticksSinceSave >= SAVE_INTERVAL_TICKS) {
             state.ticksSinceSave = 0;

@@ -19,6 +19,7 @@ import com.bandybus.topolib.graph.Edge;
 import com.bandybus.topolib.graph.EdgeAttrs;
 import com.bandybus.topolib.graph.SimpleGraph;
 import com.bandybus.topolib.graph.alloc.WaterFillingAllocator;
+import com.bandybus.topolib.graph.spatial.SpatialHashIndex;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,15 +29,16 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /**
  * 拓扑引擎：把图结构、网络身份、连接判定与资源结算组装起来。
  *
- * <p><b>本版本（v0.1）只做直供</b>：同一网络内，具备 {@link NodeRole#OFFER} 的节点把资源
- * 送给具备 {@link NodeRole#ACCEPT} 或 {@link NodeRole#STORE} 的节点。
- * 无线缓冲（{@code WIRELESS_TX}/{@code WIRELESS_RX}）与 {@code RELAY} 的语义留到后续版本，
- * 当前这些角色只参与连接方向推导，不产生额外的传输行为。</p>
+ * <p><b>结算模型（v0.2）</b>：两阶段 + 网络缓冲。{@link NodeRole#ACCEPT} /
+ * {@link NodeRole#WIRELESS_TX} 节点把<b>入边邻居</b>的资源收进网络缓冲；
+ * {@link NodeRole#OFFER} / {@link NodeRole#WIRELESS_RX} 节点把缓冲按最大最小公平
+ * 发给<b>出边邻居</b>。{@code RELAY} 仍未实现，只参与连接方向推导。</p>
  *
  * <p><b>结构变更的开销</b>：每次注册、注销、连接、断开之后都会重新协调一次网络归属，
  * 代价是 {@code O(节点数)}。这样做是为了正确性优先；等确有性能压力再改成增量协调。</p>
@@ -50,12 +52,22 @@ public final class Topology {
 
     private static final long UNLIMITED = 0L;
 
+    /** 自动扫描建立的边：其余属性取默认，只有 auto 置位。 */
+    private static final EdgeAttrs AUTO_ATTRS =
+            new EdgeAttrs(0L, 0L, 0, 0, 0, 0, true, true);
+
+    /** 一次扫描里单个扫描器最多建立多少条自动连接，防止大范围扫描卡死。 */
+    private static final int MAX_AUTO_LINKS_PER_SCAN = 64;
+
     private final NodeTypes types;
     private final ConnectPolicy policy;
     private final WorldAccess world;
     private final TopologySettings settings;
 
     private final SimpleGraph<NodePos> graph = new SimpleGraph<NodePos>();
+
+    /** 节点位置索引；自动扫描靠它做范围查询，避免每次扫描都遍历全部节点。 */
+    private final SpatialHashIndex<NodePos> index = new SpatialHashIndex<NodePos>(16.0);
     private final Map<NodePos, NodeState> states = new LinkedHashMap<NodePos, NodeState>();
     private Map<NetworkId, Network> networks = new LinkedHashMap<NetworkId, Network>();
     private Map<NodePos, NetworkId> assignment = new LinkedHashMap<NodePos, NetworkId>();
@@ -110,6 +122,7 @@ public final class Topology {
         NodeType resolved = types.require(type.id());
         states.put(pos, new NodeState(pos, resolved, nodeSettings, owner));
         graph.addNode(pos);
+        index.update(pos, pos.x(), pos.y(), pos.z());
         reconcile();
         return true;
     }
@@ -137,6 +150,7 @@ public final class Topology {
     private void removeNodeInternal(NodePos pos) {
         states.remove(pos);
         graph.removeNode(pos);
+        index.remove(pos);
     }
 
     // ------------------------------------------------------------------ 查询
@@ -220,6 +234,15 @@ public final class Topology {
      * 任何一步不通过都返回具体原因而不是笼统的失败。</p>
      */
     public ConnectResult connect(NodePos a, NodePos b) {
+        return connectInternal(a, b, false);
+    }
+
+    /**
+     * 连接的内部实现。
+     *
+     * @param auto 是否由自动扫描建立；自动建立的边会被后续扫描回收，手动边不会
+     */
+    private ConnectResult connectInternal(NodePos a, NodePos b, boolean auto) {
         if (a == null || b == null) {
             throw new NullPointerException("位置参数不能为 null");
         }
@@ -281,7 +304,7 @@ public final class Topology {
                 if (!graph.edgesBetween(from, to).isEmpty()) {
                     continue;
                 }
-                graph.addEdge(from, to, EdgeAttrs.DEFAULT);
+                graph.addEdge(from, to, auto ? AUTO_ATTRS : EdgeAttrs.DEFAULT);
                 added = true;
             }
         } finally {
@@ -342,6 +365,113 @@ public final class Topology {
             removed |= graph.removeEdge(backward.get(i));
         }
         return removed;
+    }
+
+    // ------------------------------------------------------------------ 自动扫描
+
+    /**
+     * 做一次自动扫描。
+     *
+     * <p>具备 {@link NodeRole#SCANNER} 且设置了范围的节点，会在自己的范围盒内查找候选，
+     * 通过连接策略与过滤器后建立<b>自动连接</b>（边属性 {@code auto = true}）。
+     * 已经不在范围内的目标，其自动连接会被回收；<b>手动建立的连接不会被动</b>。</p>
+     *
+     * <p><b>调用节奏由调用方决定</b>：引擎不内置节拍，加载器每若干 tick 调一次即可。
+     * 这样扫描频率不会被硬编码进内核，测试也能精确控制扫描时机。</p>
+     *
+     * <p>候选按位置排序、单次每个扫描器最多建 {@value #MAX_AUTO_LINKS_PER_SCAN} 条，
+     * 保证同样的状态得到同样的结果。</p>
+     *
+     * @return 本次新增与删除的连接条数之和
+     */
+    public int scan() {
+        int changed = 0;
+        List<NodePos> sorted = sortedStates();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos scanner = sorted.get(i);
+            NodeState state = states.get(scanner);
+            if (state == null || !state.settings().enabled()) {
+                continue;
+            }
+            if (!state.type().hasRole(NodeRole.SCANNER)) {
+                continue;
+            }
+            if (!state.settings().hasRange()) {
+                continue;
+            }
+            if (!world.isLoaded(scanner)) {
+                continue;
+            }
+            changed += scanOne(scanner, state);
+        }
+        if (changed > 0) {
+            reconcile();
+        }
+        return changed;
+    }
+
+    private int scanOne(NodePos scanner, NodeState state) {
+        int rx = Math.max(0, state.settings().rangeX());
+        int ry = Math.max(0, state.settings().rangeY());
+        int rz = Math.max(0, state.settings().rangeZ());
+        TreeSet<NodePos> candidates = candidatesInBox(scanner, rx, ry, rz);
+
+        int changed = 0;
+        List<Edge<NodePos>> out = graph.outEdges(scanner);
+        for (int i = 0; i < out.size(); i++) {
+            Edge<NodePos> edge = out.get(i);
+            if (!edge.attrs.auto) {
+                continue;
+            }
+            if (!states.containsKey(edge.to) || !candidates.contains(edge.to)) {
+                if (graph.removeEdge(edge)) {
+                    changed++;
+                }
+            }
+        }
+
+        int added = 0;
+        for (NodePos target : candidates) {
+            if (added >= MAX_AUTO_LINKS_PER_SCAN) {
+                break;
+            }
+            if (!graph.edgesBetween(scanner, target).isEmpty()
+                    || !graph.edgesBetween(target, scanner).isEmpty()) {
+                continue;
+            }
+            if (connectInternal(scanner, target, true) == ConnectResult.OK) {
+                added++;
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    /** 范围盒内的候选节点，按位置排序；排除自身、未加载与不承载资源的节点。 */
+    private TreeSet<NodePos> candidatesInBox(NodePos scanner, int rx, int ry, int rz) {
+        double radius = Math.sqrt((double) rx * rx + (double) ry * ry + (double) rz * rz);
+        List<NodePos> raw = index.query(scanner.x(), scanner.y(), scanner.z(), radius);
+        TreeSet<NodePos> result = new TreeSet<NodePos>();
+        for (int i = 0; i < raw.size(); i++) {
+            NodePos candidate = raw.get(i);
+            if (candidate.equals(scanner)) {
+                continue;
+            }
+            if (!candidate.dimension().equals(scanner.dimension())) {
+                continue;
+            }
+            if (Math.abs(candidate.x() - scanner.x()) > rx
+                    || Math.abs(candidate.y() - scanner.y()) > ry
+                    || Math.abs(candidate.z() - scanner.z()) > rz) {
+                continue;
+            }
+            if (!world.isLoaded(candidate) || world.storageAt(candidate) == null) {
+                // 不承载资源的节点（纯代理）不参与扫描，否则会在代理之间乱建边
+                continue;
+            }
+            result.add(candidate);
+        }
+        return result;
     }
 
     // ------------------------------------------------------------------ 结算
@@ -865,6 +995,7 @@ public final class Topology {
             long networkId = entry.getLong(KEY_NETWORK_ID, -1L);
             states.put(pos, new NodeState(pos, type, nodeSettings, owner));
             graph.addNode(pos);
+            index.update(pos, pos.x(), pos.y(), pos.z());
             if (networkId >= 0L) {
                 assignment.put(pos, NetworkId.of(networkId));
                 nextNetworkId = Math.max(nextNetworkId, networkId + 1L);
@@ -911,6 +1042,7 @@ public final class Topology {
     private void resetState() {
         states.clear();
         graph.clear();
+        index.clear();
         networks.clear();
         assignment.clear();
         nextNetworkId = 0L;

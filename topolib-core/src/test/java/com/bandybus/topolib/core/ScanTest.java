@@ -1,0 +1,204 @@
+package com.bandybus.topolib.core;
+
+import com.bandybus.topolib.api.DeclarativeConnectPolicy;
+import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.api.NodeSettings;
+import com.bandybus.topolib.api.NodeTypes;
+import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.graph.Edge;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * 自动扫描的测试。
+ *
+ * <p>扫描的价值在于"玩家不用手连也能连上"，因此这里主要验证三件事：
+ * 范围内的能连、范围外的连不上、跑出已有的自动连接会被回收而手动连接不受影响。</p>
+ */
+class ScanTest {
+
+    private TestSupport.TestWorld world;
+    private NodeTypes types;
+    private Topology topology;
+
+    @BeforeEach
+    void setUp() {
+        world = new TestSupport.TestWorld();
+        types = TestSupport.types();
+        topology = new Topology(types, DeclarativeConnectPolicy.INSTANCE, world, TopologySettings.DEFAULT);
+    }
+
+    private TestSupport.TestStorage nodeAt(NodePos pos, TypeId type) {
+        TestSupport.TestStorage storage =
+                world.put(pos, new TestSupport.TestStorage(TestSupport.MANA, 1000L));
+        topology.register(pos, types.require(type), null);
+        return storage;
+    }
+
+    private static NodePos at(int x, int y, int z) {
+        return new NodePos(TestSupport.OVERWORLD, x, y, z);
+    }
+
+    @Test
+    void linksTargetsInsideTheBox() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        nodeAt(at(3, 0, 0), TestSupport.TARGET_ID);
+
+        assertEquals(1, topology.scan());
+        assertTrue(topology.isDirectlyLinked(scanner, at(3, 0, 0)));
+    }
+
+    @Test
+    void ignoresTargetsOutsideTheBox() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        nodeAt(at(9, 0, 0), TestSupport.TARGET_ID);
+
+        assertEquals(0, topology.scan(), "范围是 8，9 格以外的目标不该被连上");
+        assertFalse(topology.isDirectlyLinked(scanner, at(9, 0, 0)));
+    }
+
+    @Test
+    void respectsPerAxisRange() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        topology.updateSettings(scanner, NodeSettings.DEFAULT.withRange(4, 1, 1));
+        nodeAt(at(0, 5, 0), TestSupport.TARGET_ID);
+
+        assertEquals(0, topology.scan(), "Y 方向超出 1 格就不该连");
+    }
+
+    @Test
+    void createdEdgesAreMarkedAuto() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        nodeAt(at(1, 0, 0), TestSupport.TARGET_ID);
+        topology.scan();
+
+        List<Edge<NodePos>> out = topology.linksFrom(scanner);
+        assertEquals(1, out.size());
+        assertTrue(out.get(0).attrs.auto, "扫描建立的边必须标记为自动，否则无法回收");
+    }
+
+    @Test
+    void shrinkingRangeRemovesAutoLinks() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(6, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+
+        topology.scan();
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+
+        topology.updateSettings(scanner, NodeSettings.DEFAULT.withRange(2, 2, 2));
+        assertEquals(1, topology.scan(), "目标跑出范围，自动连接应被回收");
+        assertFalse(topology.isDirectlyLinked(scanner, target));
+    }
+
+    @Test
+    void manualLinksSurviveScan() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(5, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+
+        assertEquals(com.bandybus.topolib.api.ConnectResult.OK,
+                topology.connect(scanner, target), "手动连接应当成立");
+        topology.scan();
+
+        assertTrue(topology.isDirectlyLinked(scanner, target), "手动连接不能被扫描回收");
+    }
+
+    @Test
+    void unregisteringTargetDropsTheAutoLink() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(2, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+        topology.scan();
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+
+        topology.unregister(target);
+        topology.scan();
+        assertEquals(0, topology.linksFrom(scanner).size());
+    }
+
+    @Test
+    void scannerWithoutRangeDoesNothing() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        topology.updateSettings(scanner, NodeSettings.DEFAULT);
+        nodeAt(at(1, 0, 0), TestSupport.TARGET_ID);
+
+        assertEquals(0, topology.scan(), "没设范围就不扫，避免误连整个存档");
+    }
+
+    @Test
+    void nonScannerNodesDoNothing() {
+        nodeAt(at(0, 0, 0), TestSupport.SOURCE_ID);
+        nodeAt(at(1, 0, 0), TestSupport.TARGET_ID);
+
+        assertEquals(0, topology.scan());
+        assertFalse(topology.isDirectlyLinked(at(0, 0, 0), at(1, 0, 0)));
+    }
+
+    @Test
+    void disabledScannerDoesNothing() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        nodeAt(at(1, 0, 0), TestSupport.TARGET_ID);
+        topology.updateSettings(scanner, NodeSettings.DEFAULT.withRange(8, 8, 8).withEnabled(false));
+
+        assertEquals(0, topology.scan());
+    }
+
+    @Test
+    void disconnectedNodesAreNotScanned() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(1, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+
+        world.unloaded.add(target);
+        assertEquals(0, topology.scan(), "目标所在区块没加载就不该连");
+    }
+
+    @Test
+    void proxyNodesWithoutStorageAreIgnored() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        // 位置上没有容器：模拟一个纯代理
+        topology.register(at(1, 0, 0), types.require(TestSupport.TARGET_ID), null);
+
+        assertEquals(0, topology.scan(), "不承载资源的节点不参与扫描");
+    }
+
+    @Test
+    void scanIsIdempotent() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        nodeAt(at(1, 0, 0), TestSupport.TARGET_ID);
+
+        assertEquals(1, topology.scan());
+        assertEquals(0, topology.scan(), "第二次扫描不应重复建边");
+        assertEquals(1, topology.linksFrom(scanner).size());
+    }
+
+    @Test
+    void crossDimensionTargetsAreIgnored() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos nether = new NodePos(TypeId.of("minecraft", "the_nether"), 0, 0, 0);
+        nodeAt(nether, TestSupport.TARGET_ID);
+
+        assertEquals(0, topology.scan());
+        assertFalse(topology.isDirectlyLinked(scanner, nether));
+    }
+}
