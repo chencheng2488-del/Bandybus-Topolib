@@ -24,6 +24,7 @@ public final class TestMod {
 
         MinecraftForge.EVENT_BUS.addListener(TestMod::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TestMod::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
     }
 
     /** 供命令层把 {@link TypeId} 换成引擎需要的类型实例。 */

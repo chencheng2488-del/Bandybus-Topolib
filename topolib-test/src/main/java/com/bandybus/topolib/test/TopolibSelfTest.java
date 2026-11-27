@@ -1,0 +1,129 @@
+package com.bandybus.topolib.test;
+
+import com.bandybus.topolib.api.ConnectResult;
+import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.core.DataStore;
+import com.bandybus.topolib.core.Topology;
+import com.bandybus.topolib.forge.TopolibServer;
+import com.bandybus.topolib.mc.storage.TopolibSavedData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.event.TickEvent;
+
+/**
+ * 游戏内自测：在真实服务器里跑一遍引擎链路，把结果打进日志。
+ *
+ * <p>做法照抄本机既有的 <code>D:\MCServer1206</code>：自测模组在开服后自己跑断言、
+ * 打 <code>[SELFTEST]</code> 标记日志、跑完自己关服。日志就是验收报告。</p>
+ *
+ * <p>只在设置了系统属性 <code>topolib.selftest=true</code> 时运行，
+ * 平时加载这个模组不会有副作用。</p>
+ */
+public final class TopolibSelfTest {
+
+    private static final int START_TICK = 40;
+    private static final String PREFIX = "[SELFTEST] ";
+
+    private static boolean finished;
+
+    private TopolibSelfTest() {
+    }
+
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (finished || event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (!Boolean.getBoolean("topolib.selftest")) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() < START_TICK) {
+            return;
+        }
+        finished = true;
+        run(server);
+    }
+
+    private static void run(MinecraftServer server) {
+        int failures = 0;
+        try {
+            failures += scenario(server);
+        } catch (RuntimeException exception) {
+            log("exception=" + exception);
+            exception.printStackTrace();
+            failures++;
+        }
+        log("failures=" + failures);
+        log("DONE");
+        server.halt(false);
+    }
+
+    private static int scenario(MinecraftServer server) {
+        int failures = 0;
+        ServerLevel level = server.overworld();
+        BlockPos base = level.getSharedSpawnPos();
+
+        log("ready=" + TopolibServer.isReady(server));
+        if (!TopolibServer.isReady(server)) {
+            return 1;
+        }
+        Topology topology = TopolibServer.topology(server);
+
+        // 1. 创建源与汇
+        TestNodes.VirtualStorage source = TestHarness.create(level, base, TestNodes.SOURCE, 100L);
+        TestNodes.VirtualStorage sink =
+                TestHarness.create(level, base.offset(2, 0, 0), TestNodes.SINK, 0L);
+        failures += check("created", source != null && sink != null);
+        failures += check("nodes=2", topology.nodeCount() == 2);
+
+        // 2. 连接与结算
+        NodePos sourcePos = TopolibServer.posOf(level, base);
+        NodePos sinkPos = TopolibServer.posOf(level, base.offset(2, 0, 0));
+        ConnectResult result = topology.connect(sourcePos, sinkPos);
+        failures += check("connect=" + result, result == ConnectResult.OK);
+
+        long moved = topology.settle().moved();
+        failures += check("moved=" + moved, moved == 100L);
+        failures += check("sink=" + sink.amount(), sink.amount() == 100L);
+        failures += check("source_empty=" + source.amount(), source.amount() == 0L);
+
+        // 3. 自动扫描
+        BlockPos storePos = base.offset(4, 0, 0);
+        TestHarness.create(level, base.offset(0, 0, 4), TestNodes.SCANNER, 0L);
+        TestHarness.create(level, storePos, TestNodes.STORE, 0L);
+        int scanned = topology.scan();
+        failures += check("scanned=" + scanned, scanned > 0);
+        failures += check("scanner_linked="
+                        + topology.isDirectlyLinked(TopolibServer.posOf(level, base.offset(0, 0, 4)),
+                        TopolibServer.posOf(level, storePos)),
+                topology.isDirectlyLinked(TopolibServer.posOf(level, base.offset(0, 0, 4)),
+                        TopolibServer.posOf(level, storePos)));
+
+        // 4. 诊断
+        int diagnostics = topology.diagnose().size();
+        log("diagnostics=" + diagnostics);
+
+        // 5. 存档往返（在真实 SavedData 上）
+        int before = topology.nodeCount();
+        DataStore store = TopolibSavedData.storeFor(level, TopolibServer.SAVE_NAME);
+        topology.saveTo(store, TopolibServer.SAVE_NAME);
+        boolean loaded = topology.loadFrom(store, TopolibServer.SAVE_NAME);
+        failures += check("reload=" + loaded, loaded);
+        failures += check("nodes_after_reload=" + topology.nodeCount(), topology.nodeCount() == before);
+
+        // 6. 断开
+        boolean disconnected = topology.disconnect(sourcePos, sinkPos);
+        failures += check("disconnect=" + disconnected, disconnected);
+        return failures;
+    }
+
+    private static int check(String message, boolean condition) {
+        log(message + (condition ? "   [OK]" : "   [FAIL]"));
+        return condition ? 0 : 1;
+    }
+
+    private static void log(String message) {
+        org.apache.logging.log4j.LogManager.getLogger("TopolibSelfTest").info(PREFIX + message);
+    }
+}

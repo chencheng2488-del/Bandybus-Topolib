@@ -25,3 +25,12 @@ legacyForge {
 dependencies {
     api project(':topolib-mc')
 }
+
+// TODO(打包，未解决)：Forge 的模块层只认带 mods.toml 的 jar，其余 jar 里的类在运行时不可见，
+// 实机启动后第一帧就抛 NoClassDefFoundError: com/bandybus/topolib/mc/world/StorageResolver。
+// 已试过且无效：
+//   1. jarJar project(':topolib-mc')  —— 产物 META-INF/jarjar/ 下 0 个嵌套 jar（项目依赖不被处理）
+//   2. tasks.named('jar').from(其他项目的 sourceSets.main.output) —— 产物条目数不变，未生效
+// 下一步该查：ModDevGradle 是否支持把项目依赖注入 run 的 mod 列表；
+// 以及 build/libs 下的 jar 到底是 jar 任务还是 reobfJar 的产物。
+// 兜底方案：给底层模块各加一个 mods.toml，让它们作为独立"库模组"被加载。
