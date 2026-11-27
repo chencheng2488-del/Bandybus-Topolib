@@ -28,10 +28,13 @@ public final class TopolibMod {
      */
     @SuppressWarnings("removal")
     public TopolibMod() {
+        net.minecraftforge.eventbus.api.IEventBus modBus =
+                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         com.bandybus.topolib.forge.net.TopolibNetwork.register();
-        com.bandybus.topolib.forge.item.TopolibItems.register(
-                net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        com.bandybus.topolib.forge.item.TopolibItems.register(modBus);
+        com.bandybus.topolib.forge.menu.TopolibMenus.register(modBus);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStarted);
+        MinecraftForge.EVENT_BUS.addListener(TopolibForgeEvents::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStopping);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onRegisterCommands);

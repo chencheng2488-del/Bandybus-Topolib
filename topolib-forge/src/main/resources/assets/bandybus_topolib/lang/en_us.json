@@ -1,6 +1,11 @@
 {
   "item.bandybus_topolib.linker": "Topology Linker",
 
+  "topolib.screen.title": "Topology Node",
+  "topolib.screen.waiting": "Waiting for server state…",
+  "topolib.screen.network": "Network: %s",
+  "topolib.screen.buffer": "Buffer: %s / %s",
+  "topolib.screen.links": "Links: %s",
   "topolib.linker.not_ready": "Topology engine is not ready yet",
   "topolib.linker.not_a_node": "That block is not a node",
   "topolib.linker.selected": "Selected %s — right-click another node to link",
