@@ -31,7 +31,10 @@ public final class FieldSpec {
         if (kind == null) {
             throw new NullPointerException("kind 不能为 null");
         }
-        if (key == null || key.isEmpty()) {
+        if (key == null) {
+            throw new NullPointerException("key 不能为 null");
+        }
+        if (key.isEmpty()) {
             throw new IllegalArgumentException("key 不能为空");
         }
         if (label == null) {
