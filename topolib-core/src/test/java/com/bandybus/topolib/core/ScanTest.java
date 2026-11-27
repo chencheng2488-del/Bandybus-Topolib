@@ -213,6 +213,37 @@ class ScanTest {
     }
 
     @Test
+    void autoEdgesCanBeCreatedAndRemovedIndividually() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(2, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+
+        assertEquals(com.bandybus.topolib.api.ConnectResult.OK,
+                topology.connectAuto(scanner, target));
+        assertTrue(topology.isAutoLink(scanner, target));
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+
+        assertTrue(topology.disconnectAuto(scanner, target));
+        assertFalse(topology.isDirectlyLinked(scanner, target));
+        assertFalse(topology.disconnectAuto(scanner, target), "已经没了");
+    }
+
+    @Test
+    void disconnectAutoLeavesManualEdgesAlone() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(2, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+
+        assertEquals(com.bandybus.topolib.api.ConnectResult.OK,
+                topology.connect(scanner, target));
+        assertFalse(topology.isAutoLink(scanner, target));
+        assertFalse(topology.disconnectAuto(scanner, target), "手动边不该被自动断开带走");
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+    }
+
+    @Test
     void crossDimensionTargetsAreIgnored() {
         NodePos scanner = at(0, 0, 0);
         nodeAt(scanner, TestSupport.SCANNER_ID);

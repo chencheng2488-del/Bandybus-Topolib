@@ -481,6 +481,65 @@ public final class Topology {
         return removed;
     }
 
+    /**
+     * 建立一条<b>自动</b>连接（边属性 {@code auto = true}）。
+     *
+     * <p>与 {@link #connect} 的区别只有边的标记：自动边可以被 {@link #clearAutoLinks}
+     * 和 {@link #disconnectAuto} 回收，手动边不会。判定规则完全一致——
+     * 自动连接不是特权通道。</p>
+     */
+    public ConnectResult connectAuto(NodePos a, NodePos b) {
+        return connectInternal(a, b, true);
+    }
+
+    /**
+     * 断开两个节点之间的<b>自动</b>连接；手动连接不受影响。
+     *
+     * @return 是否真的删掉了自动边
+     */
+    public boolean disconnectAuto(NodePos a, NodePos b) {
+        if (a == null || b == null || a.equals(b)) {
+            return false;
+        }
+        boolean removed = false;
+        List<Edge<NodePos>> forward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(a, b));
+        for (int i = 0; i < forward.size(); i++) {
+            if (forward.get(i).attrs.auto && graph.removeEdge(forward.get(i))) {
+                removed = true;
+            }
+        }
+        List<Edge<NodePos>> backward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(b, a));
+        for (int i = 0; i < backward.size(); i++) {
+            if (backward.get(i).attrs.auto && graph.removeEdge(backward.get(i))) {
+                removed = true;
+            }
+        }
+        if (removed) {
+            reconcile();
+        }
+        return removed;
+    }
+
+    /** 两个节点之间的连接里是否有自动边。 */
+    public boolean isAutoLink(NodePos a, NodePos b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        List<Edge<NodePos>> forward = graph.edgesBetween(a, b);
+        for (int i = 0; i < forward.size(); i++) {
+            if (forward.get(i).attrs.auto) {
+                return true;
+            }
+        }
+        List<Edge<NodePos>> backward = graph.edgesBetween(b, a);
+        for (int i = 0; i < backward.size(); i++) {
+            if (backward.get(i).attrs.auto) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ 自动扫描
 
     /**
