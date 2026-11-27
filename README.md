@@ -1,0 +1,175 @@
+# BandyBus's Topolib
+
+> 通用节点拓扑引擎 · 一个**库模组**，不是一个内容模组
+
+**它不添加方块、物品、配方、生物或玩法。** 它为别的模组提供"网络"这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。
+
+---
+
+## 它解决什么问题
+
+模组里凡是出现"网络"的地方——一根电缆接上另一根、一个魔力池给三个信标供能、一个终端要和八个仓库通信——背后都是同一类问题：
+
+- 哪些点连在一起？连成的整体（网络）怎么识别、怎么合并、怎么拆分？
+- 资源怎么从多个源公平地分给多个汇，且中途不凭空多出、也不丢失？
+- 玩家怎么看得见连线？怎么做过滤、限速、限额？
+- 出问题时怎么知道"哪一段堵了、哪个端点断了"？
+
+大多数模组的做法是各自写一遍，而且写完就没法复用。Topolib 把这部分抽成一个可依赖的实现。
+
+---
+
+## 玩家视角
+
+单独安装本模组时，玩家**看不到任何内容**。它的用途是被其他模组依赖。
+
+但它并不是完全隐形的——消费者模组能启用它提供的这些可见能力：
+
+| 可见部分 | 说明 |
+|---|---|
+| **网络连线** | 显式连接一种颜色、自动扫描出的连接另一种颜色 |
+| **范围框** | 按真实的 reach / offset 绘制，不是画一个固定半径 |
+| **通用界面** | 状态 / 连接 / 过滤 / 设置页，消费者只提供底图与文案 |
+| **命令** | `/topolib inspect`、`network list`、`validate`、`stats` |
+| **诊断** | 孤立节点、断掉的端点、满缓冲、堵塞边、环路、等级不匹配 |
+
+对公共服务器管理员尤其有用：它回答的是"我这堆网络哪里坏了、哪里堵了"，而不只是"能不能传"。
+
+---
+
+## 开发者视角：能拿它盖什么
+
+| 能力 | 适用场景 | 状态 |
+|---|---|---|
+| **连续流资源网络** | 魔源、Mana、FE / EU、蒸汽、流体管网 | 首个版本 |
+| **包裹式物流** | 物品路由、按槽位堆叠、NBT 匹配 | 规划中 |
+| **信号 / 频道网络** | 红石逻辑网、数据终端、传感器网络 | 规划中 |
+| **纯图算法**（不涉及网络玩法） | 配方依赖图、进度解锁树、结构连通性 | 已可独立使用 |
+
+### 什么场景**不该**用它
+
+这类问题它帮不上忙，硬上反而更麻烦：
+
+| 不该用 | 原因 |
+|---|---|
+| 只有两个点、拓扑永远不变 | 直接写两行代码比接库快得多 |
+| 需要实体物理（传送带、矿车） | 那是实体运动，不是拓扑 |
+| 需要世界编辑（批量改方块） | 明确非目标 |
+| 单网络、固定连接、无自动发现 | 用不上动态连通性与合并/拆分 |
+
+**它的价值上限等于网络的复杂度。** 网络越动态——自动发现、随时合并拆分、多端共享、跨维度——它越值钱；网络越静态，它越是负担。
+
+---
+
+## 技术形状
+
+分成四层，**前三层不含一行 Minecraft 代码**：
+
+| 层 | 依赖 | 说明 |
+|---|---|---|
+| `topolib-graph` | 零依赖纯 Java | 图表示、增量连通性、空间索引、公平分配 |
+| `topolib-api` | 零依赖纯 Java | 角色、连接策略、过滤、资源抽象、自有值类型 |
+| `topolib-core` | 零依赖纯 Java | 注册表、结算管线、自动扫描、诊断、Tick 调度 |
+| `topolib-mc` + 加载器 + client | Minecraft | 类型转换、存档、同步、注册、界面、渲染 |
+
+这样分带来三个可验证的好处：
+
+1. **引擎能脱离游戏跑单元测试** —— 毫秒级验证，不需要启动 Minecraft。
+2. **核心一份代码覆盖全部 Minecraft 版本** —— 只有适配层按世代分叉。
+3. **换加载器不用重写业务** —— NeoForge / Fabric 只需新的适配层。
+
+设计与算法选型见 [DESIGN.md](DESIGN.md)。
+
+---
+
+## 开发状态
+
+**尚未发布。** 当前处于设计定稿、准备开工阶段。
+
+| 里程碑 | 内容 |
+|---|---|
+| M0 | 图内核（含独立单测） |
+| M1 | 拓扑语义 + 引擎（纯 JVM 可验证） |
+| M2 | Minecraft 适配 + Forge 注册 |
+| M3 | 通用界面、链接器、渲染 |
+| M4 | 首个真实消费者接入（Ars Nouveau 附属） |
+| M5 | 第二个消费者接入 + 存档迁移 |
+
+界面上的能力按里程碑逐步开放，**以本表为准**，不要按候选能力清单预期。
+
+---
+
+## 依赖方式（开发者）
+
+> ⚠ 以下坐标与仓库地址**尚未发布**，为占位写法。发布后本节会替换为真实值。
+
+在 `build.gradle` 中：
+
+```groovy
+repositories {
+    maven { url = "https://<尚未发布的仓库地址>" }
+}
+
+dependencies {
+    // 仅编译可见；运行时不打包，玩家必须自行安装
+    compileOnly fg.deobf("<group>:topolib-api:<version>")
+    compileOnly fg.deobf("<group>:topolib-forge:<version>")
+
+    // 或者：随你的 jar 一起分发，玩家无需额外安装
+    jarJar("<group>:topolib-forge:[<version>,<next-major>)") {
+        jarJar.pin(it, "<version>")
+    }
+}
+```
+
+**jarJar 必须写版本区间，不要 pin 死单版。** 多个模组同时打包本库时，Forge 会协商只加载一份；区间没有交集会导致启动阶段直接报错（`fml.dependencyloading.conflictingdependencies`）。
+
+在 `mods.toml` 里声明为**软依赖**：
+
+```toml
+[[dependencies.yourmodid]]
+    modId = "bandybus_topolib"
+    mandatory = false
+    versionRange = "[<version>,<next-major>)"
+    ordering = "AFTER"
+    side = "BOTH"
+```
+
+---
+
+## 兼容矩阵
+
+| Minecraft | 加载器 | 状态 |
+|---|---|---|
+| 1.20.1 | Forge | 规划中（首个目标） |
+| 1.21.1 | NeoForge | 后续 |
+| 其他版本 | — | 未规划 |
+
+核心三层（graph / api / core）本身是 Java 8 字节码，可覆盖从 1.7.10 到最新版本；限制在**适配层**——每个 MC 世代需要一份 `topolib-mc`。上表列的是**已经规划的工作**，不是能力上限。
+
+---
+
+## 许可
+
+[Apache License 2.0](LICENSE)
+
+---
+
+## English
+
+**BandyBus's Topolib** is a general-purpose node topology engine for Minecraft mods. It is a **library**, not a content mod — it adds no blocks, items, recipes or gameplay.
+
+It provides what every "network" in a mod needs underneath: nodes and links, incremental connectivity, fair resource distribution, filtering, auto-discovery, a generic UI, and diagnostics that answer *"which part of my network is broken or saturated"* rather than just *"can it transfer"*.
+
+The core is split into four layers, and the first three contain **no Minecraft code at all** — pure Java 8, zero dependencies:
+
+- `topolib-graph` — graph representation, incremental connectivity, spatial index, fair allocation
+- `topolib-api` — roles, connect policies, filters, resource abstraction, own value types
+- `topolib-core` — registry, settlement pipeline, auto-scan, diagnostics, tick scheduling
+- `topolib-mc` + loaders + client — type conversion, persistence, sync, registration, UI, rendering
+
+This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
+
+**Status: unreleased, design complete, implementation not started.** See [DESIGN.md](DESIGN.md) for the full design.
+
+Licensed under Apache License 2.0.
