@@ -34,3 +34,18 @@ legacyForge {
 dependencies {
     implementation project(':topolib-forge')
 }
+
+// Forge 的模组发现只扫 jar，不扫 classes 目录。
+// 本项目自己的产物是 classes 目录（依赖才是 jar），所以测试模组不会被加载——
+// 表现为服务器能起来、但自测完全不触发。这里把 jar 复制进 run/mods 让它被扫到。
+tasks.named('runServer') {
+    dependsOn tasks.named('jar')
+    doFirst {
+        def modsDir = file('run/mods')
+        modsDir.mkdirs()
+        copy {
+            from tasks.named('jar')
+            into modsDir
+        }
+    }
+}

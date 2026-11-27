@@ -21,7 +21,7 @@
 **合计 260 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
 `topolib-mc` 由同一个任务强制**不得出现任何加载器包**，为将来接 Fabric / NeoForge 留好口子。
 
-进度：M0 / M1 完成；M2 代码与测试载体就位，**待实机验证**；M3 未开始。
+进度：M0 / M1 / **M2 完成**（M2 已通过实机自测：260 个单测 + 无头服务器 `[SELFTEST] failures=0`）；M3 未开始。
 
 ---
 
@@ -99,6 +99,9 @@ cd libraries\Topolib
 | **未加载的代理仍在搬运** | 收集阶段最初没检查"收集方自己是否已加载"，结果替一个未加载的接收方把源抽干，资源卡在缓冲里 | 收集方与分发方都必须先检查 `world.isLoaded(node)`，再动手 |
 | **默认参数是 0 的陷阱** | `networkCapacity` 默认 0，按"不限"理解；接上缓冲管线后表现为"结算完全不动" | 缓冲容量必须是正数；改动默认值时同步检查所有依赖它的路径 |
 | **大文件别用脚本直接拼** | 用 PowerShell 拼接 `Topology.java` 时 `AddRange` 数组类型转换失败，把整个文件截断成 251 行 | 拼接前后都校验行数与首尾内容；发现失败立刻 `git checkout --` 恢复，再换写法重做 |
+| **库的类在运行时根本不存在** | 服务器起来了，随后 `NoClassDefFoundError: .../StorageResolver`——Forge 的模块层只认带 `mods.toml` 的 jar，依赖 jar 里的类不可见 | 把底层各模块的 class 并进 mod jar（改 `jar` 任务的 `from`）。`jarJar project(...)` 对 Gradle 项目依赖不生效，实测产出 0 个嵌套 jar |
+| **Forge 只扫 jar，不扫 classes 目录** | 测试模组完全没被加载：服务器起来了但 `[SELFTEST]` 一行没有，也没有报错 | 自己的项目产物是 classes 目录，需把 jar 复制进 `run/mods`；依赖项目才是 jar，所以会被扫到 |
+| **产物名带版本号后，旧 jar 会留在 build/libs** | 一直检查 `topolib-forge.jar`（14 KB 的旧文件），实际产物是 `topolib-forge-0.1.0.jar`（125 KB），白排查好几轮 | 排查打包先看时间戳与版本号，别只看名字 |
 
 ---
 
@@ -171,6 +174,27 @@ M1 的结算曾是「组件内任意 `OFFER` 送给任意 `ACCEPT` / `STORE`」�
 | 确定性 | 候选用 `TreeSet` 按位置排序 |
 
 空间索引由 `Topology` 自己维护，注册/注销/读档时同步更新。
+
+---
+
+## 四点七、实机自测
+
+`topolib-test` 是游戏内测试载体：用命令创建虚拟节点（不铺方块物品），
+并带一个自动自测 `TopolibSelfTest`——开服后跑完整场景、打 `[SELFTEST]` 日志、自己关服。
+
+```powershell
+$env:JAVA_HOME = "D:\Java\jdk 17"
+cd libraries\Topolib
+.\gradlew.bat --offline --no-daemon :topolib-test:runServer
+```
+
+首跑前需要有 `topolib-test/run/eula.txt`（内容 `eula=true`）和 `server.properties`
+（`level-type=minecraft:flat`、`online-mode=false`、`max-tick-time=-1`）。
+跑完看 `run/logs/latest.log` 里的 `[SELFTEST]` 行。
+
+**2026-11-27 首次全绿**：`ready / created / nodes=2 / connect=OK / moved=100 / sink=100 /
+source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / disconnect`
+全部 OK，`failures=0`。
 
 ---
 
