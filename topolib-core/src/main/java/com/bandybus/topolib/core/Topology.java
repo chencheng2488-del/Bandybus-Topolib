@@ -326,6 +326,12 @@ public final class Topology {
         if (a.equals(b)) {
             return false;
         }
+        // 任一端还没进图时必须直接返回 false。
+        // 实测踩到过：附属拿一个未注册的位置来断开，removeEdges 里
+        // graph.edgesBetween 会抛 NoSuchElementException，把服务端 tick 打崩。
+        if (!states.containsKey(a) || !states.containsKey(b)) {
+            return false;
+        }
         boolean removed = removeEdges(a, b);
         if (!removed) {
             return false;

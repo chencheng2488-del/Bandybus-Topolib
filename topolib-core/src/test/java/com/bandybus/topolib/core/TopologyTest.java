@@ -312,4 +312,14 @@ class TopologyTest {
         assertThrows(NullPointerException.class,
                 () -> topology.register(null, types.require(TestSupport.SOURCE_ID), null));
     }
+    @Test
+    void disconnectingUnknownNodesIsSafe() {
+        // 实测踩到过：附属拿未注册的位置来断开，图里没有该节点时抛
+        // NoSuchElementException，把服务端 tick 打崩。这里锁死行为：返回 false。
+        assertFalse(topology.disconnect(TestSupport.pos(0), TestSupport.pos(1)));
+
+        addNode(0, TestSupport.SOURCE_ID, 100L, 0L);
+        assertFalse(topology.disconnect(TestSupport.pos(0), TestSupport.pos(1)),
+                "另一端没注册时也不能抛");
+    }
 }
