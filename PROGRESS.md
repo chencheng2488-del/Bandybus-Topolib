@@ -102,6 +102,7 @@ cd libraries\Topolib
 | **库的类在运行时根本不存在** | 服务器起来了，随后 `NoClassDefFoundError: .../StorageResolver`——Forge 的模块层只认带 `mods.toml` 的 jar，依赖 jar 里的类不可见 | 把底层各模块的 class 并进 mod jar（改 `jar` 任务的 `from`）。`jarJar project(...)` 对 Gradle 项目依赖不生效，实测产出 0 个嵌套 jar |
 | **Forge 只扫 jar，不扫 classes 目录** | 测试模组完全没被加载：服务器起来了但 `[SELFTEST]` 一行没有，也没有报错 | 自己的项目产物是 classes 目录，需把 jar 复制进 `run/mods`；依赖项目才是 jar，所以会被扫到 |
 | **产物名带版本号后，旧 jar 会留在 build/libs** | 一直检查 `topolib-forge.jar`（14 KB 的旧文件），实际产物是 `topolib-forge-0.1.0.jar`（125 KB），白排查好几轮 | 排查打包先看时间戳与版本号，别只看名字 |
+| **缺 `pack.mcmeta` 会让语言文件全失效** | 界面里 `topolib.screen.tab.run` 这种原始键直接显示出来。日志早有 `Missing metadata in pack mod:...` 警告，被忽略了 | 每个模组 jar 都要有 `src/main/resources/pack.mcmeta`（1.20.1 用 `pack_format: 15`），否则 Forge 不把它的资源包注册进去；缺了还可能弹"Warning while loading mods"挡住启动 |
 
 ---
 

@@ -81,6 +81,11 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         return type == null ? NodeScreenSpec.EMPTY : type.screenSpec();
     }
 
+    /** 供无人值守截图切换页签用。 */
+    public void showSettingsPage() {
+        this.page = 1;
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
