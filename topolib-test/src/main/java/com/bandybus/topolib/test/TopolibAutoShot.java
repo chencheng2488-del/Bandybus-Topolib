@@ -60,11 +60,15 @@ public final class TopolibAutoShot {
     private static void step(Minecraft minecraft) {
         if (stage == 0 && ticks >= 60) {
             first = minecraft.player.blockPosition();
-            second = first.offset(3, 0, 0);
+            // 往正南和正东各放一个，保证无论玩家朝向哪边都至少有一条光束在视野里
+            second = first.offset(0, 0, 4);
+            BlockPos third = first.offset(4, 0, 0);
             command(minecraft, "topolibtest create source " + coords(first));
             command(minecraft, "topolibtest create sink " + coords(second));
+            command(minecraft, "topolibtest create store " + coords(third));
             command(minecraft, "topolibtest link " + coords(first) + " " + coords(second));
-            log("created=1");
+            command(minecraft, "topolibtest link " + coords(first) + " " + coords(third));
+            log("created=3");
             stage = 1;
             return;
         }

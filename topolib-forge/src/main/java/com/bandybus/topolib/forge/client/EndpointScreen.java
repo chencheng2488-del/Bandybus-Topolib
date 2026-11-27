@@ -191,7 +191,8 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
             return snapshot.enabled() ? "ON" : "OFF";
         }
         if ("rate".equals(key)) {
-            return Integer.toString(snapshot.rate());
+            // 负数是 NodeSettings 里"未设置"的内部表示，不能直接显示给玩家
+            return snapshot.rate() < 0 ? "default" : Integer.toString(snapshot.rate());
         }
         return "?";
     }
@@ -241,7 +242,8 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         if ("enabled".equals(field.key())) {
             value = snapshot.enabled() ? 0 : 1;
         } else if ("rate".equals(field.key())) {
-            value = Math.max(field.min(), Math.min(field.max(), snapshot.rate() + delta));
+            int base = snapshot.rate() < 0 ? 0 : snapshot.rate();
+            value = Math.max(field.min(), Math.min(field.max(), base + delta));
         } else {
             return;
         }

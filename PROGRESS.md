@@ -206,9 +206,20 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
 | 网络包 | `RequestState` / `LinkAction` / `SettingsUpdate`（C2S），`StateSnapshot` / `ActionResult`（S2C） | 编译 + 服务端不崩 |
 | 链接器 | 右键节点 A 再右键 B；潜行右键取消。不走网络包，`useOn` 直接在服务端判定 | 编译 + 物品注册自测 |
 | 状态同步 | 打开界面与每 20 tick 请求一次；客户端只缓存服务端推来的快照 | 编译 |
-| 运行页 | 类型、网络、缓冲条、连接数；大数字缩写 | **需实机看** |
-| 设置页 | 按 `NodeScreenSpec` 渲染字段；用加减按钮代替输入框 | **需实机看** |
-| 光束渲染 | `RenderLevelStageEvent` 里按缓存快照画细长线框 | **需实机看** |
+| 运行页 | 类型、网络、缓冲条、连接数；大数字缩写 | ✅ 截图确认 |
+| 设置页 | 按 `NodeScreenSpec` 渲染字段；用加减按钮代替输入框 | ✅ 截图确认 |
+| 光束渲染 | `RenderLevelStageEvent` 里按缓存快照画细长线框 | ✅ 截图确认 |
+| 皮肤 | `ScreenSkin`（背景贴图 + 配色 + 控件图集），不填则纯色面板 | 编译通过 |
+
+无人值守验证方式：`TopolibAutoShot` 在客户端启动后自动造节点、连边、开界面、
+翻页截图、退出（`-Dtopolib.autoshot=true`）。截图里确认了：
+
+- 状态页：页签 Status/Settings、类型 id、Network 6、Buffer 0/10.0k、Links 1、缓冲条
+- 设置页：`Enabled = ON`、`Rate = default`、每行 `-` / `+`
+- 光束：世界里能看到两条蓝色连线，界面打开时也透出来
+
+截图过程中修掉两个显示问题：缺 `pack.mcmeta` 导致所有文案变成原始键；
+`Rate` 把内部"未设置"的 `-1` 直接显示给玩家（改为 `default`）。
 
 三条刻意的取舍：
 
@@ -217,8 +228,7 @@ source_empty=0 / scanned=1 / scanner_linked / reload / nodes_after_reload=4 / di
 2. **渲染只画服务端同步过的连接**：看不见 = 没同步到，不是"没连上"。这个区别对排查很重要。
 3. **超出同步范围的网络只显示计数**：单次快照最多带 32 个邻居位置，防止大网络撑爆包。
 
-**未验证的部分**：界面布局、渲染效果、点击热区都只能在真实客户端里看。
-无头服务器只能证明"服务端不崩、菜单类型与物品注册成功"。
+
 
 ---
 
