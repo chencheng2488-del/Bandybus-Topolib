@@ -15,12 +15,13 @@
 | `topolib-core` | api + graph | 8 | 网络协调、连接判定、结算、自动扫描、诊断、持久化 | 74 |
 | `topolib-mc` | core + MC | 17 | 类型转换、NBT 适配、SavedData、世界访问 | 24 |
 | `topolib-forge` | mc + Forge | 17 | 模组入口、节点登记门面、tick 结算、命令 | 0（需实机） |
+| `topolib-test` | forge | 17 | 游戏内测试载体：命令创建虚拟节点 | 0（需实机） |
 | `topolib-client` | — | — | 通用界面、链接器、渲染 | 未开始 |
 
 **合计 260 个测试，全部通过。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
 `topolib-mc` 由同一个任务强制**不得出现任何加载器包**，为将来接 Fabric / NeoForge 留好口子。
 
-进度：M0 完成；M1 完成（含自动扫描）；M2 代码就位、**验收未过**（`topolib-test` 测试模组还没做）。
+进度：M0 / M1 完成；M2 代码与测试载体就位，**待实机验证**；M3 未开始。
 
 ---
 
@@ -156,7 +157,6 @@ M1 的结算曾是「组件内任意 `OFFER` 送给任意 `ACCEPT` / `STORE`」�
 ---
 
 ## 四点六、自动扫描
-
 `Topology.scan()` 做一次扫描，由加载器按节奏调用（Forge 层是每 20 tick 一次）。
 
 规则：

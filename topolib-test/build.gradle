@@ -1,0 +1,29 @@
+// topolib-test —— 游戏内测试载体。
+//
+// 刻意不添加方块、物品或方块实体：用命令创建"虚拟节点"，把引擎整条链路
+// （注册 → 连接 → 扫描 → 结算 → 存档重载）在真实服务器里跑一遍。
+// 内容代码留到接真实附属时再写，避免为了测试先铺一堆没人用的内容。
+
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    enable {
+        forgeVersion = project.minecraft_version + '-' + project.forge_version
+    }
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+}
+
+dependencies {
+    implementation project(':topolib-forge')
+}

@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="bandybus_topolib_test"
+version="${file.jarVersion}"
+displayName="Topolib Test Harness"
+authors="BandyBus"
+description='''
+Topolib 的游戏内测试载体。用命令创建虚拟节点，验证连接、扫描、结算与存档重载。
+不添加任何方块或物品，仅供开发与验证使用。
+'''
+
+[[dependencies.bandybus_topolib_test]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.bandybus_topolib_test]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.bandybus_topolib_test]]
+    modId="bandybus_topolib"
+    mandatory=true
+    versionRange="[0.1,)"
+    ordering="NONE"
+    side="BOTH"
