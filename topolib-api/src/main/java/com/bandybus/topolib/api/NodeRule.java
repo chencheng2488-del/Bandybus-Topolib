@@ -30,8 +30,8 @@ public final class NodeRule {
         WIRELESS_TX,
         /** 无线接收端：把网络缓冲的资源推给出边邻居。 */
         WIRELESS_RX,
-        /** 主动按范围发现并连接目标。 */
-        SCANNER,
+        /** 按范围/偏移自动发现并连接目标（设计文档里的 AUTO_SCAN）。 */
+        AUTO_SCAN,
         /** 被动存储：可收可发，但不主动（没有拉取/推送行为）。 */
         STORAGE
     }
@@ -103,7 +103,7 @@ public final class NodeRule {
 
     /** 该规则是否让节点参与自动扫描。 */
     public boolean scans() {
-        return preset == Preset.SCANNER;
+        return preset == Preset.AUTO_SCAN;
     }
 
     /** 该规则是否声明了一个"这是存储类节点"的角色（用于界面与诊断）。 */

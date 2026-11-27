@@ -32,7 +32,7 @@ public final class NodeRules {
     public static final NodeRule WIRELESS_RX = preset(NodeRule.Preset.WIRELESS_RX);
 
     /** 主动范围扫描。 */
-    public static final NodeRule SCANNER = preset(NodeRule.Preset.SCANNER);
+    public static final NodeRule AUTO_SCAN = preset(NodeRule.Preset.AUTO_SCAN);
 
     /** 被动存储：可收可发但不主动。 */
     public static final NodeRule STORAGE = preset(NodeRule.Preset.STORAGE);

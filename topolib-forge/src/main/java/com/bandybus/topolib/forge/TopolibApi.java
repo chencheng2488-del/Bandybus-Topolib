@@ -3,6 +3,7 @@ package com.bandybus.topolib.forge;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.core.Network;
+import com.bandybus.topolib.core.TopologySettings;
 import com.bandybus.topolib.mc.world.StorageResolver;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -11,25 +12,29 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 /**
- * 给消费者的静态门面：注册节点类型、登记节点、查询网络。
+ * 给消费者的静态门面：注册节点类型、登记节点、查询网络、提供引擎参数。
  *
  * <p><b>使用顺序</b>：</p>
  * <ol>
- *   <li>模组初始化阶段调用 {@link #registerNodeType(NodeType)} 注册自己的节点类型；</li>
+ *   <li>模组初始化阶段用 {@code NodeRegistration} 注册自己的节点（类型 + 规则 + 方块绑定）；</li>
  *   <li>模组初始化阶段调用 {@link #addStorageResolver(StorageResolver)} 告诉库
  *       "怎么从方块实体里拿到资源容器"；</li>
- *   <li>方块实体在 {@code onLoad} 里调用 {@link #bind} 登记自己，
- *       在 {@code setRemoved} 里调用 {@link #unbind}。</li>
+ *   <li>需要覆盖引擎参数（网络容量、默认速率、默认边损耗…）时调用 {@link #engineSettings(Supplier)}；</li>
+ *   <li>方块实体在引擎就绪后登记自己（通常由节点发现完成）。</li>
  * </ol>
  *
- * <p><b>注意</b>：本类不做任何线程同步保证之外的事，所有调用都必须在服务端主线程。</p>
+ * <p><b>注意</b>：所有调用都必须在服务端主线程。</p>
  */
 public final class TopolibApi {
 
     private static final NodeTypes TYPES = new NodeTypes();
     private static final List<StorageResolver> RESOLVERS = new CopyOnWriteArrayList<StorageResolver>();
+
+    /** 消费者提供的引擎参数；为 null 时用库自己的配置。 */
+    private static volatile Supplier<TopologySettings> ENGINE_SETTINGS;
 
     private TopolibApi() {
     }
@@ -104,6 +109,34 @@ public final class TopolibApi {
     public interface NodeTypeProvider {
 
         com.bandybus.topolib.api.TypeId nodeTypeId();
+    }
+
+    /**
+     * 由消费者提供引擎参数：网络容量、默认速率、上限、是否允许创造源、新建边的默认属性。
+     *
+     * <p><b>为什么需要</b>：网络容量与默认损耗是"这个 mod 的玩法参数"，
+     * 但引擎参数原来只由库自己的配置文件决定，附属只能干看着（附属自己的容量/损耗配置灌不进来）。
+     * 有了这个入口，附属可以把 {@code channelCapacity / wirelessRate / lossPercent / maxEndpoints}
+     * 原样交给引擎，而不是让引擎和方块各用一套数。</p>
+     *
+     * <p><b>求值时机</b>：服务端启动、创建 {@code Topology} 时调用一次；那时 Forge 配置已经加载。
+     * 传供应商而不是值，就是为了避开"模组构造器里读配置"的时序问题。</p>
+     */
+    public static void engineSettings(Supplier<TopologySettings> supplier) {
+        if (supplier == null) {
+            throw new NullPointerException("supplier 不能为 null");
+        }
+        ENGINE_SETTINGS = supplier;
+    }
+
+    /** 引擎启动时取参数：消费者给了就用它的，否则用库自己的配置。 */
+    static TopologySettings engineSettingsOrDefault() {
+        Supplier<TopologySettings> supplier = ENGINE_SETTINGS;
+        if (supplier == null) {
+            return TopolibConfig.settings();
+        }
+        TopologySettings provided = supplier.get();
+        return provided == null ? TopolibConfig.settings() : provided;
     }
 
     static List<StorageResolver> resolvers() {

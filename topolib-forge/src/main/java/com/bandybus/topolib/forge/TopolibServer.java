@@ -96,7 +96,7 @@ public final class TopolibServer {
                 TopolibApi.nodeTypes(),
                 DeclarativeConnectPolicy.INSTANCE,
                 new ServerWorldAccess(server, COMPOSITE_RESOLVER),
-                TopolibConfig.settings());
+                TopolibApi.engineSettingsOrDefault());
         try {
             topology.loadFrom(store, SAVE_NAME);
         } catch (RuntimeException exception) {

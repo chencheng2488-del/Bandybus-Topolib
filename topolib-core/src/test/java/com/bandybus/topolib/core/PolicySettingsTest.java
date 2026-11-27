@@ -158,6 +158,28 @@ class PolicySettingsTest {
     }
 
     @Test
+    void defaultEdgeAttributesApplyToNewEdges() {
+        Topology topology = topologyWith(TopologySettings.DEFAULT.withDefaultEdgeAttrs(
+                new com.bandybus.topolib.graph.EdgeAttrs(30L, 0L, 0, 1000, 0, 0, false, true)));
+        world.put(at(0), new TestSupport.TestStorage(TestSupport.MANA, 1000L, 100L));
+        topology.register(at(0), types.require(TestSupport.SOURCE_ID), null);
+        TestSupport.TestStorage sink =
+                world.put(at(1), new TestSupport.TestStorage(TestSupport.MANA, 1000L, 0L));
+        topology.register(at(1), types.require(TestSupport.SINK_ID), null);
+
+        assertEquals(ConnectResult.OK, topology.connect(at(0), at(1)));
+        com.bandybus.topolib.graph.EdgeAttrs created = topology.edgeAttrsBetween(at(0), at(1));
+        assertEquals(30L, created.capacity, "默认边属性要带给新边");
+        assertEquals(1000, created.lossBasisPoints);
+        assertFalse(created.auto, "手动连接的边不能被标成自动");
+
+        TransferReport report = topology.settle();
+        assertEquals(27L, report.moved(), "30 发出、10% 损耗 → 到账 27");
+        assertEquals(3L, report.lost());
+        assertEquals(27L, sink.amountNow());
+    }
+
+    @Test
     void renamingDoesNotChangeIdentityOrBuffer() {
         Topology topology = topologyWith(TopologySettings.DEFAULT);
         register(topology, 0, TestSupport.SOURCE_ID, null);

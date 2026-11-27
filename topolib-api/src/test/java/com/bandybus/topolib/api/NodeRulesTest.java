@@ -40,9 +40,9 @@ class NodeRulesTest {
 
     @Test
     void scannerPresetMapsToScannerRoleAndScanFlag() {
-        NodeType type = builder("anchor").rule(NodeRules.SCANNER).build();
+        NodeType type = builder("anchor").rule(NodeRules.AUTO_SCAN).build();
         assertTrue(type.hasRole(NodeRole.SCANNER));
-        assertTrue(type.hasPreset(NodeRule.Preset.SCANNER));
+        assertTrue(type.hasPreset(NodeRule.Preset.AUTO_SCAN));
     }
 
     @Test

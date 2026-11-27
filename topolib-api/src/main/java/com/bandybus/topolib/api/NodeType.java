@@ -332,7 +332,7 @@ public final class NodeType {
                     case WIRELESS_RX:
                         target.add(NodeRole.WIRELESS_RX);
                         break;
-                    case SCANNER:
+                    case AUTO_SCAN:
                         target.add(NodeRole.SCANNER);
                         break;
                     case STORAGE:

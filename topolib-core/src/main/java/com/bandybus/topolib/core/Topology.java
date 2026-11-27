@@ -59,10 +59,6 @@ public final class Topology {
 
     private static final long UNLIMITED = 0L;
 
-    /** 自动扫描建立的边：其余属性取默认，只有 auto 置位。 */
-    private static final EdgeAttrs AUTO_ATTRS =
-            new EdgeAttrs(0L, 0L, 0, 0, 0, 0, true, true);
-
     /** 一次扫描里单个扫描器最多建立多少条自动连接，防止大范围扫描卡死。 */
     private static final int MAX_AUTO_LINKS_PER_SCAN = 64;
 
@@ -399,7 +395,7 @@ public final class Topology {
                 if (!graph.edgesBetween(from, to).isEmpty()) {
                     continue;
                 }
-                graph.addEdge(from, to, auto ? AUTO_ATTRS : EdgeAttrs.DEFAULT);
+                graph.addEdge(from, to, newEdgeAttrs(auto));
                 added = true;
             }
         } finally {
@@ -411,6 +407,19 @@ public final class Topology {
         }
         reconcile();
         return ConnectResult.OK;
+    }
+
+    /**
+     * 按设置里的默认边属性造一条新边的属性。
+     *
+     * <p>{@code auto} 由建立方式决定（自动扫描 / 手动连接），{@code enabled} 沿用默认值，
+     * 其余字段（限速、损耗、优先级、等级）原样带给新边。这样"整张网默认 10% 损耗"
+     * 只需要配一处，而不是连完再逐条改。</p>
+     */
+    private EdgeAttrs newEdgeAttrs(boolean auto) {
+        EdgeAttrs base = settings.defaultEdgeAttrs();
+        return new EdgeAttrs(base.capacity, base.rateLimit, base.latencyTicks,
+                base.lossBasisPoints, base.priority, base.tier, auto, base.enabled);
     }
 
     /** 断开两个节点之间的全部直接连接。 */
