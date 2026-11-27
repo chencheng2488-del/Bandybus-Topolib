@@ -2,6 +2,9 @@
   "item.bandybus_topolib.linker": "Topology Linker",
 
   "topolib.screen.title": "Topology Node",
+  "topolib.screen.tab.run": "Status",
+  "topolib.screen.tab.settings": "Settings",
+  "topolib.screen.no_settings": "This node type has no settings",
   "topolib.screen.waiting": "Waiting for server state…",
   "topolib.screen.network": "Network: %s",
   "topolib.screen.buffer": "Buffer: %s / %s",

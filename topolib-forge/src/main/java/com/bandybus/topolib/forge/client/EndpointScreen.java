@@ -1,30 +1,39 @@
 package com.bandybus.topolib.forge.client;
 
+import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.api.screen.FieldSpec;
+import com.bandybus.topolib.api.screen.NodeScreenSpec;
+import com.bandybus.topolib.forge.TopolibApi;
 import com.bandybus.topolib.forge.menu.EndpointMenu;
 import com.bandybus.topolib.forge.net.ClientStateCache;
 import com.bandybus.topolib.forge.net.TopolibNetwork;
+import com.bandybus.topolib.mc.convert.Converters;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 节点界面（第一版：只读运行页）。
+ * 节点界面：运行状态页 + 设置页。
  *
- * <p>按两个附属的真实实现定的规矩：</p>
- * <ol>
- *   <li><b>状态由服务端推</b>：打开时与每 20 tick 各请求一次，本地不推断；</li>
- *   <li><b>只读</b>：这一版不提供输入框，因此不存在"打字打一半被刷新覆盖"的问题；</li>
- *   <li>大数字做缩写，长文本裁剪。</li>
- * </ol>
+ * <p>规矩来自两个附属的真实实现：状态由服务端推、客户端不推断；大数字缩写；
+ * 方向与开关要一眼看懂。</p>
+ *
+ * <p><b>设置页用加减按钮而不是输入框</b>：输入框需要处理"玩家正在打字时不能被服务端
+ * 快照覆盖"（原实现里的 `setIfIdle`），那是一整类时序 bug。加减按钮天然没有这个问题，
+ * 代价是输入慢——先要正确，再谈顺手。</p>
  */
 public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> {
 
     private static final int WIDTH = 220;
-    private static final int HEIGHT = 140;
+    private static final int HEIGHT = 150;
     private static final int TICK_INTERVAL = 20;
+    private static final int TAB_WIDTH = 52;
 
     private int ticks;
+    private int page;
 
     public EndpointScreen(EndpointMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -53,11 +62,23 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         TopolibNetwork.channel().sendToServer(new TopolibNetwork.RequestState(nodePos()));
     }
 
-    /** 客户端侧的坐标换算：这里只有客户端世界，不能走 ServerLevel 那条重载。 */
-    private com.bandybus.topolib.api.NodePos nodePos() {
-        return com.bandybus.topolib.mc.convert.Converters.of(
-                net.minecraft.client.Minecraft.getInstance().level.dimension().location(),
-                menu.pos());
+    private NodePos nodePos() {
+        return Converters.of(Minecraft.getInstance().level.dimension().location(), menu.pos());
+    }
+
+    private TopolibNetwork.StateSnapshot snapshot() {
+        return ClientStateCache.snapshot(nodePos());
+    }
+
+    /** 节点类型声明的表单；类型没在本端注册时退回空规格。 */
+    private NodeScreenSpec spec() {
+        TopolibNetwork.StateSnapshot snapshot = snapshot();
+        if (snapshot == null) {
+            return NodeScreenSpec.EMPTY;
+        }
+        com.bandybus.topolib.api.NodeType type =
+                TopolibApi.nodeTypes().get(TypeId.parse(snapshot.typeId()));
+        return type == null ? NodeScreenSpec.EMPTY : type.screenSpec();
     }
 
     @Override
@@ -69,14 +90,30 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF3F3F46);
         graphics.fill(x, y, x + 1, y + imageHeight, 0xFF3F3F46);
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF3F3F46);
+        graphics.fill(x + 6, y + 36, x + imageWidth - 6, y + 37, 0xFF3F3F46);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        var snapshot = ClientStateCache.snapshot(nodePos());
+        renderTabs(graphics);
+        if (page == 1) {
+            renderSettingsPage(graphics);
+        } else {
+            renderRunPage(graphics);
+        }
+    }
 
+    private void renderTabs(GuiGraphics graphics) {
+        graphics.drawString(font, Component.translatable("topolib.screen.tab.run"),
+                8, 22, page == 0 ? 0xFFFFFFFF : 0xFF808088, false);
+        graphics.drawString(font, Component.translatable("topolib.screen.tab.settings"),
+                8 + TAB_WIDTH, 22, page == 1 ? 0xFFFFFFFF : 0xFF808088, false);
+    }
+
+    private void renderRunPage(GuiGraphics graphics) {
+        TopolibNetwork.StateSnapshot snapshot = snapshot();
         int left = 8;
-        int line = 22;
+        int line = 44;
         if (snapshot == null) {
             graphics.drawString(font, Component.translatable("topolib.screen.waiting"), left, line,
                     0xFF9A9AA5, false);
@@ -85,7 +122,7 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         graphics.drawString(font, Component.literal(snapshot.typeId()), left, line,
                 0xFFE6E6E6, false);
         graphics.drawString(font, Component.translatable("topolib.screen.network",
-                snapshot.networkId() < 0 ? "-" : Long.toString(snapshot.networkId())),
+                        snapshot.networkId() < 0 ? "-" : Long.toString(snapshot.networkId())),
                 left, line + 14, 0xFFB4B4BE, false);
         graphics.drawString(font, Component.translatable("topolib.screen.buffer",
                         format(snapshot.buffer()), format(snapshot.capacity())),
@@ -102,7 +139,99 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         }
     }
 
-    /** 1.2k / 3.4M 这类缩写，和两个附属里的 formatMana 一致。 */
+    private void renderSettingsPage(GuiGraphics graphics) {
+        TopolibNetwork.StateSnapshot snapshot = snapshot();
+        NodeScreenSpec spec = spec();
+        int left = 8;
+        int line = 44;
+        if (snapshot == null) {
+            graphics.drawString(font, Component.translatable("topolib.screen.waiting"), left, line,
+                    0xFF9A9AA5, false);
+            return;
+        }
+        if (spec.isEmpty()) {
+            graphics.drawString(font, Component.translatable("topolib.screen.no_settings"),
+                    left, line, 0xFF9A9AA5, false);
+            return;
+        }
+        int y = line;
+        for (int i = 0; i < spec.fields().size(); i++) {
+            FieldSpec field = spec.fields().get(i);
+            graphics.drawString(font, Converters.to(field.label()), left, y, 0xFFB4B4BE, false);
+            String value = currentValue(snapshot, field.key());
+            graphics.drawString(font, Component.literal(value), left + 128, y, 0xFFE6E6E6, false);
+            if (!"?".equals(value)) {
+                graphics.drawString(font, Component.literal("-"), left + 172, y, 0xFF8AB4FF, false);
+                graphics.drawString(font, Component.literal("+"), left + 188, y, 0xFF8AB4FF, false);
+            }
+            y += 14;
+        }
+    }
+
+    /** 目前快照只带 enabled 与 rate；其余字段显示 ? 且不可点，避免给出假的可操作性。 */
+    private static String currentValue(TopolibNetwork.StateSnapshot snapshot, String key) {
+        if ("enabled".equals(key)) {
+            return snapshot.enabled() ? "ON" : "OFF";
+        }
+        if ("rate".equals(key)) {
+            return Integer.toString(snapshot.rate());
+        }
+        return "?";
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double localX = mouseX - leftPos;
+        double localY = mouseY - topPos;
+
+        if (localY >= 18 && localY <= 32) {
+            if (localX >= 6 && localX <= 6 + TAB_WIDTH) {
+                page = 0;
+                return true;
+            }
+            if (localX >= 6 + TAB_WIDTH && localX <= 6 + TAB_WIDTH * 2) {
+                page = 1;
+                return true;
+            }
+        }
+
+        if (page == 1 && localY >= 40) {
+            NodeScreenSpec spec = spec();
+            int index = (int) ((localY - 44) / 14);
+            if (index >= 0 && index < spec.fields().size()) {
+                FieldSpec field = spec.fields().get(index);
+                int delta = 0;
+                if (localX >= 168 && localX <= 178) {
+                    delta = -1;
+                } else if (localX >= 184 && localX <= 194) {
+                    delta = 1;
+                }
+                if (delta != 0) {
+                    sendChange(field, delta);
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void sendChange(FieldSpec field, int delta) {
+        TopolibNetwork.StateSnapshot snapshot = snapshot();
+        if (snapshot == null) {
+            return;
+        }
+        int value;
+        if ("enabled".equals(field.key())) {
+            value = snapshot.enabled() ? 0 : 1;
+        } else if ("rate".equals(field.key())) {
+            value = Math.max(field.min(), Math.min(field.max(), snapshot.rate() + delta));
+        } else {
+            return;
+        }
+        TopolibNetwork.channel().sendToServer(new TopolibNetwork.SettingsUpdate(
+                nodePos(), field.key(), value));
+    }
+
     private static String format(long value) {
         if (value < 1000L) {
             return Long.toString(value);

@@ -2,6 +2,9 @@
   "item.bandybus_topolib.linker": "拓扑链接器",
 
   "topolib.screen.title": "拓扑节点",
+  "topolib.screen.tab.run": "状态",
+  "topolib.screen.tab.settings": "设置",
+  "topolib.screen.no_settings": "这种节点没有可调设置",
   "topolib.screen.waiting": "等待服务端状态…",
   "topolib.screen.network": "网络：%s",
   "topolib.screen.buffer": "缓冲：%s / %s",
