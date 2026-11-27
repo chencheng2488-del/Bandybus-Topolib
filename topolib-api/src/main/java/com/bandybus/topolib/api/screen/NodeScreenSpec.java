@@ -17,13 +17,20 @@ public final class NodeScreenSpec {
     public static final NodeScreenSpec EMPTY = builder().build();
 
     private final List<FieldSpec> fields;
+    private final ScreenSkin skin;
 
-    private NodeScreenSpec(List<FieldSpec> fields) {
+    private NodeScreenSpec(List<FieldSpec> fields, ScreenSkin skin) {
         this.fields = fields;
+        this.skin = skin;
     }
 
     public static Builder builder() {
         return new Builder();
+    }
+
+    /** 皮肤；未配置时是 {@link ScreenSkin#DEFAULT}（纯色面板）。 */
+    public ScreenSkin skin() {
+        return skin;
     }
 
     public List<FieldSpec> fields() {
@@ -39,12 +46,14 @@ public final class NodeScreenSpec {
         if (this == other) {
             return true;
         }
-        return other instanceof NodeScreenSpec && fields.equals(((NodeScreenSpec) other).fields);
+        return other instanceof NodeScreenSpec
+                && fields.equals(((NodeScreenSpec) other).fields)
+                && skin.equals(((NodeScreenSpec) other).skin);
     }
 
     @Override
     public int hashCode() {
-        return fields.hashCode();
+        return 31 * fields.hashCode() + skin.hashCode();
     }
 
     @Override
@@ -56,6 +65,7 @@ public final class NodeScreenSpec {
     public static final class Builder {
 
         private final List<FieldSpec> fields = new ArrayList<FieldSpec>();
+        private ScreenSkin skin = ScreenSkin.DEFAULT;
 
         private Builder() {
         }
@@ -80,9 +90,17 @@ public final class NodeScreenSpec {
             return this;
         }
 
+        public Builder skin(ScreenSkin value) {
+            if (value == null) {
+                throw new NullPointerException("skin 不能为 null");
+            }
+            this.skin = value;
+            return this;
+        }
+
         public NodeScreenSpec build() {
             return new NodeScreenSpec(Collections.unmodifiableList(
-                    new ArrayList<FieldSpec>(fields)));
+                    new ArrayList<FieldSpec>(fields)), skin);
         }
     }
 }

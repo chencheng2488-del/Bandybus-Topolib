@@ -4,6 +4,7 @@ import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.api.screen.FieldSpec;
 import com.bandybus.topolib.api.screen.NodeScreenSpec;
+import com.bandybus.topolib.api.screen.ScreenSkin;
 import com.bandybus.topolib.forge.TopolibApi;
 import com.bandybus.topolib.forge.menu.EndpointMenu;
 import com.bandybus.topolib.forge.net.ClientStateCache;
@@ -86,16 +87,27 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         this.page = 1;
     }
 
+    private ScreenSkin skin() {
+        return spec().skin();
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        ScreenSkin skin = skin();
+        if (skin.background() != null) {
+            graphics.blit(Converters.to(skin.background()), leftPos, topPos, 0, 0,
+                    imageWidth, imageHeight);
+            return;
+        }
+        int frame = skin.colorFrame();
         int x = leftPos;
         int y = topPos;
         graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xE0101010);
-        graphics.fill(x, y, x + imageWidth, y + 1, 0xFF3F3F46);
-        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF3F3F46);
-        graphics.fill(x, y, x + 1, y + imageHeight, 0xFF3F3F46);
-        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF3F3F46);
-        graphics.fill(x + 6, y + 36, x + imageWidth - 6, y + 37, 0xFF3F3F46);
+        graphics.fill(x, y, x + imageWidth, y + 1, frame);
+        graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, frame);
+        graphics.fill(x, y, x + 1, y + imageHeight, frame);
+        graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, frame);
+        graphics.fill(x + 6, y + 36, x + imageWidth - 6, y + 37, frame);
     }
 
     @Override
@@ -136,11 +148,11 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 Integer.toString(snapshot.links())), left, line + 42, 0xFFB4B4BE, false);
 
         int barY = line + 58;
-        graphics.fill(left, barY, left + 200, barY + 6, 0xFF26262E);
+        graphics.fill(left, barY, left + 200, barY + 6, skin().colorInset());
         if (snapshot.capacity() > 0) {
             long ratio = snapshot.buffer() * 200L / snapshot.capacity();
             int filled = (int) Math.max(0L, Math.min(200L, ratio));
-            graphics.fill(left, barY, left + filled, barY + 6, 0xFF4FA3FF);
+            graphics.fill(left, barY, left + filled, barY + 6, skin().colorNumber());
         }
     }
 

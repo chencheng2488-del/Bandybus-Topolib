@@ -40,6 +40,12 @@ public final class TestNodes {
                 .linkRule(com.bandybus.topolib.api.LinkRule.outbound(SINK))
                 .linkRule(com.bandybus.topolib.api.LinkRule.outbound(STORE))
                 .linkRule(com.bandybus.topolib.api.LinkRule.both(RELAY))
+                .screenSpec(com.bandybus.topolib.api.screen.NodeScreenSpec.builder()
+                        .field(com.bandybus.topolib.api.screen.FieldSpec.toggle("enabled",
+                                LocalizedText.literal("Enabled")))
+                        .field(com.bandybus.topolib.api.screen.FieldSpec.integer("rate",
+                                LocalizedText.literal("Rate"), 0, 10000))
+                        .build())
                 .build());
 
         register(SINK, NodeType.builder(SINK, LocalizedText.literal("测试汇"))
