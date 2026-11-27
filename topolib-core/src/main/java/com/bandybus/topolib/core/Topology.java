@@ -392,6 +392,95 @@ public final class Topology {
         return removed;
     }
 
+    // ------------------------------------------------------------------ 网络缓冲的对外存取
+
+    /**
+     * 往该位置所属网络的缓冲里存资源。
+     *
+     * <p><b>为什么需要这个口</b>：真实附属里的信标会把自己抽到的资源塞进网络缓冲，
+     * 锚点再取出来——这是它们的核心玩法，不是结算管线的内部细节。没有这个口，
+     * 附属就没法把"缓冲"这一层交给引擎。</p>
+     *
+     * @param capacity 调用方自己的容量上限；{@code <= 0} 表示只受网络容量约束
+     * @return 实际存入量
+     */
+    public long deposit(NodePos pos, long amount, long capacity) {
+        if (pos == null || amount <= 0L) {
+            return 0L;
+        }
+        NetworkId id = assignment.get(pos);
+        Network network = id == null ? null : networks.get(id);
+        if (network == null) {
+            return 0L;
+        }
+        long limit = network.capacity();
+        if (capacity > 0L) {
+            limit = Math.min(limit, capacity);
+        }
+        long space = limit - network.buffer();
+        if (space <= 0L) {
+            return 0L;
+        }
+        long stored = Math.min(space, amount);
+        networks.put(id, network.withBuffer(network.buffer() + stored));
+        topologyVersion++;
+        return stored;
+    }
+
+    /**
+     * 从该位置所属网络的缓冲里取资源。
+     *
+     * @return 实际取出量
+     */
+    public long withdraw(NodePos pos, long amount) {
+        if (pos == null || amount <= 0L) {
+            return 0L;
+        }
+        NetworkId id = assignment.get(pos);
+        Network network = id == null ? null : networks.get(id);
+        if (network == null) {
+            return 0L;
+        }
+        long taken = Math.min(network.buffer(), amount);
+        if (taken <= 0L) {
+            return 0L;
+        }
+        networks.put(id, network.withBuffer(network.buffer() - taken));
+        topologyVersion++;
+        return taken;
+    }
+
+    /**
+     * 删除该节点上的全部自动连接（两个方向），手动连接保留。
+     *
+     * <p>对应附属界面里的「重置自动连接」：扫描建立的关系可以一键清掉，
+     * 但玩家手动连的边不该被误删。</p>
+     *
+     * @return 删除的边数
+     */
+    public int clearAutoLinks(NodePos pos) {
+        if (pos == null || !states.containsKey(pos)) {
+            return 0;
+        }
+        int removed = 0;
+        List<Edge<NodePos>> out = new ArrayList<Edge<NodePos>>(graph.outEdges(pos));
+        for (int i = 0; i < out.size(); i++) {
+            if (out.get(i).attrs.auto && graph.removeEdge(out.get(i))) {
+                removed++;
+            }
+        }
+        List<Edge<NodePos>> in = new ArrayList<Edge<NodePos>>(graph.inEdges(pos));
+        for (int i = 0; i < in.size(); i++) {
+            if (in.get(i).attrs.auto && graph.removeEdge(in.get(i))) {
+                removed++;
+            }
+        }
+        if (removed > 0) {
+            reconcile();
+        }
+        return removed;
+    }
+
     // ------------------------------------------------------------------ 自动扫描
 
     /**

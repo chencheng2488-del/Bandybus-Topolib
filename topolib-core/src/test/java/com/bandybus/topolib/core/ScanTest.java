@@ -192,6 +192,27 @@ class ScanTest {
     }
 
     @Test
+    void clearAutoLinksRemovesOnlyAutoEdges() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos auto = at(2, 0, 0);
+        nodeAt(auto, TestSupport.TARGET_ID);
+        NodePos manual = at(20, 0, 0);
+        nodeAt(manual, TestSupport.TARGET_ID);
+
+        assertEquals(1, topology.scan());
+        assertTrue(topology.isDirectlyLinked(scanner, auto));
+
+        // 手动连一条同样指向扫描器邻居的边，清自动边时不该被带走
+        topology.connect(scanner, manual);
+
+        assertEquals(1, topology.clearAutoLinks(scanner));
+        assertFalse(topology.isDirectlyLinked(scanner, auto), "自动边应被删除");
+        assertTrue(topology.isDirectlyLinked(scanner, manual), "手动边必须保留");
+        assertEquals(0, topology.clearAutoLinks(scanner), "再清一次没有可删的");
+    }
+
+    @Test
     void crossDimensionTargetsAreIgnored() {
         NodePos scanner = at(0, 0, 0);
         nodeAt(scanner, TestSupport.SCANNER_ID);

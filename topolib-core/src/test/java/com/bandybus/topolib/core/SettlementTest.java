@@ -244,6 +244,35 @@ class SettlementTest {
     }
 
     @Test
+    void depositAndWithdrawMoveTheNetworkBuffer() {
+        node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        NodePos pos = TestSupport.pos(0);
+
+        assertEquals(50L, topology.deposit(pos, 50L, 0L));
+        assertEquals(50L, bufferOf(0));
+        assertEquals(40L, topology.deposit(pos, 40L, 100L), "受调用方容量上限约束");
+        assertEquals(90L, bufferOf(0));
+        assertEquals(0L, topology.deposit(pos, 10L, 90L), "到上限后不再接收");
+
+        assertEquals(30L, topology.withdraw(pos, 30L));
+        assertEquals(60L, bufferOf(0));
+        assertEquals(60L, topology.withdraw(pos, 1000L), "取得比缓冲多时只取到空");
+        assertEquals(0L, bufferOf(0));
+        assertEquals(0L, topology.withdraw(pos, 10L));
+    }
+
+    @Test
+    void depositAndWithdrawRejectNonsense() {
+        node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        NodePos pos = TestSupport.pos(0);
+        assertEquals(0L, topology.deposit(pos, 0L, 0L));
+        assertEquals(0L, topology.deposit(pos, -5L, 0L));
+        assertEquals(0L, topology.withdraw(pos, -5L));
+        assertEquals(0L, topology.deposit(TestSupport.pos(9), 10L, 0L), "未登记的位置没有网络");
+        assertEquals(0L, topology.withdraw(TestSupport.pos(9), 10L));
+    }
+
+    @Test
     void emptyTopologySettlesToNothing() {
         TransferReport report = topology.settle();
         assertEquals(0L, report.moved());
