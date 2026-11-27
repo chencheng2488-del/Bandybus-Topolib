@@ -1,0 +1,88 @@
+package com.bandybus.topolib.api.screen;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 一种节点在界面上暴露的表单规格。
+ *
+ * <p>节点类型自己声明，通用界面按声明渲染——加一种节点不用再写一个 Screen。
+ * 这条是从两个附属里各 491 行的重复界面推出来的：那两个文件方法级完全同构，
+ * 差别只有格式化函数的名字。</p>
+ */
+public final class NodeScreenSpec {
+
+    /** 空规格：只显示运行状态页，没有设置页。 */
+    public static final NodeScreenSpec EMPTY = builder().build();
+
+    private final List<FieldSpec> fields;
+
+    private NodeScreenSpec(List<FieldSpec> fields) {
+        this.fields = fields;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public List<FieldSpec> fields() {
+        return fields;
+    }
+
+    public boolean isEmpty() {
+        return fields.isEmpty();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        return other instanceof NodeScreenSpec && fields.equals(((NodeScreenSpec) other).fields);
+    }
+
+    @Override
+    public int hashCode() {
+        return fields.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "NodeScreenSpec" + fields;
+    }
+
+    /** 构造器。字段顺序就是界面上的显示顺序。 */
+    public static final class Builder {
+
+        private final List<FieldSpec> fields = new ArrayList<FieldSpec>();
+
+        private Builder() {
+        }
+
+        public Builder field(FieldSpec field) {
+            if (field == null) {
+                throw new NullPointerException("field 不能为 null");
+            }
+            for (int i = 0; i < fields.size(); i++) {
+                if (fields.get(i).key().equals(field.key())) {
+                    throw new IllegalArgumentException("字段 key 重复：" + field.key());
+                }
+            }
+            fields.add(field);
+            return this;
+        }
+
+        public Builder fields(FieldSpec... specs) {
+            for (int i = 0; i < specs.length; i++) {
+                field(specs[i]);
+            }
+            return this;
+        }
+
+        public NodeScreenSpec build() {
+            return new NodeScreenSpec(Collections.unmodifiableList(
+                    new ArrayList<FieldSpec>(fields)));
+        }
+    }
+}

@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.bandybus.topolib.api.screen.NodeScreenSpec;
+
 /**
  * 节点类型：由消费者注册，库内不出现任何具体节点的名字。
  *
@@ -20,6 +22,7 @@ public final class NodeType {
     private final Set<LinkRule> linkRules;
     private final NodeSettings defaultSettings;
     private final NodeFilter defaultFilter;
+    private final NodeScreenSpec screenSpec;
 
     private NodeType(Builder builder) {
         this.id = builder.id;
@@ -28,6 +31,7 @@ public final class NodeType {
         this.linkRules = Collections.unmodifiableSet(new LinkedHashSet<LinkRule>(builder.linkRules));
         this.defaultSettings = builder.defaultSettings;
         this.defaultFilter = builder.defaultFilter;
+        this.screenSpec = builder.screenSpec;
     }
 
     public static Builder builder(TypeId id, LocalizedText displayName) {
@@ -60,6 +64,11 @@ public final class NodeType {
 
     public NodeFilter defaultFilter() {
         return defaultFilter;
+    }
+
+    /** 界面表单规格；没有声明时是 {@link NodeScreenSpec#EMPTY}（只有运行状态页）。 */
+    public NodeScreenSpec screenSpec() {
+        return screenSpec;
     }
 
     /** 该类型是否声明了与 {@code other} 的连接规则。 */
@@ -97,7 +106,8 @@ public final class NodeType {
                 && roles.equals(that.roles)
                 && linkRules.equals(that.linkRules)
                 && defaultSettings.equals(that.defaultSettings)
-                && defaultFilter == that.defaultFilter;
+                && defaultFilter == that.defaultFilter
+                && screenSpec.equals(that.screenSpec);
     }
 
     @Override
@@ -107,6 +117,7 @@ public final class NodeType {
         result = 31 * result + roles.hashCode();
         result = 31 * result + linkRules.hashCode();
         result = 31 * result + defaultSettings.hashCode();
+        result = 31 * result + screenSpec.hashCode();
         return result;
     }
 
@@ -124,6 +135,7 @@ public final class NodeType {
         private final Set<LinkRule> linkRules = new LinkedHashSet<LinkRule>();
         private NodeSettings defaultSettings = NodeSettings.DEFAULT;
         private NodeFilter defaultFilter = Filters.ALLOW_ALL;
+        private NodeScreenSpec screenSpec = NodeScreenSpec.EMPTY;
 
         private Builder(TypeId id, LocalizedText displayName) {
             if (id == null) {
@@ -169,6 +181,15 @@ public final class NodeType {
                 throw new NullPointerException("settings 不能为 null");
             }
             this.defaultSettings = settings;
+            return this;
+        }
+
+        /** 声明界面表单；不声明时只有运行状态页。 */
+        public Builder screenSpec(NodeScreenSpec spec) {
+            if (spec == null) {
+                throw new NullPointerException("spec 不能为 null");
+            }
+            this.screenSpec = spec;
             return this;
         }
 
