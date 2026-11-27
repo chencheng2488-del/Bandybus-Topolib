@@ -118,7 +118,7 @@ v1 是一份结构完整的方案，但有九类硬问题。此外本版在设�
                               │
                     ┌─────────▼──────────┐
                     │    topolib-mc      │  ← 从这里开始接触 Minecraft
-                    │ 类型转换 / 世界实现 │  每个 MC 世代一份
+                    │ 类型转换 / 世界实现  │  每个 MC 世代一份
                     │ NodeHost 绑定 / 存档│
                     └─────────┬──────────┘
                               │
@@ -634,6 +634,7 @@ public interface ResourceStorage {
 
 #### 6.7.2 物品（适配层已实现；多资源缓冲未做）
 
+
 物品不是标量，真正的难点是**载荷**：附魔书、损坏的工具、带名字的方块，同一个物品 id 是不同的东西。
 
 拟采用的模型：
@@ -666,6 +667,43 @@ final class Payload {
 `Network` 的缓冲从 `long` 改成小库存，属于下面的"多资源缓冲"，尚未实现。
 
 实机自测覆盖：容量 128、插入 100、剩余空间 28、掺入其它物品不影响计数、抽出 30。
+
+#### 6.7.3 客户端界面（M3 规格，取自两个附属的真实实现）
+
+**证据**：Ars 的 `SourceEndpointScreen` 与 Botania 的 `ManaDeviceScreen` 都是 **491 行**，
+方法级完全同构（`init` / `field` / `applyVisibility` / `populateFromState` / `setIfIdle` /
+`containerTick` / `renderBg` / `renderRunPage` / `renderSettingsPage` / `drawBufferBar` /
+`pageCount` / `mouseClicked` …），只有 `formatMana` 与 `formatSource` 这类名字不同。
+**这 982 行里绝大部分是重复，正是本库要消灭的东西。**
+
+从两个实现里提炼出的六条硬约束：
+
+1. **状态由服务端推，客户端只显示与发请求**。`init` 与 `containerTick` 都发 `RequestState`，
+   客户端从不自行推断网络状态。
+2. **输入框不能被刷新打断**。`setIfIdle` 只在玩家没聚焦某个输入框时才写值，
+   否则打字到一半会被服务端快照覆盖。
+3. **两页结构**：运行状态页（缓冲、连接列表、方向）与设置页（数值输入）。
+4. **分页**：连接列表会很长，`pageCount(size)` + 点击翻页。
+5. **大数字要格式化**：1.2k / 3.4M 这类缩写。
+6. **方向要可视化**：箭头 + 颜色区分单双向。
+
+**通用屏规格 `NodeScreenSpec`**（由节点类型声明，不再每种节点写一个 Screen）：
+
+```java
+NodeScreenSpec.builder()
+    .fields(
+        FieldSpec.toggle("enabled", L10n.of("topolib.field.enabled")),
+        FieldSpec.integer("rate", L10n.of("topolib.field.rate"), 0, 10000),
+        FieldSpec.toggle("selfOnly", L10n.of("topolib.field.self_only")))
+    .build();
+```
+
+`NodeType` 增加可选字段 `screenSpec()`；没声明就用空规格（只显示运行页）。
+通用 Screen 负责布局、分页、输入框生命周期、`setIfIdle`、格式化、方向箭头与发送设置包。
+
+**实现顺序**：先做链接器 + 状态同步包 + 只读运行页（能在游戏里连两个方块、看到连线与缓冲），
+设置页随后，光束渲染最后。
+
 
 - **`ResourceStorage` 签名不因 PACKET 而改变**——PACKET 走另一个适配器接口 `PacketStorage`。
 
