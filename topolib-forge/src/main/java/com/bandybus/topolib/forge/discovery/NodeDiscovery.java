@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -37,6 +38,20 @@ public final class NodeDiscovery {
     private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>,
             java.util.Set<ChunkPos>> PENDING = new java.util.HashMap<>();
 
+    /**
+     * 等下一 tick 再解析的位置。
+     *
+     * <p>为什么不能当场解析：{@code ChunkEvent.Load} 是在 {@code ChunkMap} 的加载回调里
+     * 同步触发的，此时区块还没进入缓存；解析器里的 {@code level.getBlockEntity(pos)}
+     * 会走 {@code ServerChunkCache.getChunk(..., true)} 去"等"这个区块——而它正卡在
+     * 触发本回调的那次加载里，于是服务端线程永久等待（线程栈表现为
+     * BlockableEventLoop.managedBlock → Level.getBlockEntity）。</p>
+     *
+     * <p>所以区块加载只记账，下一 tick（区块已入缓存）再统一注册。</p>
+     */
+    private static final Map<ServerLevel, java.util.Set<BlockPos>> DEFERRED =
+            new java.util.IdentityHashMap<>();
+
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
@@ -50,7 +65,7 @@ public final class NodeDiscovery {
                     .add(chunk.getPos());
             return;
         }
-        scan(level, chunk);
+        enqueue(level, chunk);
     }
 
     @SubscribeEvent
@@ -83,16 +98,53 @@ public final class NodeDiscovery {
                 continue;
             }
             for (ChunkPos pos : entry.getValue()) {
-                scan(level, level.getChunk(pos.x, pos.z));
+                enqueue(level, level.getChunk(pos.x, pos.z));
             }
         }
         PENDING.clear();
     }
 
-    private static void scan(ServerLevel level, LevelChunk chunk) {
+    /** 只记账，不解析：解析推迟到下一 tick，避开区块加载回调里的自锁。 */
+    private static void enqueue(ServerLevel level, LevelChunk chunk) {
         Map<BlockPos, BlockEntity> blockEntities = chunk.getBlockEntities();
-        for (BlockPos pos : blockEntities.keySet()) {
-            register(level, pos);
+        if (blockEntities.isEmpty()) {
+            return;
+        }
+        java.util.Set<BlockPos> positions =
+                DEFERRED.computeIfAbsent(level, key -> new java.util.LinkedHashSet<>());
+        positions.addAll(blockEntities.keySet());
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || DEFERRED.isEmpty()) {
+            return;
+        }
+        java.util.Iterator<Map.Entry<ServerLevel, java.util.Set<BlockPos>>> iterator =
+                DEFERRED.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<ServerLevel, java.util.Set<BlockPos>> entry = iterator.next();
+            ServerLevel level = entry.getKey();
+            java.util.Iterator<BlockPos> positions = entry.getValue().iterator();
+            while (positions.hasNext()) {
+                BlockPos pos = positions.next();
+                if (!level.isLoaded(pos)) {
+                    // 区块又被卸了：下个 tick 再看
+                    continue;
+                }
+                positions.remove();
+                register(level, pos);
+            }
+            if (entry.getValue().isEmpty()) {
+                iterator.remove();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            DEFERRED.remove(level);
         }
     }
 

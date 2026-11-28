@@ -131,7 +131,11 @@ public final class TopolibServer {
         state.ticksSinceSave++;
         if (state.ticksSinceSave >= TopolibConfig.saveIntervalTicks()) {
             state.ticksSinceSave = 0;
+            long startedAt = System.nanoTime();
             state.topology.saveTo(state.store, SAVE_NAME);
+            org.apache.logging.log4j.LogManager.getLogger("topolib-probe").info(
+                    "[probe] periodic topology save took {} ms (nodes={})",
+                    (System.nanoTime() - startedAt) / 1_000_000L, state.topology.nodeCount());
         }
     }
 
@@ -141,7 +145,14 @@ public final class TopolibServer {
             return;
         }
         try {
+            long startedAt = System.nanoTime();
+            org.apache.logging.log4j.LogManager.getLogger("topolib-probe").info(
+                    "[probe] server stopping: topology save begin (nodes={})",
+                    state.topology.nodeCount());
             state.topology.saveTo(state.store, SAVE_NAME);
+            org.apache.logging.log4j.LogManager.getLogger("topolib-probe").info(
+                    "[probe] server stopping: topology save done in {} ms",
+                    (System.nanoTime() - startedAt) / 1_000_000L);
         } catch (RuntimeException exception) {
             org.apache.logging.log4j.LogManager.getLogger().error("关闭时保存拓扑失败", exception);
         }
