@@ -133,6 +133,8 @@ public final class TopolibCommand {
         source.sendSuccess(() -> literal("节点 " + nodePos), false);
         source.sendSuccess(() -> literal("  类型：" + type.id() + "  角色：" + type.roles()), false);
         source.sendSuccess(() -> literal("  设置：" + settings), false);
+        source.sendSuccess(() -> literal("  节点缓冲：" + topology.nodeBuffer(nodePos)
+                + '/' + topology.nodeBufferCapacity(nodePos)), false);
         source.sendSuccess(() -> literal("  排除表：" + topology.excludedOf(nodePos).size() + " 条"), false);
         if (network == null) {
             source.sendSuccess(() -> literal("  网络：无"), false);
