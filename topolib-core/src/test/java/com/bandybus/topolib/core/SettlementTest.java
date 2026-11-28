@@ -125,6 +125,8 @@ class SettlementTest {
 
     @Test
     void secondStrongSourceIsRejectedOnConnect() {
+        topology = new Topology(types, DeclarativeConnectPolicy.INSTANCE, world,
+                TopologySettings.DEFAULT.withUniqueStrongSource(true));
         TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
         first.creative = true;
         TestSupport.TestStorage second = node(1, TestSupport.SOURCE_ID, 1000L, 0L);
@@ -153,6 +155,8 @@ class SettlementTest {
 
     @Test
     void strongFlagChangingAtRuntimeIsDiagnosedAndOnlyOneParticipates() {
+        topology = new Topology(types, DeclarativeConnectPolicy.INSTANCE, world,
+                TopologySettings.DEFAULT.withUniqueStrongSource(true));
         TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
         TestSupport.TestStorage second = node(1, TestSupport.SOURCE_ID, 1000L, 0L);
         NodePos sink = proxy(2, TestSupport.SINK_ID,

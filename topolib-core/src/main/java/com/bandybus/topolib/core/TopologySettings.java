@@ -24,7 +24,7 @@ public final class TopologySettings {
      * 这条容易踩：早期默认值曾写成 0（按"不限"理解），接上新管线后会表现为"结算不动"。</p>
      */
     public static final TopologySettings DEFAULT =
-            new TopologySettings(0, 10000L, 0, 0, true, true, EdgeAttrs.DEFAULT);
+            new TopologySettings(0, 10000L, 0, 0, true, true, EdgeAttrs.DEFAULT, false);
 
     private final int defaultTransferRate;
     private final long networkCapacity;
@@ -33,6 +33,7 @@ public final class TopologySettings {
     private final boolean allowCreativeStorage;
     private final boolean enabled;
     private final EdgeAttrs defaultEdgeAttrs;
+    private final boolean uniqueStrongSource;
 
     /** 兼容构造器：每玩家不限、允许创造源、总开关打开、新建边中性。 */
     public TopologySettings(int defaultTransferRate, long networkCapacity, int maxNodesPerNetwork) {
@@ -57,6 +58,21 @@ public final class TopologySettings {
                             boolean allowCreativeStorage,
                             boolean enabled,
                             EdgeAttrs defaultEdgeAttrs) {
+        this(defaultTransferRate, networkCapacity, maxNodesPerNetwork, maxNodesPerPlayer,
+                allowCreativeStorage, enabled, defaultEdgeAttrs, false);
+    }
+
+    /**
+     * @param uniqueStrongSource 是否强制"一个网络最多一个无限源"；默认关闭（允许多个）
+     */
+    public TopologySettings(int defaultTransferRate,
+                            long networkCapacity,
+                            int maxNodesPerNetwork,
+                            int maxNodesPerPlayer,
+                            boolean allowCreativeStorage,
+                            boolean enabled,
+                            EdgeAttrs defaultEdgeAttrs,
+                            boolean uniqueStrongSource) {
         if (defaultTransferRate < 0) {
             throw new IllegalArgumentException("defaultTransferRate 不能为负：" + defaultTransferRate);
         }
@@ -79,6 +95,7 @@ public final class TopologySettings {
         this.allowCreativeStorage = allowCreativeStorage;
         this.enabled = enabled;
         this.defaultEdgeAttrs = defaultEdgeAttrs;
+        this.uniqueStrongSource = uniqueStrongSource;
     }
 
     /** 每 tick 默认传输上限；0 表示不限。 */
@@ -122,6 +139,11 @@ public final class TopologySettings {
         return defaultEdgeAttrs;
     }
 
+    /** 是否强制一个网络最多一个无限源；默认关闭。 */
+    public boolean uniqueStrongSource() {
+        return uniqueStrongSource;
+    }
+
     public TopologySettings withDefaultTransferRate(int value) {
         return new TopologySettings(value, networkCapacity, maxNodesPerNetwork,
                 maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs);
@@ -154,7 +176,12 @@ public final class TopologySettings {
 
     public TopologySettings withDefaultEdgeAttrs(EdgeAttrs value) {
         return new TopologySettings(defaultTransferRate, networkCapacity, maxNodesPerNetwork,
-                maxNodesPerPlayer, allowCreativeStorage, enabled, value);
+                maxNodesPerPlayer, allowCreativeStorage, enabled, value, uniqueStrongSource);
+    }
+
+    public TopologySettings withUniqueStrongSource(boolean value) {
+        return new TopologySettings(defaultTransferRate, networkCapacity, maxNodesPerNetwork,
+                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs, value);
     }
 
     @Override
@@ -165,6 +192,7 @@ public final class TopologySettings {
                 + ", maxNodesPerPlayer=" + maxNodesPerPlayer
                 + ", allowCreative=" + allowCreativeStorage
                 + ", enabled=" + enabled
-                + ", defaultEdgeAttrs=" + defaultEdgeAttrs + '}';
+                + ", defaultEdgeAttrs=" + defaultEdgeAttrs
+                + ", uniqueStrongSource=" + uniqueStrongSource + '}';
     }
 }

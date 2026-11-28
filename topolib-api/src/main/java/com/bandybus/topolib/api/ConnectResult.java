@@ -40,6 +40,14 @@ public enum ConnectResult {
      */
     STRONG_SOURCE_LIMIT,
 
+    /**
+     * 两个<b>各自已有网络</b>的网络都含无限源，尝试合并。
+     *
+     * <p>与 {@link #STRONG_SOURCE_LIMIT} 分开，是为了让链接器能告诉玩家
+     * "这是合并两个已有强源的网络"，而不是笼统的"连不上"。</p>
+     */
+    STRONG_SOURCE_MERGE,
+
     /** 网络节点数或边数达到上限。 */
     LIMIT_REACHED,
 

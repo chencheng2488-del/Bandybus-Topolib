@@ -205,8 +205,11 @@ TopolibApi.addStorageResolver((level, pos) ->
                 ? new ManaJarStorage(tile) : null);
 ```
 
-`creative() == true` 的容器是**无限源**：一个网络最多一个，连边时第二个会被拒绝
-（`ConnectResult.STRONG_SOURCE_LIMIT`）；`allowCreativeStorage=false` 时它们整体不参与。
+`creative() == true` 的容器是**无限源**。默认**允许**多个无限源进同一张网（吞吐相加）；
+开启 `uniqueStrongSource`（默认关闭）后才强制“一个网络最多一个”，并区分：
+- 往已有网络里塞第二个 → `STRONG_SOURCE_LIMIT`；
+- 合并两个各自已有强源的网络 → `STRONG_SOURCE_MERGE`。
+`allowCreativeStorage=false` 时它们整体不参与。
 
 ### 3.4 把引擎参数喂给库
 
@@ -306,7 +309,8 @@ NodeRule even = NodeRules.pull("mymod:even", ctx -> {
 - 连接由 `LinkRule` 决定：`inbound(类型)`、`outbound(类型)`、`both(类型)`；双方规则合并后决定方向，双向就生成两条有向边；
 - 没有规则允许的类型对 → `ConnectResult.INVALID_PAIR`；
 - 资源 Key 不一致 → `RESOURCE_MISMATCH`（没有容器的节点用 `resource(...)` 声明的 Key）；
-- 一个网络只允许一个无限源 → 第二个 `STRONG_SOURCE_LIMIT`；
+- 默认允许多个无限源；只有开启 `uniqueStrongSource` 时才拒绝：
+  `STRONG_SOURCE_LIMIT`（第二个强源）或 `STRONG_SOURCE_MERGE`（合并两个已有强源的网络）；
 - 自动扫描建的边带 `auto` 标记；玩家手动断开自动边会写进排除表，扫描不会马上连回来
   （`excludeAuto` / `clearExcluded` / `excludedOf`）；
 - **网络成立条件**见 §1.1：孤立节点、只有锚点/容器的分量没有网络；
@@ -430,6 +434,7 @@ NodeRegistration.of(...).screen(spec).register();
 | `maxNodesPerNetwork` | `0` | 0 = 不限 |
 | `maxNodesPerPlayer` | `0` | 0 = 不限 |
 | `allowCreativeStorage` | `true` | 是否允许无限源参与 |
+| `uniqueStrongSource` | `false` | 是否强制一个网络最多一个无限源 |
 | `scanIntervalTicks` | `20` | 自动扫描间隔 |
 | `saveIntervalTicks` | `200` | 落盘间隔 |
 
@@ -457,7 +462,7 @@ NodeRegistration.of(...).screen(spec).register();
 1. **节点登记了吗？** `/topolib inspect <pos>` 里 `registered=false` → 检查 `registerNodes()` 有没有在构造阶段调用、`bindBlockEntity` 的类对不对；
 2. **容器解析到了吗？** inspect 里没有容器/缓冲恒 0 → 检查 `addStorageResolver` 是否注册、`level.getBlockEntity(pos)` 是不是你的类型；
 3. **类型重复？** 启动日志会抛 `IllegalStateException`（同一 `TypeId` 注册两次）；
-4. **连接被拒？** 看 `ConnectResult`：`INVALID_PAIR`=规则不允许；`RESOURCE_MISMATCH`=资源 Key 不同；`STRONG_SOURCE_LIMIT`=第二个无限源；`CREATIVE_DISABLED`=策略关了创造源；
+4. **连接被拒？** 看 `ConnectResult`：`INVALID_PAIR`=规则不允许；`RESOURCE_MISMATCH`=资源 Key 不同；`STRONG_SOURCE_LIMIT`=开启强源唯一后塞入第二个强源；`STRONG_SOURCE_MERGE`=合并两个已有强源的网络；`CREATIVE_DISABLED`=策略关了创造源；
 5. **区块加载后没登记？** 发现是延迟一 tick 的，刚放下的方块下一 tick 才在 inspect 里出现；
 6. **方块被右键吞了？** 空手右键要有界面，方块 `use` 不要返回 `SUCCESS`/`CONSUME`；
 7. **设置不生效？** 节点设置是服务端状态，客户端改完要发包让服务端写 `updateSettings`。

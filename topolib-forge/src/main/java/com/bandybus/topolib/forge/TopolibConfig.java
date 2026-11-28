@@ -28,6 +28,7 @@ public final class TopolibConfig {
     private static final ForgeConfigSpec.IntValue MAX_NODES_PER_NETWORK;
     private static final ForgeConfigSpec.IntValue MAX_NODES_PER_PLAYER;
     private static final ForgeConfigSpec.BooleanValue ALLOW_CREATIVE;
+    private static final ForgeConfigSpec.BooleanValue UNIQUE_STRONG;
     private static final ForgeConfigSpec.IntValue SCAN_INTERVAL_TICKS;
     private static final ForgeConfigSpec.IntValue SAVE_INTERVAL_TICKS;
 
@@ -55,6 +56,9 @@ public final class TopolibConfig {
         ALLOW_CREATIVE = builder
                 .comment("是否允许创造/无限源参与网络。专用服务器建议关闭。")
                 .define("allowCreativeStorage", true);
+        UNIQUE_STRONG = builder
+                .comment("是否强制一个网络最多一个无限源。默认关闭（允许多个）。")
+                .define("uniqueStrongSource", false);
         builder.pop();
 
         builder.comment("节奏。").push("schedule");
@@ -83,7 +87,7 @@ public final class TopolibConfig {
                 MAX_NODES_PER_NETWORK.get(),
                 MAX_NODES_PER_PLAYER.get(),
                 ALLOW_CREATIVE.get(),
-                ENABLED.get());
+                ENABLED.get()).withUniqueStrongSource(UNIQUE_STRONG.get());
     }
 
     public static int scanIntervalTicks() {

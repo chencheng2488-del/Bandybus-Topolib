@@ -516,6 +516,23 @@ D 的 `WIRELESS_RX` 直接读 B 的 `WIRELESS_TX`，根本不经过 C。
 `PersistenceTest`/`CoreElectionTest` 按断路语义更新；351 全绿。
 
 ---
+## 四点十五、强源唯一改为可选策略（2026-11-28）
+
+默认**允许多个无限源在同一网络**（节点缓冲下吞吐相加，没有正确性问题）。
+`TopologySettings.uniqueStrongSource`（库配置 `uniqueStrongSource`，Ars 配置
+`enforceUniqueStrongSource`）默认 `false`；开启后才拒绝，并区分两种原因：
+
+- `STRONG_SOURCE_LIMIT`：往已有网络里塞第二个强源；
+- `STRONG_SOURCE_MERGE`：合并两个各自已有强源的网络。
+
+诊断 `STRONG_SOURCE_MULTIPLE` 只在策略开启时报告（关闭时多强源是合法状态）。
+链接器/Ars 链接器都把这两个结果映射成明确文案。
+
+测试：`StrongSourcePolicyTest` 覆盖默认放行、限额、合并三种情况；
+原有"拒绝第二个强源"的用例显式开启策略。355 全绿。
+
+---
+
 ## 六、多加载器策略
 
 架构上已经准备好了：核心三层零 MC，`topolib-mc` 零加载器（由纯度检查强制）。

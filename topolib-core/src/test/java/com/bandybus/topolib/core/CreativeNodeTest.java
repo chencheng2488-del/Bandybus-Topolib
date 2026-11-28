@@ -130,7 +130,7 @@ class CreativeNodeTest {
 
     @Test
     void secondCreativeNodeCannotJoinTheSameNetwork() {
-        topology = topology(TopologySettings.DEFAULT);
+        topology = topology(TopologySettings.DEFAULT.withUniqueStrongSource(true));
         sink();
         wire(topology);
         topology.register(TestSupport.pos(3), types.require(WELL), null,
@@ -167,5 +167,21 @@ class CreativeNodeTest {
         assertEquals(key, types.require(WELL).resource());
         assertFalse(topology.diagnose().stream()
                 .anyMatch(diagnostic -> diagnostic.kind() == Diagnostic.Kind.RESOURCE_MISMATCH));
+    }
+
+    @Test
+    void multipleCreativeNodesAreAllowedByDefault() {
+        topology = topology(TopologySettings.DEFAULT);
+        TestSupport.TestStorage sink = sink();
+        wire(topology);
+        NodePos second = TestSupport.pos(3);
+        topology.register(second, types.require(WELL), null, NodeSettings.DEFAULT.withRate(7));
+        assertEquals(ConnectResult.OK, topology.connect(second, TestSupport.pos(1)),
+                "默认不强制强源唯一：第二个泉可以进同一张网");
+
+        TransferReport report = topology.settle();
+
+        assertEquals(14L, report.created(), "两个泉各产出 7");
+        assertEquals(14L, sink.amountNow());
     }
 }

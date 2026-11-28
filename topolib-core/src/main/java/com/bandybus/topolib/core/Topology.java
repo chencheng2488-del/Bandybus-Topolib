@@ -427,12 +427,16 @@ public final class Topology {
 
         int componentA = graph.componentId(a);
         int componentB = graph.componentId(b);
-        if (componentA != componentB) {
-            // 强源唯一：合并后如果出现两个无限源就拒绝。弱源（普通容器）不限制。
-            int strong = countStrongSources(nodesOfComponent(componentA))
-                    + countStrongSources(nodesOfComponent(componentB));
-            if (strong > 1) {
-                return ConnectResult.STRONG_SOURCE_LIMIT;
+        if (componentA != componentB && settings.uniqueStrongSource()) {
+            // 可选的强源唯一策略（默认关闭）。弱源（普通容器）不受限制。
+            int strongA = countStrongSources(nodesOfComponent(componentA));
+            int strongB = countStrongSources(nodesOfComponent(componentB));
+            if (strongA + strongB > 1) {
+                // 两侧都已经是"有强源的网络"→ 合并；否则是往已有网络里塞第二个强源
+                boolean bothNetworks = componentHasNetwork(componentA)
+                        && componentHasNetwork(componentB);
+                return bothNetworks ? ConnectResult.STRONG_SOURCE_MERGE
+                        : ConnectResult.STRONG_SOURCE_LIMIT;
             }
         }
 
@@ -1091,7 +1095,8 @@ public final class Topology {
                 }
                 if (isCreativeNode(supplier)) {
                     // 创造源只能被沿边抽；收集端关掉 = 没人抽 = 不产出
-                    if (!settings.allowCreativeStorage() || !supplier.equals(chosenStrong)) {
+                    if (!settings.allowCreativeStorage()
+                            || (settings.uniqueStrongSource() && !supplier.equals(chosenStrong))) {
                         continue;
                     }
                     NodeState supplierState = states.get(supplier);
@@ -1140,7 +1145,8 @@ public final class Topology {
                 if (!settings.allowCreativeStorage() && storage.creative()) {
                     continue;
                 }
-                if (storage.creative() && !supplier.equals(chosenStrong)) {
+                if (storage.creative() && settings.uniqueStrongSource()
+                        && !supplier.equals(chosenStrong)) {
                     continue;
                 }
                 EdgePlan plan = edgePlan(supplier, node);
@@ -2657,6 +2663,18 @@ public final class Topology {
             }
         }
         return result;
+    }
+
+    /** 该连通分量当前是否已经是一个"网络"（有 assignment）。 */
+    private boolean componentHasNetwork(int component) {
+        List<NodePos> sorted = sortedStates();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            if (graph.componentId(pos) == component && assignment.get(pos) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int mergedComponentSize(NodePos a, NodePos b) {
