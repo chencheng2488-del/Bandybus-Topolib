@@ -105,28 +105,34 @@
 
 ## 依赖方式（开发者）
 
-> ⚠ 以下坐标与仓库地址**尚未发布**，为占位写法。发布后本节会替换为真实值。
-
-在 `build.gradle` 中：
+**JitPack**（按 tag 构建，公开可用）：
 
 ```groovy
 repositories {
-    maven { url = "https://<尚未发布的仓库地址>" }
+    maven { url = "https://jitpack.io" }
 }
 
 dependencies {
-    // 仅编译可见；运行时不打包，玩家必须自行安装
-    compileOnly fg.deobf("<group>:topolib-api:<version>")
-    compileOnly fg.deobf("<group>:topolib-forge:<version>")
-
-    // 或者：随你的 jar 一起分发，玩家无需额外安装
-    jarJar("<group>:topolib-forge:[<version>,<next-major>)") {
-        jarJar.pin(it, "<version>")
-    }
+    // 仅编译可见；运行期由玩家安装 topolib-forge jar
+    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.1.0-alpha.2"
 }
 ```
 
-**jarJar 必须写版本区间，不要 pin 死单版。** 多个模组同时打包本库时，Forge 会协商只加载一份；区间没有交集会导致启动阶段直接报错（`fml.dependencyloading.conflictingdependencies`）。
+**mavenLocal**（本地调试 / 自己打 jarJar 时）：
+
+```bash
+./gradlew :topolib-forge:publishToMavenLocal
+```
+
+```groovy
+dependencies {
+    compileOnly "com.bandybus.topolib:topolib-forge:0.1.0"
+}
+```
+
+> 目前只发布自包含的 `topolib-forge`：graph/api/core/mc 的 class 已经并进这个 jar，
+> 不需要单独依赖 `topolib-api`。alpha 阶段请让玩家直接安装 jar；
+> `jarJar` 的版本区间等 0.1.0 稳定发布后再启用。
 
 在 `mods.toml` 里声明为**软依赖**：
 
