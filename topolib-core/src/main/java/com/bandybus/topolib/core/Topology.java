@@ -1062,36 +1062,35 @@ public final class Topology {
         for (int m = 0; m < members.size(); m++) {
             NodePos node = members.get(m);
             NodeState state = states.get(node);
-            if (state == null || !state.settings().enabled()) {
-                continue;
-            }
-            if (!world.isLoaded(node)) {
-                // 收集方自己没加载就不该动手：否则会替一个不存在的接收方把源抽干，
-                // 资源卡在缓冲里，玩家回来时才发现源空了
+            if (state == null || !state.settings().enabled() || !world.isLoaded(node)) {
                 continue;
             }
             if (!pulls(state.type())) {
                 continue;
             }
-            // 自定义拉取规则替代预制行为：两者同时跑会把同一份资源搬两遍
+            // 自定义拉取规则暂时仍走网络缓冲（上下文 API 未迁移）
             List<PullRule> customPull = state.type().customPullRules();
             if (!customPull.isEmpty()) {
                 long[] custom = collectWithRules(node, state, customPull, buffer, capacity, broken);
                 buffer = custom[0];
                 continue;
             }
+            // 严格模型：每个节点只有自己的内部缓冲区；容器只是"外部端点"。
+            ResourceStorage own = nodeStore(node, state);
             long limit = transferLimit(state);
             long remaining = limit;
             List<NodePos> suppliers = graph.predecessors(node);
             for (int s = 0; s < suppliers.size(); s++) {
                 NodePos supplier = suppliers.get(s);
                 if (!isNodeEnabled(supplier) || !world.isLoaded(supplier)) {
-                    // 关闭/未加载的节点不参与：既不能当供应商，也不能当目标
                     continue;
                 }
+                long space = Math.max(0L, own.space());
+                if (space <= 0L) {
+                    break;
+                }
                 if (isCreativeNode(supplier)) {
-                    // 创造源只能被"沿边抽"，不再直接往网络缓冲注入。
-                    // 收集端关掉 = 没人抽 = 不产出。
+                    // 创造源只能被沿边抽；收集端关掉 = 没人抽 = 不产出
                     if (!settings.allowCreativeStorage() || !supplier.equals(chosenStrong)) {
                         continue;
                     }
@@ -1099,42 +1098,39 @@ public final class Topology {
                     if (supplierState == null) {
                         continue;
                     }
-                    EdgePlan creativePlan = edgePlan(supplier, node);
-                    if (creativePlan == null) {
+                    EdgePlan plan = edgePlan(supplier, node);
+                    if (plan == null) {
                         continue;
                     }
-                    long space = capacity - buffer;
-                    if (space <= 0L) {
-                        return new long[]{buffer, lost, created};
-                    }
                     long want = space;
-                    // 收集端自己的速率
                     if (limit != UNLIMITED) {
                         want = Math.min(want, remaining);
                         if (want <= 0L) {
                             break;
                         }
                     }
-                    // 创造源自己的速率（泉的 GUI 速率）
                     long sourceLimit = transferLimit(supplierState);
                     if (sourceLimit != UNLIMITED) {
                         want = Math.min(want, sourceLimit);
                     }
-                    if (creativePlan.capacity != UNLIMITED) {
-                        want = Math.min(want, creativePlan.capacity);
+                    if (plan.capacity != UNLIMITED) {
+                        want = Math.min(want, plan.capacity);
                     }
-                    if (want > 0L) {
-                        buffer += want;
-                        created += want;
-                        if (limit != UNLIMITED) {
-                            remaining -= want;
-                        }
+                    if (want <= 0L) {
+                        continue;
+                    }
+                    long loss = lossOf(want, plan.lossBasisPoints);
+                    long arrived = want - loss;
+                    long inserted = own.insert(arrived, false);
+                    created += inserted;
+                    lost += loss;
+                    if (limit != UNLIMITED) {
+                        remaining -= inserted;
                     }
                     continue;
                 }
                 ResourceStorage storage = world.storageAt(supplier);
                 if (storage == null) {
-                    // 邻居不是容器（例如另一个代理），跳过；这不代表它失效
                     continue;
                 }
                 if (!storage.valid()) {
@@ -1142,21 +1138,14 @@ public final class Topology {
                     continue;
                 }
                 if (!settings.allowCreativeStorage() && storage.creative()) {
-                    // 服务端不允许创造源：它既不参与结算，也不占"强源"名额
                     continue;
                 }
                 if (storage.creative() && !supplier.equals(chosenStrong)) {
-                    // 强源唯一：本网络已经选了别的强源，这一个不参与
                     continue;
                 }
                 EdgePlan plan = edgePlan(supplier, node);
                 if (plan == null) {
-                    // 这条边被停用（enabled = false），整条跳过
                     continue;
-                }
-                long space = capacity - buffer;
-                if (space <= 0L) {
-                    return new long[]{buffer, lost, created};
                 }
                 long want = space;
                 if (limit != UNLIMITED) {
@@ -1168,46 +1157,56 @@ public final class Topology {
                 if (plan.capacity != UNLIMITED) {
                     want = Math.min(want, plan.capacity);
                 }
-                if (want <= 0L) {
+                long real = storage.extract(want, true);
+                if (real <= 0L) {
                     continue;
                 }
+                want = Math.min(want, real);
+                long loss = lossOf(want, plan.lossBasisPoints);
+                long arrived = want - loss;
                 long got = storage.extract(want, false);
                 if (got < 0L || got > want) {
                     throw new IllegalStateException(
                             "容器 extract 返回越界值：" + got + "（请求 " + want + "）");
                 }
-                // 收集是"从相邻容器抽进缓冲"，不计损耗：损耗记在真正交付给对端的那一步
-                // （见 distribute），而两阶段模型里同一条边两段都走，计两次会让一条 10% 的边
-                // 每 tick 吃掉 19%。
-                buffer += got;
+                long inserted = own.insert(arrived, false);
+                if (inserted < arrived) {
+                    storage.insert(arrived - inserted, false);
+                }
+                lost += loss;
                 if (limit != UNLIMITED) {
-                    remaining -= got;
+                    remaining -= inserted;
+                }
+            }
+            // 无线发送端：把本地缓冲搬进网络通道
+            if (state.type().hasRole(NodeRole.WIRELESS_TX)) {
+                long room = Math.max(0L, capacity - buffer);
+                long amount = Math.min(own.amount(), room);
+                if (limit != UNLIMITED) {
+                    amount = Math.min(amount, limit);
+                }
+                if (amount > 0L) {
+                    buffer += own.extract(amount, false);
                 }
             }
         }
         return new long[]{buffer, lost, created};
     }
 
-    /** 第二阶段：分发。返回 {实际分发量, 剩余缓冲, 途中损耗}。 */
     private long[] distribute(List<NodePos> members, long buffer, List<NodePos> broken) {
         long insertedTotal = 0L;
         long lostTotal = 0L;
         long available = buffer;
 
-        for (int m = 0; m < members.size() && available > 0L; m++) {
+        for (int m = 0; m < members.size(); m++) {
             NodePos node = members.get(m);
             NodeState state = states.get(node);
-            if (state == null || !state.settings().enabled()) {
-                continue;
-            }
-            if (!world.isLoaded(node)) {
-                // 分发方没加载就别动缓冲，否则资源会在无人接手时被算作"已分发"
+            if (state == null || !state.settings().enabled() || !world.isLoaded(node)) {
                 continue;
             }
             if (!pushes(state.type())) {
                 continue;
             }
-            // 自定义推送规则替代预制行为（同上：避免双重搬运）
             List<PushRule> customPush = state.type().customPushRules();
             if (!customPush.isEmpty()) {
                 long[] custom = distributeWithRules(node, state, customPush, available, broken);
@@ -1217,19 +1216,33 @@ public final class Topology {
                 continue;
             }
 
+            ResourceStorage own = nodeStore(node, state);
+            long limit = transferLimit(state);
+            // 无线接收端：先从网络通道取进本地缓冲
+            if (state.type().hasRole(NodeRole.WIRELESS_RX)) {
+                long amount = Math.min(available, Math.max(0L, own.space()));
+                if (limit != UNLIMITED) {
+                    amount = Math.min(amount, limit);
+                }
+                if (amount > 0L) {
+                    available -= own.insert(amount, false);
+                }
+            }
+
             List<ResourceStorage> storages = new ArrayList<ResourceStorage>();
             List<EdgePlan> plans = new ArrayList<EdgePlan>();
             List<NodePos> targets = graph.successors(node);
             for (int t = 0; t < targets.size(); t++) {
                 NodePos target = targets.get(t);
-                if (isCreativeNode(target)) {
-                    // 创造源不接收资源：它不是容器，也不是汇
+                if (isCreativeNode(target) || !isNodeEnabled(target) || !world.isLoaded(target)) {
                     continue;
                 }
-                if (!isNodeEnabled(target)) {
+                NodeState targetState = states.get(target);
+                if (targetState == null) {
                     continue;
                 }
-                if (!world.isLoaded(target)) {
+                // 同一条边一 tick 只走一个方向：对端能拉、且本端有容器时，由对端拉。
+                if (pulls(targetState.type()) && hasContainer(node)) {
                     continue;
                 }
                 ResourceStorage storage = world.storageAt(target);
@@ -1278,38 +1291,123 @@ public final class Topology {
                 continue;
             }
 
-            long budget = available;
-            long limit = transferLimit(state);
+            long budget = Math.min(own.amount(), totalDemand);
             if (limit != UNLIMITED) {
                 budget = Math.min(budget, limit);
             }
-            budget = Math.min(budget, totalDemand);
             if (budget <= 0L) {
                 continue;
             }
 
             long[] allocation = WaterFillingAllocator.allocate(demands, limits, budget);
-            long spent = 0L;
             for (int i = 0; i < count; i++) {
                 if (allocation[i] <= 0L) {
                     continue;
                 }
                 long loss = lossOf(allocation[i], plans.get(i).lossBasisPoints);
                 long arrived = allocation[i] - loss;
+                long taken = own.extract(allocation[i], false);
                 long got = arrived > 0L ? storages.get(i).insert(arrived, false) : 0L;
                 if (got < 0L || got > arrived) {
                     throw new IllegalStateException("容器 insert 返回越界值："
                             + got + "（请求 " + arrived + "）");
                 }
-                // 损耗是真实消失的量；对端没收下的部分不算损耗，留在缓冲里下次再发，
-                // 否则"模拟说能收、提交却没全收"会表现为资源凭空蒸发。
-                spent += got + loss;
+                if (got < arrived) {
+                    own.insert(arrived - got, false);
+                }
+                if (taken < allocation[i]) {
+                    own.insert(allocation[i] - taken, false);
+                }
                 lostTotal += loss;
                 insertedTotal += got;
             }
-            available -= spent;
         }
         return new long[]{insertedTotal, available, lostTotal};
+    }
+
+    /** 节点内部缓冲（严格模型）：容器不再充当节点的缓冲区，只作为抽/推的外部端点。 */
+    private ResourceStorage nodeStore(NodePos pos, NodeState state) {
+        return new NodeBufferStorage(pos, state);
+    }
+
+    /** 该节点是否带外部容器（决定"拉 vs 推"由哪一侧执行）。 */
+    private boolean hasContainer(NodePos pos) {
+        ResourceStorage storage = world.storageAt(pos);
+        return storage != null && storage.valid();
+    }
+
+    /** 把节点内部缓冲包装成 ResourceStorage；容量来自 NodeSettings.bufferCapacity。 */
+    private final class NodeBufferStorage implements ResourceStorage {
+
+        private final NodePos pos;
+        private final NodeState state;
+
+        NodeBufferStorage(NodePos pos, NodeState state) {
+            this.pos = pos;
+            this.state = state;
+        }
+
+        @Override
+        public ResourceKey key() {
+            return state.type().resource();
+        }
+
+        @Override
+        public long amount() {
+            return nodeBuffer(pos);
+        }
+
+        @Override
+        public long capacity() {
+            int capacity = nodeBufferCapacity(pos);
+            return capacity < 0 ? Long.MAX_VALUE : capacity;
+        }
+
+        @Override
+        public long space() {
+            long capacity = capacity();
+            return capacity == Long.MAX_VALUE ? Long.MAX_VALUE
+                    : Math.max(0L, capacity - amount());
+        }
+
+        @Override
+        public long insert(long amount, boolean simulate) {
+            if (amount <= 0L) {
+                return 0L;
+            }
+            long accepted = Math.min(amount, space());
+            if (!simulate) {
+                setNodeBuffer(pos, amount() + accepted);
+            }
+            return accepted;
+        }
+
+        @Override
+        public long extract(long amount, boolean simulate) {
+            if (amount <= 0L) {
+                return 0L;
+            }
+            long taken = Math.min(amount, amount());
+            if (!simulate) {
+                setNodeBuffer(pos, amount() - taken);
+            }
+            return taken;
+        }
+
+        @Override
+        public boolean valid() {
+            return true;
+        }
+
+        @Override
+        public boolean creative() {
+            return false;
+        }
+
+        @Override
+        public com.bandybus.topolib.api.LocalizedText label() {
+            return state.type().displayName();
+        }
     }
 
     /**

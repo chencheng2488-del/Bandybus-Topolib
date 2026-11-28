@@ -43,77 +43,82 @@ class SettlementTest {
         return storage;
     }
 
+    private NodePos proxy(int x, TypeId type, NodeSettings settings) {
+        NodePos pos = TestSupport.pos(x);
+        topology.register(pos, types.require(type), null, settings);
+        return pos;
+    }
+
     private long bufferOf(int x) {
         return topology.networkAt(TestSupport.pos(x)).buffer();
     }
 
     @Test
-    void sourceToSinkGoesThroughTheNetworkBuffer() {
+    void collectorPullsIntoItsOwnBuffer() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
+        NodePos sink = proxy(1, TestSupport.SINK_ID, NodeSettings.DEFAULT);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
 
         TransferReport report = topology.settle();
 
-        assertEquals(100L, report.moved());
+        assertEquals(0L, report.moved(), "只拉进自己的缓冲，还没有交付给任何容器");
         assertEquals(0L, source.amountNow());
-        assertEquals(100L, sink.amountNow());
-        assertEquals(0L, bufferOf(0), "搬完后缓冲应当被清空");
+        assertEquals(100L, topology.nodeBuffer(sink), "资源现在在收集端自己的缓冲里");
     }
 
     @Test
-    void bufferRetainsWhatTheSinkCannotTake() {
+    void collectorBufferStopsAtItsCapacity() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 10L, 0L);
+        NodePos sink = proxy(1, TestSupport.SINK_ID, NodeSettings.DEFAULT.withBufferCapacity(10));
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
 
-        TransferReport report = topology.settle();
+        topology.settle();
 
-        assertEquals(10L, report.moved(), "只有真正装进容器的才算搬运");
-        assertEquals(0L, source.amountNow(), "源已被抽空");
-        assertEquals(10L, sink.amountNow());
-        assertEquals(90L, bufferOf(0), "装不下的部分留在网络缓冲里，不能凭空消失");
+        assertEquals(90L, source.amountNow(), "装不下的部分留在源容器里");
+        assertEquals(10L, topology.nodeBuffer(sink), "节点缓冲被填满");
     }
 
     @Test
-    void distributorRateDrainsBufferOverSeveralTicks() {
-        node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.updateSettings(TestSupport.pos(0), NodeSettings.DEFAULT.withRate(30));
+    void pusherDrainsItsOwnBufferOverSeveralTicks() {
+        NodePos source = proxy(0, TestSupport.SOURCE_ID,
+                NodeSettings.DEFAULT.withBufferCapacity(1000).withRate(30));
+        topology.setNodeBuffer(source, 100L);
+        TestSupport.TestStorage sink = node(1, TestSupport.STORE_ID, 1000L, 0L);
+        topology.connect(source, TestSupport.pos(1));
 
         assertEquals(30L, topology.settle().moved());
-        assertEquals(70L, bufferOf(0));
+        assertEquals(70L, topology.nodeBuffer(source));
         assertEquals(30L, sink.amountNow());
 
         assertEquals(30L, topology.settle().moved());
-        assertEquals(40L, bufferOf(0));
+        assertEquals(40L, topology.nodeBuffer(source));
         assertEquals(60L, sink.amountNow());
     }
 
     @Test
-    void collectorRateLimitsHowMuchEntersTheBuffer() {
+    void collectorRateLimitsHowMuchEntersItsBuffer() {
         TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        node(1, TestSupport.SINK_ID, 1000L, 0L);
+        NodePos sink = proxy(1, TestSupport.SINK_ID, NodeSettings.DEFAULT.withRate(7));
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        // 收取方是 SINK（它有 ACCEPT 角色）
-        topology.updateSettings(TestSupport.pos(1), NodeSettings.DEFAULT.withRate(7));
 
-        assertEquals(7L, topology.settle().moved());
+        topology.settle();
+
         assertEquals(93L, source.amountNow());
-        assertEquals(0L, bufferOf(0), "收多少就发多少，缓冲不积压");
+        assertEquals(7L, topology.nodeBuffer(sink));
+        assertEquals(0L, bufferOf(0), "收集阶段不使用网络缓冲");
     }
 
     @Test
     void strongSourceSuppliesWithoutBeingDepleted() {
         TestSupport.TestStorage strong = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
         strong.creative = true;
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 250L, 0L);
+        NodePos sink = proxy(1, TestSupport.SINK_ID,
+                NodeSettings.DEFAULT.withBufferCapacity(250));
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
 
         topology.settle();
 
-        assertEquals(250L, sink.amountNow());
+        assertEquals(250L, topology.nodeBuffer(sink), "收集端缓冲里拿到 250");
         assertEquals(0L, strong.amountNow(), "无限源的内容不减少");
     }
 
@@ -149,11 +154,11 @@ class SettlementTest {
     void strongFlagChangingAtRuntimeIsDiagnosedAndOnlyOneParticipates() {
         TestSupport.TestStorage first = node(0, TestSupport.SOURCE_ID, 1000L, 0L);
         TestSupport.TestStorage second = node(1, TestSupport.SOURCE_ID, 1000L, 0L);
-        TestSupport.TestStorage sink = node(2, TestSupport.SINK_ID, 500L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
-        topology.connect(TestSupport.pos(1), TestSupport.pos(2));
+        NodePos sink = proxy(2, TestSupport.SINK_ID,
+                NodeSettings.DEFAULT.withBufferCapacity(500));
+        topology.connect(TestSupport.pos(0), sink);
+        topology.connect(TestSupport.pos(1), sink);
 
-        // 连接时都还不是无限源，所以能连上；随后运行期变成无限源
         first.creative = true;
         second.creative = true;
 
@@ -170,7 +175,7 @@ class SettlementTest {
 
         topology.settle();
 
-        assertEquals(500L, sink.amountNow(), "只有位置最小的无限源参与结算");
+        assertEquals(500L, topology.nodeBuffer(sink), "只有位置最小的无限源参与结算");
         assertTrue(first.extractCalls > 0, "位置最小的那个应当被抽过");
         assertEquals(0, second.extractCalls, "未被选中的无限源不得被抽取");
     }
@@ -198,36 +203,39 @@ class SettlementTest {
     }
 
     @Test
-    void conservationHoldsIncludingBuffer() {
+    void conservationHoldsAcrossContainersAndNodeBuffers() {
         TestSupport.TestStorage s0 = node(0, TestSupport.SOURCE_ID, 200L, 60L);
         TestSupport.TestStorage s1 = node(1, TestSupport.SOURCE_ID, 200L, 40L);
-        TestSupport.TestStorage t0 = node(2, TestSupport.SINK_ID, 15L, 0L);
-        TestSupport.TestStorage t1 = node(3, TestSupport.SINK_ID, 500L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(2));
-        topology.connect(TestSupport.pos(0), TestSupport.pos(3));
-        topology.connect(TestSupport.pos(1), TestSupport.pos(2));
-        topology.connect(TestSupport.pos(1), TestSupport.pos(3));
+        NodePos t0 = proxy(2, TestSupport.SINK_ID, NodeSettings.DEFAULT.withBufferCapacity(15));
+        NodePos t1 = proxy(3, TestSupport.SINK_ID, NodeSettings.DEFAULT.withBufferCapacity(500));
+        topology.connect(TestSupport.pos(0), t0);
+        topology.connect(TestSupport.pos(0), t1);
+        topology.connect(TestSupport.pos(1), t0);
+        topology.connect(TestSupport.pos(1), t1);
 
-        long before = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow()
-                + bufferOf(0);
+        long before = s0.amountNow() + s1.amountNow()
+                + topology.nodeBuffer(t0) + topology.nodeBuffer(t1) + bufferOf(0);
         topology.settle();
-        long after = s0.amountNow() + s1.amountNow() + t0.amountNow() + t1.amountNow()
-                + bufferOf(0);
+        long after = s0.amountNow() + s1.amountNow()
+                + topology.nodeBuffer(t0) + topology.nodeBuffer(t1) + bufferOf(0);
 
-        assertEquals(before, after, "容器 + 缓冲的总量必须守恒");
-        assertEquals(15L, t0.amountNow(), "容量最小的端点应被填满");
+        assertEquals(before, after, "容器 + 节点缓冲 + 网络缓冲的总量必须守恒");
+        assertEquals(15L, topology.nodeBuffer(t0), "容量最小的收集端缓冲应被填满");
     }
 
     @Test
     void invalidStorageIsUnregistered() {
-        node(0, TestSupport.SOURCE_ID, 1000L, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 1000L, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
+        NodePos source = proxy(0, TestSupport.SOURCE_ID,
+                NodeSettings.DEFAULT.withBufferCapacity(1000));
+        topology.setNodeBuffer(source, 100L);
+        TestSupport.TestStorage sink = node(1, TestSupport.STORE_ID, 1000L, 0L);
+        topology.connect(source, TestSupport.pos(1));
 
         sink.valid = false;
         topology.settle();
 
         assertFalse(topology.isRegistered(TestSupport.pos(1)), "失效容器应被注销");
+        assertEquals(100L, topology.nodeBuffer(source), "推不过去时资源留在自己的缓冲里");
     }
 
     @Test

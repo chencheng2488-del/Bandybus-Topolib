@@ -116,13 +116,16 @@ class CreativeNodeTest {
 
     @Test
     void bufferCapacityStillLimitsOneTick() {
-        topology = topology(TopologySettings.DEFAULT.withNetworkCapacity(5L));
-        sink();
+        topology = topology(TopologySettings.DEFAULT);
+        TestSupport.TestStorage sink = sink();
         wire(topology);
+        NodePos anchor = TestSupport.pos(1);
+        topology.updateSettings(anchor, topology.settingsAt(anchor).withBufferCapacity(5));
 
         TransferReport report = topology.settle();
 
-        assertEquals(5L, report.created(), "缓冲只有 5：一 tick 最多产 5");
+        assertEquals(5L, report.created(), "收集端缓冲只有 5：一 tick 最多产 5");
+        assertEquals(5L, sink.amountNow(), "产出的 5 在同一个 tick 里被推给容器");
     }
 
     @Test

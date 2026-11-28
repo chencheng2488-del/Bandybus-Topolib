@@ -2,6 +2,7 @@ package com.bandybus.topolib.core;
 
 import com.bandybus.topolib.api.DeclarativeConnectPolicy;
 import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.api.NodeSettings;
 import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.graph.EdgeAttrs;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,24 @@ class EdgeAttributesTest {
         world = new TestSupport.TestWorld();
         types = TestSupport.types();
         topology = new Topology(types, DeclarativeConnectPolicy.INSTANCE, world, TopologySettings.DEFAULT);
+    }
+
+    /** 只有内部缓冲的推节点：不挂容器，直接预填缓冲。 */
+    private NodePos bufferNode(int x, long amount) {
+        NodePos pos = TestSupport.pos(x);
+        topology.register(pos, types.require(TestSupport.SOURCE_ID), null,
+                NodeSettings.DEFAULT.withBufferCapacity(1000));
+        topology.setNodeBuffer(pos, amount);
+        return pos;
+    }
+
+    /** 纯容器端点（STORE），作为推的目标。 */
+    private TestSupport.TestStorage sinkNode(int x) {
+        NodePos pos = TestSupport.pos(x);
+        TestSupport.TestStorage storage =
+                world.put(pos, new TestSupport.TestStorage(TestSupport.MANA, 1000L, 0L));
+        topology.register(pos, types.require(TestSupport.STORE_ID), null);
+        return storage;
     }
 
     private TestSupport.TestStorage node(int x, com.bandybus.topolib.api.TypeId type, long amount) {
@@ -69,25 +88,26 @@ class EdgeAttributesTest {
 
     @Test
     void perTickCapacityCapsEachSettlement() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(30L, 0L, 0, true));
+        NodePos source = bufferNode(0, 100L);
+        TestSupport.TestStorage sink = sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(30L, 0L, 0, true));
 
         assertEquals(30L, topology.settle().moved());
-        assertEquals(70L, source.amountNow());
+        assertEquals(70L, topology.nodeBuffer(source));
         assertEquals(30L, sink.amountNow());
 
         assertEquals(30L, topology.settle().moved(), "限速是每 tick 的上限，不是总量上限");
+        assertEquals(40L, topology.nodeBuffer(source));
         assertEquals(60L, sink.amountNow());
     }
 
     @Test
     void rateLimitIsConvertedFromPerSecondToPerTick() {
-        node(0, TestSupport.SOURCE_ID, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(0L, 40L, 0, true));
+        NodePos source = bufferNode(0, 100L);
+        TestSupport.TestStorage sink = sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(0L, 40L, 0, true));
 
         assertEquals(2L, topology.settle().moved(), "40/秒 = 每 tick 2");
         assertEquals(2L, sink.amountNow());
@@ -95,10 +115,10 @@ class EdgeAttributesTest {
 
     @Test
     void tinyRateLimitStillMovesOnePerTick() {
-        node(0, TestSupport.SOURCE_ID, 100L);
-        node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(0L, 10L, 0, true));
+        NodePos source = bufferNode(0, 100L);
+        sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(0L, 10L, 0, true));
 
         assertEquals(1L, topology.settle().moved(),
                 "10/秒 折算成 0 会表现为「怎么都不传」，必须至少放行 1");
@@ -106,41 +126,39 @@ class EdgeAttributesTest {
 
     @Test
     void lossIsDeductedOnDeliveryAndReportedSeparately() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(0L, 0L, 1000, true));
+        NodePos source = bufferNode(0, 100L);
+        TestSupport.TestStorage sink = sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(0L, 0L, 1000, true));
 
         TransferReport report = topology.settle();
 
         assertEquals(90L, report.moved(), "10% 损耗之后对端只收到 90");
-        assertEquals(10L, report.lost(), "损耗必须单列，否则守卫恒的断言会误报");
+        assertEquals(10L, report.lost(), "损耗必须单列，否则守恒断言会误报");
         assertEquals(90L, sink.amountNow());
-        assertEquals(report.moved() + report.lost(), 100L,
-                "源被抽走的量 = 实收 + 损耗");
+        assertEquals(0L, topology.nodeBuffer(source), "缓冲已被推空");
     }
 
     @Test
     void fullLossDeliversNothingButStillAccounts() {
-        TestSupport.TestStorage source = node(0, TestSupport.SOURCE_ID, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(0L, 0L, 10000, true));
+        NodePos source = bufferNode(0, 100L);
+        sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(0L, 0L, 10000, true));
 
         TransferReport report = topology.settle();
 
         assertEquals(0L, report.moved());
         assertEquals(100L, report.lost(), "100% 损耗：资源真的消失了，但要在报告里说清");
-        assertEquals(0L, sink.amountNow());
-        assertEquals(0L, source.amountNow(), "源已经被抽空");
+        assertEquals(0L, topology.nodeBuffer(source), "缓冲已经被清空");
     }
 
     @Test
     void edgeAttributesSurviveSaveAndReload() {
-        node(0, TestSupport.SOURCE_ID, 100L);
-        TestSupport.TestStorage sink = node(1, TestSupport.SINK_ID, 0L);
-        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
-        topology.setEdgeAttrs(TestSupport.pos(0), TestSupport.pos(1), attrs(30L, 0L, 500, true));
+        NodePos source = bufferNode(0, 100L);
+        TestSupport.TestStorage sink = sinkNode(1);
+        topology.connect(source, TestSupport.pos(1));
+        topology.setEdgeAttrs(source, TestSupport.pos(1), attrs(30L, 0L, 500, true));
 
         TestSupport.MemoryStore store = new TestSupport.MemoryStore();
         topology.saveTo(store, "topology");
@@ -148,7 +166,7 @@ class EdgeAttributesTest {
                 new Topology(types, DeclarativeConnectPolicy.INSTANCE, world, TopologySettings.DEFAULT);
         assertTrue(reloaded.loadFrom(store, "topology"));
 
-        EdgeAttrs restored = reloaded.edgeAttrsBetween(TestSupport.pos(0), TestSupport.pos(1));
+        EdgeAttrs restored = reloaded.edgeAttrsBetween(source, TestSupport.pos(1));
         assertNotNull(restored);
         assertEquals(30L, restored.capacity);
         assertEquals(500, restored.lossBasisPoints);

@@ -163,9 +163,9 @@ class PolicySettingsTest {
                 new com.bandybus.topolib.graph.EdgeAttrs(30L, 0L, 0, 1000, 0, 0, false, true)));
         world.put(at(0), new TestSupport.TestStorage(TestSupport.MANA, 1000L, 100L));
         topology.register(at(0), types.require(TestSupport.SOURCE_ID), null);
-        TestSupport.TestStorage sink =
-                world.put(at(1), new TestSupport.TestStorage(TestSupport.MANA, 1000L, 0L));
-        topology.register(at(1), types.require(TestSupport.SINK_ID), null);
+        NodePos sink = at(1);
+        topology.register(sink, types.require(TestSupport.SINK_ID), null,
+                com.bandybus.topolib.api.NodeSettings.DEFAULT.withBufferCapacity(1000));
 
         assertEquals(ConnectResult.OK, topology.connect(at(0), at(1)));
         com.bandybus.topolib.graph.EdgeAttrs created = topology.edgeAttrsBetween(at(0), at(1));
@@ -174,9 +174,9 @@ class PolicySettingsTest {
         assertFalse(created.auto, "手动连接的边不能被标成自动");
 
         TransferReport report = topology.settle();
-        assertEquals(27L, report.moved(), "30 发出、10% 损耗 → 到账 27");
+        assertEquals(27L, topology.nodeBuffer(sink), "30 发出、10% 损耗 → 到账 27");
         assertEquals(3L, report.lost());
-        assertEquals(27L, sink.amountNow());
+        assertEquals(0L, report.moved(), "只是进了收集端自己的缓冲，还没有交付给容器");
     }
 
     @Test

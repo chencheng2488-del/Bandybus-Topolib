@@ -36,13 +36,17 @@ Storage（容器）   世界里的资源读写能力，由你实现 ResourceStor
 1. **收集**：会"拉"的节点（`SINK_PULL` / `WIRELESS_TX` / `RELAY`）从**入边邻居**的容器里抽资源；
 2. **分发**：会"推"的节点（`SOURCE_PUSH` / `WIRELESS_RX` / `RELAY`）把资源推给**出边邻居**。
 
-> ⚠ **当前版本（0.1 开发中）的缓冲模型**：收集到的资源进的是**按网络共享的缓冲**，
-> 分发也从共享缓冲取。**节点本地缓冲**的数据层已经就绪（`NodeSettings.bufferCapacity`、
-> `Topology.nodeBuffer(...)`、随存档保存），但**结算层**还没迁到"节点缓冲 + 边"模型。
+> ✅ **当前缓冲模型（严格"节点本地缓冲 + 边"）**：每个节点只有**自己的内部缓冲**
+> （`NodeSettings.bufferCapacity`，默认 10000）。容器（罐子/池）不是节点缓冲，只是**外部端点**：
 >
-> **已经生效、与迁移无关**：创造源不再直接写网络缓冲，只能被**启用的收集端沿边抽取**——
-> 收集端关掉就没人抽，源不会继续产出（提交 `27b3de9`）。
-> 待迁移的只是"每个节点自己的缓冲参与收集/分发"这一层；迁移计划见 PROGRESS.md 的"节点缓冲"一节。
+> - **收集**：从入边邻居的**容器**抽进自己的缓冲；
+> - **分发**：从**自己的缓冲**推给入边邻居的**容器**；
+> - 同一条边一 tick 只走一个方向（对端能拉且本端有容器时由对端拉，否则由本端推）；
+> - **网络缓冲只用于无线通道**（`WIRELESS_TX` 写、`WIRELESS_RX` 读）；
+> - 创造源只能被启用的收集端沿边抽，关掉收集端即不产出。
+>
+> `TransferReport.moved()` 只统计"真正进入外部容器"的量；拉进节点缓冲不算交付。
+> 缓冲归属、容量、存档都在节点自己的条目里。
 
 ### 1.1 网络成立与"本体"
 
@@ -234,7 +238,7 @@ public static void serverTick(Level level, BlockPos pos, BlockState state, MyCab
     NodeSettings settings = NodeSettings.DEFAULT
             .withRate(tile.rate())                       // 每 tick 上限
             .withEnabled(state.getValue(BlockStateProperties.ENABLED))
-            .withBufferCapacity(tile.bufferCapacity());  // 节点本地缓冲容量（数据层已生效）
+            .withBufferCapacity(tile.bufferCapacity());  // 节点本地缓冲容量（结算真正使用）
 
     Topology topology = TopolibServer.topology(serverLevel.getServer());
     topology.updateSettings(TopolibServer.posOf(serverLevel, pos), settings);
@@ -262,14 +266,14 @@ public static void serverTick(Level level, BlockPos pos, BlockState state, MyCab
 
 | 规则 | 收集相 | 分发相 | 典型用途 |
 |---|---|---|---|
-| `SINK_PULL` | 从入边邻居抽进缓冲 | — | 信标、输入总线 |
-| `SOURCE_PUSH` | — | 把缓冲推给出边邻居 | 锚点、输出总线 |
+| `SINK_PULL` | 从入边邻居的**容器**抽进**自己的缓冲** | — | 信标、输入总线 |
+| `SOURCE_PUSH` | — | 把自己的缓冲推给入边邻居的**容器** | 锚点、输出总线 |
 | `RELAY` | 抽 | 推 | 线缆、中继 |
-| `WIRELESS_TX` | 抽进（无线）缓冲 | — | 无线发送端 |
-| `WIRELESS_RX` | — | 从（无线）缓冲取并推 | 无线接收端 |
+| `WIRELESS_TX` | 把自己的缓冲写进网络通道 | — | 无线发送端 |
+| `WIRELESS_RX` | — | 从网络通道取进自己的缓冲，再推 | 无线接收端 |
 | `AUTO_SCAN` | — | 按范围/偏移自动建边 | 自动连接端点 |
 | `STORAGE` | — | — | 罐子、池、纯容器 |
-| `CREATIVE` | 作为**无限容器**被入边收集端抽取（不直接写网络缓冲） | — | 创造/测试源 |
+| `CREATIVE` | 被启用的收集端沿边抽（无中生有） | — | 创造/测试源 |
 
 ### 4.2 自定义规则
 
@@ -435,8 +439,9 @@ NodeRegistration.of(...).screen(spec).register();
 
 | 项 | 状态 |
 |---|---|
-| 节点本地缓冲 | 数据层已就绪，**结算迁移中** |
+| 节点本地缓冲 | ✅ 结算已使用（严格模型） |
 | 网络本体计分 / 孤立节点无网络 | ✅ 已实现 |
+| 自定义规则上下文使用网络缓冲 | ⚠ 仍是过渡状态（预制规则已用节点缓冲） |
 | 每节点过滤器 | 引擎有组合器，未落档、无过滤页 |
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
