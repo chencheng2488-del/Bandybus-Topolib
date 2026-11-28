@@ -40,3 +40,44 @@ tasks.named('jar', Jar) {
     from(project(':topolib-graph').sourceSets.main.output)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// ---------------------------------------------------------------------------
+// 发布：mavenLocal（本地验证）与 JitPack（按 tag 构建，公开分发）
+//
+// topolib-forge 的 jar 已经把 graph/api/core/mc 的 class 并进去了，所以发布物
+// 只带这一个 jar，不把 project 依赖写进 POM——消费者不需要再拉内部模块。
+apply plugin: 'maven-publish'
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.bandybus.topolib'
+            artifactId = 'topolib-forge'
+            version = project.version
+            artifact tasks.named('jar')
+
+            pom {
+                name = 'Topolib Forge'
+                description = 'Node topology engine for Minecraft Forge mods.'
+                url = 'https://github.com/chencheng2488-del/Bandybus-Topolib'
+                licenses {
+                    license {
+                        name = 'Apache License 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'chencheng2488-del'
+                        name = 'BandyBus'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/chencheng2488-del/Bandybus-Topolib.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/chencheng2488-del/Bandybus-Topolib.git'
+                    url = 'https://github.com/chencheng2488-del/Bandybus-Topolib'
+                }
+            }
+        }
+    }
+}
