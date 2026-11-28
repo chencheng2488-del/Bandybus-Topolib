@@ -903,6 +903,10 @@ public final class Topology {
                 // 创造源不参与自动扫描：它不是接收端，连上来只会多一条没用的线
                 continue;
             }
+            if (candidateState != null && !candidateState.settings().enabled()) {
+                // 关闭的节点也不该被扫描连上
+                continue;
+            }
             ResourceStorage storage = world.storageAt(candidate);
             if (storage == null) {
                 // 不承载资源的节点（纯代理）不参与扫描，否则会在代理之间乱建边
@@ -1044,6 +1048,10 @@ public final class Topology {
                     // 创造源由收集阶段的专门分支产出，不能再当成容器被抽一次
                     continue;
                 }
+                if (!isNodeEnabled(supplier)) {
+                    // 关闭的节点不参与：既不能当供应商，也不能当目标
+                    continue;
+                }
                 if (!world.isLoaded(supplier)) {
                     continue;
                 }
@@ -1139,6 +1147,9 @@ public final class Topology {
                 NodePos target = targets.get(t);
                 if (isCreativeNode(target)) {
                     // 创造源不接收资源：它不是容器，也不是汇
+                    continue;
+                }
+                if (!isNodeEnabled(target)) {
                     continue;
                 }
                 if (!world.isLoaded(target)) {
@@ -1285,6 +1296,9 @@ public final class Topology {
             if (isCreativeNode(supplier)) {
                 continue;
             }
+            if (!isNodeEnabled(supplier)) {
+                continue;
+            }
             if (!world.isLoaded(supplier)) {
                 continue;
             }
@@ -1335,6 +1349,9 @@ public final class Topology {
         for (int i = 0; i < candidates.size(); i++) {
             NodePos target = candidates.get(i);
             if (isCreativeNode(target)) {
+                continue;
+            }
+            if (!isNodeEnabled(target)) {
                 continue;
             }
             if (!world.isLoaded(target)) {
@@ -1618,6 +1635,12 @@ public final class Topology {
         }
         ResourceStorage storage = world.storageAt(pos);
         return storage != null && storage.valid() && storage.creative();
+    }
+
+    /** 节点是否处于启用状态；取不到节点按"未启用"处理。 */
+    private boolean isNodeEnabled(NodePos pos) {
+        NodeState state = states.get(pos);
+        return state != null && state.settings().enabled();
     }
 
     /** 该节点是否声明了创造规则（{@link NodeRole#CREATIVE}）。 */
