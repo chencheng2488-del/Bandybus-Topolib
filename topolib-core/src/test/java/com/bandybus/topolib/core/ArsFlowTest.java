@@ -151,4 +151,43 @@ class ArsFlowTest {
         assertEquals(0L, source.amountNow(), "信标仍然可以把源收进自己的缓冲");
         assertEquals(200L, topology.networkAt(beacon).buffer(), "资源停在网络通道里");
     }
+
+    @Test
+    void disablingTheAnchorStopsDeliveryButKeepsTheChannel() {
+        TestSupport.TestStorage source = jar(0, 100L);
+        NodePos beacon = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        NodePos well = endpoint(4, WELL, NodeSettings.DEFAULT.withRate(100));
+        wireFullChain(source, beacon, anchor, sink, well);
+
+        topology.updateSettings(anchor, topology.settingsAt(anchor).withEnabled(false));
+        TransferReport report = topology.settle();
+
+        assertEquals(0L, report.moved(), "分发端关掉后没有人交付");
+        assertEquals(0L, sink.amountNow());
+        assertEquals(200L, topology.networkAt(beacon).buffer(), "资源停在网络通道里");
+        assertEquals(0L, topology.nodeBuffer(anchor), "关掉的锚点不取缓冲");
+    }
+
+    @Test
+    void beaconBufferCapacityLimitsOneTick() {
+        TestSupport.TestStorage source = jar(0, 100L);
+        NodePos beacon = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(50));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        NodePos well = endpoint(4, WELL, NodeSettings.DEFAULT.withRate(100));
+        wireFullChain(source, beacon, anchor, sink, well);
+
+        TransferReport report = topology.settle();
+
+        assertEquals(50L, report.moved(), "信标缓冲只有 50：一 tick 最多过 50");
+        assertEquals(50L, source.amountNow(), "源罐还剩 50 没被抽");
+        assertEquals(50L, sink.amountNow());
+        assertEquals(0L, report.created(), "缓冲先被罐子占满，泉这一 tick 没有空间产出");
+    }
 }
