@@ -2482,49 +2482,43 @@ public final class Topology {
 
     private void reconcile() {
         List<NodePos> sorted = sortedStates();
-        Map<Integer, List<NodePos>> byComponent = new LinkedHashMap<Integer, List<NodePos>>();
-        for (int i = 0; i < sorted.size(); i++) {
-            NodePos pos = sorted.get(i);
-            Integer key = Integer.valueOf(graph.componentId(pos));
-            List<NodePos> list = byComponent.get(key);
-            if (list == null) {
-                list = new ArrayList<NodePos>();
-                byComponent.put(key, list);
-            }
-            list.add(pos);
-        }
+        // 关闭的节点等于从连通性里摘掉：它不再把两侧接成同一个网络。
+        List<List<NodePos>> components = activeComponents(sorted);
 
         Map<NodePos, UUID> owners = new LinkedHashMap<NodePos, UUID>();
         for (int i = 0; i < sorted.size(); i++) {
             NodePos pos = sorted.get(i);
             NodeState state = states.get(pos);
-            if (state != null && state.owner() != null) {
+            if (state != null && state.settings().enabled() && state.owner() != null) {
                 owners.put(pos, state.owner());
             }
         }
 
         NetworkReconciler.ReconcileResult result = NetworkReconciler.reconcile(
-                new ArrayList<List<NodePos>>(byComponent.values()),
-                assignment, networks, owners, nextNetworkId, settings.networkCapacity());
+                components, assignment, networks, owners, nextNetworkId, settings.networkCapacity());
 
         assignment = new LinkedHashMap<NodePos, NetworkId>(result.assignment);
         networks = new LinkedHashMap<NetworkId, Network>(result.networks);
         nextNetworkId = result.nextNetworkId;
 
+        // 关闭的节点不能保留网络标记
+        Set<NodePos> active = new LinkedHashSet<NodePos>();
+        for (int i = 0; i < components.size(); i++) {
+            active.addAll(components.get(i));
+        }
+        List<NodePos> inactive = new ArrayList<NodePos>();
+        List<NodePos> assigned = new ArrayList<NodePos>(assignment.keySet());
+        for (int i = 0; i < assigned.size(); i++) {
+            if (!active.contains(assigned.get(i))) {
+                inactive.add(assigned.get(i));
+            }
+        }
+        dropNetwork(inactive);
+
         // 本体规则：分量至少 2 个节点、且存在"启用且分数够"的本体，才保留网络；
         // 否则移除网络标记（孤立节点、只有锚点/容器的分量都没有网络）。
-        Map<Integer, List<NodePos>> components = new LinkedHashMap<Integer, List<NodePos>>();
-        for (int i = 0; i < sorted.size(); i++) {
-            NodePos pos = sorted.get(i);
-            Integer key = Integer.valueOf(graph.componentId(pos));
-            List<NodePos> list = components.get(key);
-            if (list == null) {
-                list = new ArrayList<NodePos>();
-                components.put(key, list);
-            }
-            list.add(pos);
-        }
-        for (List<NodePos> members : components.values()) {
+        for (int c = 0; c < components.size(); c++) {
+            List<NodePos> members = components.get(c);
             NodePos core = members.size() < 2 ? null : electCore(members);
             if (core == null) {
                 dropNetwork(members);
@@ -2543,6 +2537,64 @@ public final class Topology {
             }
         }
         topologyVersion++;
+    }
+
+    /** 只把"启用"的节点算进连通性；关闭的节点等于从图里摘掉。 */
+    private List<List<NodePos>> activeComponents(List<NodePos> sorted) {
+        Map<NodePos, NodePos> parent = new LinkedHashMap<NodePos, NodePos>();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            NodeState state = states.get(pos);
+            if (state != null && state.settings().enabled()) {
+                parent.put(pos, pos);
+            }
+        }
+        List<NodePos> nodes = new ArrayList<NodePos>(parent.keySet());
+        for (int i = 0; i < nodes.size(); i++) {
+            NodePos pos = nodes.get(i);
+            List<NodePos> neighbors = graph.neighbors(pos);
+            for (int n = 0; n < neighbors.size(); n++) {
+                NodePos other = neighbors.get(n);
+                if (parent.containsKey(other)) {
+                    union(parent, pos, other);
+                }
+            }
+        }
+        Map<NodePos, List<NodePos>> grouped = new LinkedHashMap<NodePos, List<NodePos>>();
+        for (int i = 0; i < nodes.size(); i++) {
+            NodePos pos = nodes.get(i);
+            NodePos root = find(parent, pos);
+            List<NodePos> list = grouped.get(root);
+            if (list == null) {
+                list = new ArrayList<NodePos>();
+                grouped.put(root, list);
+            }
+            list.add(pos);
+        }
+        return new ArrayList<List<NodePos>>(grouped.values());
+    }
+
+    private static NodePos find(Map<NodePos, NodePos> parent, NodePos pos) {
+        NodePos current = pos;
+        while (!parent.get(current).equals(current)) {
+            current = parent.get(current);
+        }
+        NodePos root = current;
+        current = pos;
+        while (!parent.get(current).equals(current)) {
+            NodePos next = parent.get(current);
+            parent.put(current, root);
+            current = next;
+        }
+        return root;
+    }
+
+    private static void union(Map<NodePos, NodePos> parent, NodePos a, NodePos b) {
+        NodePos rootA = find(parent, a);
+        NodePos rootB = find(parent, b);
+        if (!rootA.equals(rootB)) {
+            parent.put(rootB, rootA);
+        }
     }
 
     /** 选出分量里的网络本体；关闭的节点不参与，同分保持位置序（members 已排序）。 */

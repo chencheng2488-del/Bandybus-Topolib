@@ -50,7 +50,8 @@ class SettlementTest {
     }
 
     private long bufferOf(int x) {
-        return topology.networkAt(TestSupport.pos(x)).buffer();
+        Network network = topology.networkAt(TestSupport.pos(x));
+        return network == null ? 0L : network.buffer();
     }
 
     @Test

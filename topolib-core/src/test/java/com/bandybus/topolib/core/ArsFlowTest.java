@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Ars 风格的整链验收（纯核心层）。
@@ -51,6 +52,7 @@ class ArsFlowTest {
                 .linkRule(LinkRule.inbound(JAR))
                 .linkRule(LinkRule.outbound(ANCHOR))
                 .linkRule(LinkRule.inbound(WELL))
+                .linkRule(LinkRule.both(BEACON))
                 .build());
         types.register(NodeType.builder(ANCHOR, LocalizedText.literal("锚点"))
                 .rule(NodeRules.WIRELESS_RX, NodeRules.SOURCE_PUSH)
@@ -131,7 +133,7 @@ class ArsFlowTest {
         assertEquals(0L, report.created(), "收集端关掉后泉不产出");
         assertEquals(100L, source.amountNow(), "源罐不动");
         assertEquals(0L, sink.amountNow(), "汇罐不动");
-        assertEquals(0L, topology.networkAt(beacon).buffer());
+        assertNull(topology.networkAt(beacon), "关闭的节点被摘出连通性，不再有网络");
     }
 
     @Test
@@ -216,5 +218,51 @@ class ArsFlowTest {
         assertEquals(0L, topology.nodeBuffer(beacon));
         assertEquals(0L, topology.nodeBuffer(anchor));
         assertEquals(0L, topology.networkAt(beacon).buffer());
+    }
+
+    @Test
+    void closingTheSecondBeaconBreaksTheChain() {
+        NodePos well = endpoint(4, WELL, NodeSettings.DEFAULT.withRate(100));
+        NodePos first = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos second = endpoint(5, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        assertEquals(ConnectResult.OK, topology.connect(well, first));
+        assertEquals(ConnectResult.OK, topology.connect(first, second));
+        assertEquals(ConnectResult.OK, topology.connect(second, anchor));
+        assertEquals(ConnectResult.OK, topology.connect(anchor, TestSupport.pos(2)));
+
+        topology.settle();
+        assertEquals(100L, sink.amountNow(), "两端都开时链路通");
+
+        topology.updateSettings(second, topology.settingsAt(second).withEnabled(false));
+        long before = sink.amountNow();
+        topology.settle();
+        assertEquals(before, sink.amountNow(), "关闭中间的信标后不应继续注入");
+        assertNull(topology.networkAt(second), "关闭的节点没有网络");
+    }
+
+    @Test
+    void closingTheFirstBeaconBreaksTheChain() {
+        NodePos well = endpoint(4, WELL, NodeSettings.DEFAULT.withRate(100));
+        NodePos first = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos second = endpoint(5, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        assertEquals(ConnectResult.OK, topology.connect(well, first));
+        assertEquals(ConnectResult.OK, topology.connect(first, second));
+        assertEquals(ConnectResult.OK, topology.connect(second, anchor));
+        assertEquals(ConnectResult.OK, topology.connect(anchor, TestSupport.pos(2)));
+
+        topology.updateSettings(first, topology.settingsAt(first).withEnabled(false));
+        topology.settle();
+        assertEquals(0L, sink.amountNow(), "关闭第一个信标后不应注入");
+        assertNull(topology.networkAt(first));
     }
 }

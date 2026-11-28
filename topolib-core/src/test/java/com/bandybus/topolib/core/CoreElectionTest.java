@@ -113,8 +113,10 @@ class CoreElectionTest {
         NodePos creative = node(0, CREATIVE, creativeOwner);
         NodePos source = node(1, SOURCE, sourceOwner);
         NodePos sink = node(2, SINK, sinkOwner);
+        NodePos sink2 = node(3, SINK, null);
         topology.connect(creative, source);
         topology.connect(source, sink);
+        topology.connect(sink, sink2);
         assertEquals(creativeOwner, ownerOfNetwork(source));
 
         disable(creative);
@@ -124,7 +126,7 @@ class CoreElectionTest {
         assertEquals(sinkOwner, ownerOfNetwork(sink), "再降级到收集端");
 
         disable(sink);
-        assertNull(topology.networkAt(sink), "没有可用本体后网络解散");
+        assertNull(topology.networkAt(sink), "最后一个可当本体的节点也关闭后网络解散");
         assertEquals(0, topology.networks().size());
     }
 

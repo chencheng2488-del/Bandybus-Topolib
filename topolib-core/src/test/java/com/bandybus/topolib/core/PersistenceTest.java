@@ -74,10 +74,11 @@ class PersistenceTest {
         add(2, TestSupport.SINK_ID, 1000L, 0L);
         topology.connect(TestSupport.pos(0), TestSupport.pos(1));
         topology.connect(TestSupport.pos(0), TestSupport.pos(2));
+        NetworkId originalNetwork = topology.networkAt(TestSupport.pos(0)).id();
+
+        // 关闭节点后它被摘出连通性：存档仍要保留节点/连线/设置，但网络标记应当消失
         topology.updateSettings(TestSupport.pos(0), nodeSettingsWithRateAndRange());
         topology.saveTo(store, NAME);
-
-        NetworkId originalNetwork = topology.networkAt(TestSupport.pos(0)).id();
 
         Topology restored = newTopology();
         assertTrue(restored.loadFrom(store, NAME));
@@ -85,13 +86,15 @@ class PersistenceTest {
         assertEquals(3, restored.nodeCount());
         assertTrue(restored.isDirectlyLinked(TestSupport.pos(0), TestSupport.pos(1)));
         assertTrue(restored.isDirectlyLinked(TestSupport.pos(0), TestSupport.pos(2)));
-        assertEquals(originalNetwork, restored.networkAt(TestSupport.pos(0)).id(),
-                "网络标识必须原样恢复，否则缓冲会丢");
+        assertNull(restored.networkAt(TestSupport.pos(0)),
+                "关闭的节点没有网络（但它和连线的数据仍然保留）");
         assertEquals(owner, restored.ownerAt(TestSupport.pos(0)), "归属必须保留");
         assertNull(restored.ownerAt(TestSupport.pos(1)));
         assertEquals(11, restored.settingsAt(TestSupport.pos(0)).rate());
         assertEquals(3, restored.settingsAt(TestSupport.pos(0)).rangeX());
         assertFalse(restored.settingsAt(TestSupport.pos(0)).enabled());
+        assertTrue(restored.networks().isEmpty());
+        assertNotNull(originalNetwork);
     }
 
     private NodeSettings nodeSettingsWithRateAndRange() {

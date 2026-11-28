@@ -50,7 +50,7 @@ Storage（容器）   世界里的资源读写能力，由你实现 ResourceStor
 
 ### 1.1 网络成立与"本体"
 
-一个连通分量要成立为网络，必须同时满足：
+一个连通分量（只算**启用**的节点）要成立为网络，必须同时满足：
 
 1. 至少 2 个已登记节点；
 2. 至少 1 个**启用**且"可当本体"的节点。
@@ -310,7 +310,7 @@ NodeRule even = NodeRules.pull("mymod:even", ctx -> {
 - 自动扫描建的边带 `auto` 标记；玩家手动断开自动边会写进排除表，扫描不会马上连回来
   （`excludeAuto` / `clearExcluded` / `excludedOf`）；
 - **网络成立条件**见 §1.1：孤立节点、只有锚点/容器的分量没有网络；
-- 关闭的节点保持连线，但不参与任何相、不能被抽/被塞、不参与本体选举。
+- 关闭的节点**从连通性里摘掉**：两侧不再属于同一个网络（连线数据保留，重新打开即恢复）；\n  它不参与任何相、不能被抽/被塞、不参与本体选举。
 
 玩家侧交互由库提供：
 
@@ -482,7 +482,7 @@ topolib-forge   Java 17：Forge 注册、链接器、界面、网络、配置、
 ./gradlew clean test verifyCorePurity :topolib-forge:jar
 ```
 
-- `test`：核心与 API 的单元测试（当前 349 个）；
+- `test`：核心与 API 的单元测试（当前 351 个）；
 - `verifyCorePurity`：保证 graph/api/core 没有 Minecraft 代码、mc 层没有加载器代码；
 - 产物：`topolib-forge/build/libs/topolib-forge-0.1.0.jar`。
 
