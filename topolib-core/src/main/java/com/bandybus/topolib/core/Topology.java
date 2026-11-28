@@ -1049,6 +1049,31 @@ public final class Topology {
             distributorTotal += countByDirection(members, false);
         }
 
+        // 残留缓冲排水：没有网络的分量（输入被关掉、本体解散之后）不再收集，
+        // 但节点缓冲里已经收到的资源仍应推给相邻容器，否则会永久卡在节点里。
+        Set<NodePos> settledNodes = new LinkedHashSet<NodePos>();
+        for (int i = 0; i < ids.size(); i++) {
+            settledNodes.addAll(nodesOfNetwork(ids.get(i)));
+        }
+        List<List<NodePos>> leftoverComponents = activeComponents(sortedStates());
+        for (int c = 0; c < leftoverComponents.size(); c++) {
+            List<NodePos> component = leftoverComponents.get(c);
+            boolean alreadySettled = false;
+            for (int i = 0; i < component.size(); i++) {
+                if (settledNodes.contains(component.get(i))) {
+                    alreadySettled = true;
+                    break;
+                }
+            }
+            if (alreadySettled) {
+                continue;
+            }
+            long[] drained = distribute(component, 0L, broken);
+            moved += drained[0];
+            lost += drained[2];
+            distributorTotal += countByDirection(component, false);
+        }
+
         if (!broken.isEmpty()) {
             for (int i = 0; i < broken.size(); i++) {
                 removeNodeInternal(broken.get(i));
@@ -1072,7 +1097,7 @@ public final class Topology {
             if (!pulls(state.type())) {
                 continue;
             }
-            // 自定义拉取规则暂时仍走网络缓冲（上下文 API 未迁移）
+            // 自定义拉取规则：上下文操作节点自己的缓冲
             List<PullRule> customPull = state.type().customPullRules();
             if (!customPull.isEmpty()) {
                 long[] custom = collectWithRules(node, state, customPull, buffer, capacity, broken);

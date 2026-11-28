@@ -265,4 +265,48 @@ class ArsFlowTest {
         assertEquals(0L, sink.amountNow(), "关闭第一个信标后不应注入");
         assertNull(topology.networkAt(first));
     }
+
+    @Test
+    void anchorDrainsItsBufferWhileNetworkExistsButHasNoInput() {
+        TestSupport.TestStorage source = jar(0, 0L);
+        NodePos beacon = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        assertEquals(ConnectResult.OK, topology.connect(TestSupport.pos(0), beacon));
+        assertEquals(ConnectResult.OK, topology.connect(beacon, anchor));
+        assertEquals(ConnectResult.OK, topology.connect(anchor, TestSupport.pos(2)));
+
+        topology.setNodeBuffer(anchor, 50L);
+        TransferReport report = topology.settle();
+
+        assertEquals(50L, sink.amountNow(), "没有输入时，锚点自己的缓冲仍应推给容器");
+        assertEquals(0L, topology.nodeBuffer(anchor));
+        assertEquals(50L, report.moved());
+        assertEquals(0L, source.amountNow());
+    }
+
+    @Test
+    void anchorDrainsItsBufferAfterInputIsCut() {
+        TestSupport.TestStorage source = jar(0, 100L);
+        NodePos beacon = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        assertEquals(ConnectResult.OK, topology.connect(TestSupport.pos(0), beacon));
+        assertEquals(ConnectResult.OK, topology.connect(beacon, anchor));
+        assertEquals(ConnectResult.OK, topology.connect(anchor, TestSupport.pos(2)));
+
+        topology.setNodeBuffer(anchor, 50L);
+        topology.updateSettings(beacon, topology.settingsAt(beacon).withEnabled(false));
+        TransferReport report = topology.settle();
+
+        assertEquals(50L, sink.amountNow(), "输入断开后，锚点残余缓冲仍应排水");
+        assertEquals(0L, topology.nodeBuffer(anchor));
+        assertEquals(50L, report.moved());
+        assertEquals(100L, source.amountNow(), "源罐没有被继续抽取");
+        assertNull(topology.networkAt(anchor), "锚点+罐子没有本体，不成立网络");
+    }
 }
