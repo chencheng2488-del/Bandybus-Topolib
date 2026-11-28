@@ -171,6 +171,25 @@ class ScanTest {
     }
 
     @Test
+    void autoLinkSurvivesTargetChunkUnload() {
+        NodePos scanner = at(0, 0, 0);
+        nodeAt(scanner, TestSupport.SCANNER_ID);
+        NodePos target = at(2, 0, 0);
+        nodeAt(target, TestSupport.TARGET_ID);
+        topology.scan();
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+
+        world.unloaded.add(target);
+        topology.scan();
+        assertTrue(topology.isDirectlyLinked(scanner, target),
+                "目标区块未加载时，自动连接不能被扫描回收");
+
+        world.unloaded.remove(target);
+        topology.scan();
+        assertTrue(topology.isDirectlyLinked(scanner, target));
+    }
+
+    @Test
     void proxyNodesWithoutStorageAreIgnored() {
         NodePos scanner = at(0, 0, 0);
         nodeAt(scanner, TestSupport.SCANNER_ID);

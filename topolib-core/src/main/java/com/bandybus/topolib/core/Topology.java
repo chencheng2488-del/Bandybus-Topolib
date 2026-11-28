@@ -910,8 +910,12 @@ public final class Topology {
             if (!edge.attrs.auto) {
                 continue;
             }
-            boolean keep = states.containsKey(edge.to)
-                    && candidates.contains(edge.to)
+            // 目标所在区块未加载时不能当成"已失效"回收：否则下线/重进一次，
+            // 自动连接的边会被第一次扫描全部删掉。注销节点由 unregister 负责删边。
+            if (!world.isLoaded(edge.to) || !states.containsKey(edge.to)) {
+                continue;
+            }
+            boolean keep = candidates.contains(edge.to)
                     && !excludedTargets.contains(edge.to);
             if (!keep && graph.removeEdge(edge)) {
                 changed++;
