@@ -517,6 +517,11 @@ public final class Topology {
      *
      * <p>给界面与命令用：它们需要看到方向与边属性，而不只是"连没连"。</p>
      */
+    /** 指向该节点的边（与 {@link #linksFrom(NodePos)} 对称，供 GUI/适配层列连接）。 */
+    public List<Edge<NodePos>> linksTo(NodePos pos) {
+        return graph.inEdges(pos);
+    }
+
     public List<Edge<NodePos>> linksFrom(NodePos pos) {
         if (pos == null || !states.containsKey(pos)) {
             return Collections.emptyList();
@@ -530,6 +535,11 @@ public final class Topology {
      * <p>界面需要把"输出 / 输入 / 互联"分开显示，所以这里把出边与入边分开暴露，
      * 由调用方合并判定方向。核心层不替界面决定怎么展示。</p>
      */
+    /** 网络成员（只读副本），供加载器迁移/诊断使用。 */
+    public List<NodePos> membersOf(NetworkId id) {
+        return nodesOfNetwork(id);
+    }
+
     public List<NodePos> successorsOf(NodePos pos) {
         if (pos == null || !states.containsKey(pos)) {
             return Collections.emptyList();
