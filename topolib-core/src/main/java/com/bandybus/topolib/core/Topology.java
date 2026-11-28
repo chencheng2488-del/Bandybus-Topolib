@@ -1498,14 +1498,14 @@ public final class Topology {
             return new long[]{buffer, 0L};
         }
         long budget = transferLimit(state);
-        CustomPullContext context = new CustomPullContext(node, budget, capacity, buffer, suppliers);
+        CustomPullContext context = new CustomPullContext(node, budget, suppliers);
         for (int i = 0; i < rules.size(); i++) {
             long moved = rules.get(i).pull(context);
             if (moved < 0L) {
                 throw new IllegalStateException("自定义拉取规则返回负值：" + moved);
             }
         }
-        return new long[]{context.buffer(), 0L};
+        return new long[]{buffer, 0L};
     }
 
     /**
@@ -1553,7 +1553,7 @@ public final class Topology {
             return new long[]{available, 0L, 0L};
         }
         long budget = transferLimit(state);
-        CustomPushContext context = new CustomPushContext(node, budget, available, targets);
+        CustomPushContext context = new CustomPushContext(node, budget, targets);
         long reportedMoved = 0L;
         for (int i = 0; i < rules.size(); i++) {
             long moved = rules.get(i).push(context);
@@ -1562,26 +1562,21 @@ public final class Topology {
             }
             reportedMoved += moved;
         }
-        // 账本以"实际从缓冲取走"为准：规则返回值只用于报告
-        long withdrawn = context.withdrawn();
-        return new long[]{available - withdrawn, reportedMoved, context.lost()};
+        // 自定义推送从节点自己的缓冲取，不再触碰网络缓冲
+        return new long[]{available, reportedMoved, context.lost()};
     }
 
-    /** 拉取规则的上下文：预算与缓冲容量都由引擎守住，规则只能通过 deposit 入账。 */
-    private static final class CustomPullContext implements PullContext {
+    /** 拉取规则的上下文：预算与节点缓冲容量由引擎守住，规则只能通过 deposit 入账。 */
+    private final class CustomPullContext implements PullContext {
 
         private final NodePos self;
         private final long budget;
-        private final long capacity;
         private final List<StorageRef> suppliers;
-        private long buffer;
+        private long deposited;
 
-        CustomPullContext(NodePos self, long budget, long capacity, long buffer,
-                          List<StorageRef> suppliers) {
+        CustomPullContext(NodePos self, long budget, List<StorageRef> suppliers) {
             this.self = self;
             this.budget = budget;
-            this.capacity = capacity;
-            this.buffer = buffer;
             this.suppliers = suppliers;
         }
 
@@ -1597,12 +1592,16 @@ public final class Topology {
 
         @Override
         public long bufferSpace() {
-            return Math.max(0L, capacity - buffer);
+            int capacity = nodeBufferCapacity(self);
+            if (capacity < 0) {
+                return Long.MAX_VALUE;
+            }
+            return Math.max(0L, capacity - nodeBuffer(self));
         }
 
         @Override
         public long bufferAmount() {
-            return buffer;
+            return nodeBuffer(self);
         }
 
         @Override
@@ -1617,32 +1616,29 @@ public final class Topology {
             }
             long space = bufferSpace();
             if (budget != UNLIMITED) {
-                space = Math.min(space, budget);
+                space = Math.min(space, Math.max(0L, budget - deposited));
             }
             long stored = Math.min(space, amount);
-            buffer += stored;
+            if (stored > 0L) {
+                setNodeBuffer(self, nodeBuffer(self) + stored);
+                deposited += stored;
+            }
             return stored;
-        }
-
-        long buffer() {
-            return buffer;
         }
     }
 
-    /** 推送规则的上下文：预算、缓冲余量、"取走多少"与"损耗多少"由引擎记账。 */
-    private static final class CustomPushContext implements PushContext {
+    /** 推送规则的上下文：预算、节点缓冲余量、"取走多少"与"损耗多少"由引擎记账。 */
+    private final class CustomPushContext implements PushContext {
 
         private final NodePos self;
         private final long budget;
         private final List<StorageRef> targets;
-        private long buffer;
         private long withdrawn;
         private long lost;
 
-        CustomPushContext(NodePos self, long budget, long buffer, List<StorageRef> targets) {
+        CustomPushContext(NodePos self, long budget, List<StorageRef> targets) {
             this.self = self;
             this.budget = budget;
-            this.buffer = buffer;
             this.targets = targets;
         }
 
@@ -1658,7 +1654,7 @@ public final class Topology {
 
         @Override
         public long bufferAmount() {
-            return buffer;
+            return nodeBuffer(self);
         }
 
         @Override
@@ -1671,13 +1667,13 @@ public final class Topology {
             if (amount <= 0L) {
                 return 0L;
             }
-            long room = buffer;
+            long room = nodeBuffer(self);
             if (budget != UNLIMITED) {
-                room = Math.min(room, budget - withdrawn);
+                room = Math.min(room, Math.max(0L, budget - withdrawn));
             }
             long taken = Math.min(room, amount);
             if (taken > 0L) {
-                buffer -= taken;
+                setNodeBuffer(self, nodeBuffer(self) - taken);
                 withdrawn += taken;
             }
             return taken;

@@ -292,7 +292,7 @@ NodeRule even = NodeRules.pull("mymod:even", ctx -> {
 });
 ```
 
-上下文是**受限**的，只能通过它改缓冲：
+上下文是**受限**的，只能通过它改**节点自己的缓冲**：
 
 - `PullContext`：`suppliers()`、`budget()`、`bufferSpace()`、`bufferAmount()`、`deposit(amount)`
 - `PushContext`：`targets()`、`budget()`、`bufferAmount()`、`withdraw(amount)`、`lost(amount)`
@@ -441,7 +441,6 @@ NodeRegistration.of(...).screen(spec).register();
 |---|---|
 | 节点本地缓冲 | ✅ 结算已使用（严格模型） |
 | 网络本体计分 / 孤立节点无网络 | ✅ 已实现 |
-| 自定义规则上下文使用网络缓冲 | ⚠ 仍是过渡状态（预制规则已用节点缓冲） |
 | 每节点过滤器 | 引擎有组合器，未落档、无过滤页 |
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
