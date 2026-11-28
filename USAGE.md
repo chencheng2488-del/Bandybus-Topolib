@@ -42,6 +42,41 @@ Storage（容器）   世界里的资源读写能力，由你实现 ResourceStor
 > 迁移完成后，`泉` 这类源会变成"无限容器，只能被边抽"，关掉收集端即断流。
 > 迁移计划与语义表见 PROGRESS.md 的"节点缓冲"一节。
 
+### 1.1 网络成立与"本体"
+
+一个连通分量要成立为网络，必须同时满足：
+
+1. 至少 2 个已登记节点；
+2. 至少 1 个**启用**且"可当本体"的节点。
+
+否则 `networkAt` 返回 `null`（孤立节点、只有锚点/容器的分量都没有网络）。
+断开连接后立即重算，不会残留网络标记。
+
+"本体"决定网络的 owner 与默认名。每个类型有一个分数，由**有效角色**加权求和，
+再加上类型上声明的 `coreScore` 调整值；`notCore()` 可强制排除。
+
+| 角色 | 权重 |
+|---|---|
+| `CREATIVE` | +1000 |
+| `CONTROLLER` | +700 |
+| `OFFER` | +300 |
+| `ACCEPT` | +200 |
+| `WIRELESS_TX` | +60 |
+| `WIRELESS_RX` | −260 |
+| `RELAY` | +80 |
+| `STORE` / `SCANNER` | 0 |
+
+| 总分 | 档 |
+|---|---|
+| ≥ 1000 | 强源 |
+| ≥ 300 | 相对强源 |
+| ≥ 100 | 收集端 |
+| < 100 | 不可当本体 |
+
+排序：分数高者优先；同分按位置字典序（维度 → X → Y → Z → 类型 id）。
+关闭的节点不参与选举；本体关闭时自动降级到下一名；没有可当本体的节点时网络解散。
+新本体加入时迁移 owner 与默认名，`NetworkId` 不变（玩家手动改过的显示名保留）。
+
 ---
 
 ## 2. 依赖
@@ -232,7 +267,7 @@ public static void serverTick(Level level, BlockPos pos, BlockState state, MyCab
 | `WIRELESS_RX` | — | 从（无线）缓冲取并推 | 无线接收端 |
 | `AUTO_SCAN` | — | 按范围/偏移自动建边 | 自动连接端点 |
 | `STORAGE` | — | — | 罐子、池、纯容器 |
-| `CREATIVE` | 无限源（当前直接写网络缓冲；迁移后为"只能被边抽"） | — | 创造/测试源 |
+| `CREATIVE` | 作为**无限容器**被入边收集端抽取（不直接写网络缓冲） | — | 创造/测试源 |
 
 ### 4.2 自定义规则
 
@@ -267,7 +302,9 @@ NodeRule even = NodeRules.pull("mymod:even", ctx -> {
 - 资源 Key 不一致 → `RESOURCE_MISMATCH`（没有容器的节点用 `resource(...)` 声明的 Key）；
 - 一个网络只允许一个无限源 → 第二个 `STRONG_SOURCE_LIMIT`；
 - 自动扫描建的边带 `auto` 标记；玩家手动断开自动边会写进排除表，扫描不会马上连回来
-  （`excludeAuto` / `clearExcluded` / `excludedOf`）。
+  （`excludeAuto` / `clearExcluded` / `excludedOf`）；
+- **网络成立条件**见 §1.1：孤立节点、只有锚点/容器的分量没有网络；
+- 关闭的节点保持连线，但不参与任何相、不能被抽/被塞、不参与本体选举。
 
 玩家侧交互由库提供：
 
@@ -397,6 +434,7 @@ NodeRegistration.of(...).screen(spec).register();
 | 项 | 状态 |
 |---|---|
 | 节点本地缓冲 | 数据层已就绪，**结算迁移中** |
+| 网络本体计分 / 孤立节点无网络 | ✅ 已实现 |
 | 每节点过滤器 | 引擎有组合器，未落档、无过滤页 |
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
@@ -438,7 +476,7 @@ topolib-forge   Java 17：Forge 注册、链接器、界面、网络、配置、
 ./gradlew clean test verifyCorePurity :topolib-forge:jar
 ```
 
-- `test`：核心与 API 的单元测试（当前 337 个）；
+- `test`：核心与 API 的单元测试（当前 342 个）；
 - `verifyCorePurity`：保证 graph/api/core 没有 Minecraft 代码、mc 层没有加载器代码；
 - 产物：`topolib-forge/build/libs/topolib-forge-0.1.0.jar`。
 

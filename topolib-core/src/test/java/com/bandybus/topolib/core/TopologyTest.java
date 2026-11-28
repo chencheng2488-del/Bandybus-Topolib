@@ -172,13 +172,13 @@ class TopologyTest {
     }
 
     @Test
-    void isolatedNodesGetDistinctNetworks() {
+    void isolatedNodesHaveNoNetwork() {
         addNode(0, TestSupport.SOURCE_ID, 100L, 0L);
         addNode(1, TestSupport.SINK_ID, 100L, 0L);
 
-        assertEquals(2, topology.networks().size());
-        assertNotEquals(topology.networkAt(TestSupport.pos(0)).id(),
-                topology.networkAt(TestSupport.pos(1)).id());
+        assertEquals(0, topology.networks().size(), "孤立节点不成立网络");
+        assertNull(topology.networkAt(TestSupport.pos(0)));
+        assertNull(topology.networkAt(TestSupport.pos(1)));
     }
 
     @Test
@@ -207,11 +207,11 @@ class TopologyTest {
 
         topology.disconnect(TestSupport.pos(0), TestSupport.pos(1));
 
-        assertEquals(2, topology.networks().size());
+        assertEquals(1, topology.networks().size(), "断开出来的孤立节点不成立网络");
         NetworkId larger = topology.networkAt(TestSupport.pos(0)).id();
         assertEquals(larger, topology.networkAt(TestSupport.pos(2)).id());
         assertEquals(original, larger, "节点更多的一侧应当保留原标识");
-        assertNotEquals(original, topology.networkAt(TestSupport.pos(1)).id());
+        assertNull(topology.networkAt(TestSupport.pos(1)));
     }
 
     @Test
@@ -299,9 +299,12 @@ class TopologyTest {
         NodePos pos = TestSupport.pos(0);
         world.put(pos, new TestSupport.TestStorage(TestSupport.MANA, 100L));
         topology.register(pos, types.require(TestSupport.SOURCE_ID), owner);
+        assertNull(topology.networkAt(pos), "孤立节点没有网络");
+        addNode(1, TestSupport.SINK_ID, 100L, 0L);
+        topology.connect(pos, TestSupport.pos(1));
         assertEquals(owner, topology.ownerAt(pos));
         assertEquals(owner, topology.networkAt(pos).owner(),
-                "新网络的 owner 取自分量里第一个有主节点");
+                "网络 owner 取自本体节点");
     }
 
     @Test

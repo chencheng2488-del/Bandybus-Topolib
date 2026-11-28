@@ -215,6 +215,8 @@ class PersistenceTest {
     @Test
     void bufferAndNameSurviveViaNetworkEntry() {
         add(0, TestSupport.SOURCE_ID, 100L, 0L);
+        add(1, TestSupport.SINK_ID, 100L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
         topology.saveTo(store, NAME);
 
         DataView root = store.load(NAME);

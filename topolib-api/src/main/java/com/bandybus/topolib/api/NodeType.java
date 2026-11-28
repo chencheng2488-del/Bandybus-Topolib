@@ -31,6 +31,8 @@ public final class NodeType {
     private final Set<NodeRule> rules;
     private final Set<LinkRule> linkRules;
     private final ResourceKey resource;
+    private final int coreScoreDelta;
+    private final boolean notCore;
     private final NodeSettings defaultSettings;
     private final NodeFilter defaultFilter;
     private final NodeScreenSpec screenSpec;
@@ -43,6 +45,8 @@ public final class NodeType {
         this.rules = Collections.unmodifiableSet(new LinkedHashSet<NodeRule>(builder.rules));
         this.linkRules = Collections.unmodifiableSet(new LinkedHashSet<LinkRule>(builder.linkRules));
         this.resource = builder.resource;
+        this.coreScoreDelta = builder.coreScoreDelta;
+        this.notCore = builder.notCore;
         this.defaultSettings = builder.defaultSettings;
         this.defaultFilter = builder.defaultFilter;
         this.screenSpec = builder.screenSpec;
@@ -130,6 +134,21 @@ public final class NodeType {
         return linkRules;
     }
 
+    /** 消费者给"本体分数"的额外加减值。 */
+    public int coreScoreDelta() {
+        return coreScoreDelta;
+    }
+
+    /** 是否被显式排除出"网络本体"候选。 */
+    public boolean notCore() {
+        return notCore;
+    }
+
+    /** 本体总分；规则见 {@link CorePriority}。 */
+    public int coreScore() {
+        return CorePriority.scoreOf(this);
+    }
+
     public NodeSettings defaultSettings() {
         return defaultSettings;
     }
@@ -177,6 +196,8 @@ public final class NodeType {
                 && displayName.equals(that.displayName)
                 && (alias == null ? that.alias == null : alias.equals(that.alias))
                 && (resource == null ? that.resource == null : resource.equals(that.resource))
+                && coreScoreDelta == that.coreScoreDelta
+                && notCore == that.notCore
                 && roles.equals(that.roles)
                 && rules.equals(that.rules)
                 && linkRules.equals(that.linkRules)
@@ -191,6 +212,8 @@ public final class NodeType {
         result = 31 * result + displayName.hashCode();
         result = 31 * result + (alias == null ? 0 : alias.hashCode());
         result = 31 * result + (resource == null ? 0 : resource.hashCode());
+        result = 31 * result + coreScoreDelta;
+        result = 31 * result + (notCore ? 1 : 0);
         result = 31 * result + roles.hashCode();
         result = 31 * result + rules.hashCode();
         result = 31 * result + linkRules.hashCode();
@@ -218,6 +241,8 @@ public final class NodeType {
         private NodeFilter defaultFilter = Filters.ALLOW_ALL;
         private NodeScreenSpec screenSpec = NodeScreenSpec.EMPTY;
         private ResourceKey resource;
+        private int coreScoreDelta;
+        private boolean notCore;
 
         private Builder(TypeId id, LocalizedText displayName) {
             if (id == null) {
@@ -294,6 +319,18 @@ public final class NodeType {
                 throw new NullPointerException("settings 不能为 null");
             }
             this.defaultSettings = settings;
+            return this;
+        }
+
+        /** 在默认分上加减（自定义规则默认 0 分，靠它声明价值）。 */
+        public Builder coreScore(int delta) {
+            this.coreScoreDelta = delta;
+            return this;
+        }
+
+        /** 显式排除出"网络本体"候选，无视分数。 */
+        public Builder notCore() {
+            this.notCore = true;
             return this;
         }
 

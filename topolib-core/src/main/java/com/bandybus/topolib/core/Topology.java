@@ -2,6 +2,7 @@ package com.bandybus.topolib.core;
 
 import com.bandybus.topolib.api.ConnectDirection;
 import com.bandybus.topolib.api.ConnectPolicy;
+import com.bandybus.topolib.api.CorePriority;
 import com.bandybus.topolib.api.ConnectResult;
 import com.bandybus.topolib.api.DataView;
 import com.bandybus.topolib.api.MemoryDataView;
@@ -286,10 +287,15 @@ public final class Topology {
         if (state == null) {
             return false;
         }
+        boolean wasEnabled = state.settings().enabled();
         states.put(pos, state.withSettings(nodeSettings));
         Long current = nodeBuffers.get(pos);
         if (current != null) {
             nodeBuffers.put(pos, clampBuffer(nodeSettings, current));
+        }
+        if (wasEnabled != nodeSettings.enabled()) {
+            // 开关会影响"网络是否成立 / 本体是谁"，必须立刻重算
+            reconcile();
         }
         topologyVersion++;
         return true;
@@ -1064,18 +1070,6 @@ public final class Topology {
                 // 资源卡在缓冲里，玩家回来时才发现源空了
                 continue;
             }
-            if (isCreativeNode(state) && node.equals(chosenStrong)) {
-                // 创造源：不读任何容器，直接按节点速率补进缓冲（容量仍然受限）。
-                // 一个网络最多一个强源，所以这里只在它被选为强源时产出。
-                long space = capacity - buffer;
-                if (space > 0L) {
-                    long limit = transferLimit(state);
-                    long want = limit == UNLIMITED ? space : Math.min(space, limit);
-                    buffer += want;
-                    created += want;
-                }
-                continue;
-            }
             if (!pulls(state.type())) {
                 continue;
             }
@@ -1091,15 +1085,51 @@ public final class Topology {
             List<NodePos> suppliers = graph.predecessors(node);
             for (int s = 0; s < suppliers.size(); s++) {
                 NodePos supplier = suppliers.get(s);
+                if (!isNodeEnabled(supplier) || !world.isLoaded(supplier)) {
+                    // 关闭/未加载的节点不参与：既不能当供应商，也不能当目标
+                    continue;
+                }
                 if (isCreativeNode(supplier)) {
-                    // 创造源由收集阶段的专门分支产出，不能再当成容器被抽一次
-                    continue;
-                }
-                if (!isNodeEnabled(supplier)) {
-                    // 关闭的节点不参与：既不能当供应商，也不能当目标
-                    continue;
-                }
-                if (!world.isLoaded(supplier)) {
+                    // 创造源只能被"沿边抽"，不再直接往网络缓冲注入。
+                    // 收集端关掉 = 没人抽 = 不产出。
+                    if (!settings.allowCreativeStorage() || !supplier.equals(chosenStrong)) {
+                        continue;
+                    }
+                    NodeState supplierState = states.get(supplier);
+                    if (supplierState == null) {
+                        continue;
+                    }
+                    EdgePlan creativePlan = edgePlan(supplier, node);
+                    if (creativePlan == null) {
+                        continue;
+                    }
+                    long space = capacity - buffer;
+                    if (space <= 0L) {
+                        return new long[]{buffer, lost, created};
+                    }
+                    long want = space;
+                    // 收集端自己的速率
+                    if (limit != UNLIMITED) {
+                        want = Math.min(want, remaining);
+                        if (want <= 0L) {
+                            break;
+                        }
+                    }
+                    // 创造源自己的速率（泉的 GUI 速率）
+                    long sourceLimit = transferLimit(supplierState);
+                    if (sourceLimit != UNLIMITED) {
+                        want = Math.min(want, sourceLimit);
+                    }
+                    if (creativePlan.capacity != UNLIMITED) {
+                        want = Math.min(want, creativePlan.capacity);
+                    }
+                    if (want > 0L) {
+                        buffer += want;
+                        created += want;
+                        if (limit != UNLIMITED) {
+                            remaining -= want;
+                        }
+                    }
                     continue;
                 }
                 ResourceStorage storage = world.storageAt(supplier);
@@ -2386,7 +2416,77 @@ public final class Topology {
         assignment = new LinkedHashMap<NodePos, NetworkId>(result.assignment);
         networks = new LinkedHashMap<NetworkId, Network>(result.networks);
         nextNetworkId = result.nextNetworkId;
+
+        // 本体规则：分量至少 2 个节点、且存在"启用且分数够"的本体，才保留网络；
+        // 否则移除网络标记（孤立节点、只有锚点/容器的分量都没有网络）。
+        Map<Integer, List<NodePos>> components = new LinkedHashMap<Integer, List<NodePos>>();
+        for (int i = 0; i < sorted.size(); i++) {
+            NodePos pos = sorted.get(i);
+            Integer key = Integer.valueOf(graph.componentId(pos));
+            List<NodePos> list = components.get(key);
+            if (list == null) {
+                list = new ArrayList<NodePos>();
+                components.put(key, list);
+            }
+            list.add(pos);
+        }
+        for (List<NodePos> members : components.values()) {
+            NodePos core = members.size() < 2 ? null : electCore(members);
+            if (core == null) {
+                dropNetwork(members);
+                continue;
+            }
+            NetworkId id = assignment.get(core);
+            Network network = id == null ? null : networks.get(id);
+            if (network == null) {
+                dropNetwork(members);
+                continue;
+            }
+            NodeState coreState = states.get(core);
+            UUID coreOwner = coreState == null ? null : coreState.owner();
+            if (network.owner() == null ? coreOwner != null : !network.owner().equals(coreOwner)) {
+                networks.put(id, network.withOwner(coreOwner));
+            }
+        }
         topologyVersion++;
+    }
+
+    /** 选出分量里的网络本体；关闭的节点不参与，同分保持位置序（members 已排序）。 */
+    private NodePos electCore(List<NodePos> members) {
+        NodePos best = null;
+        int bestScore = CorePriority.ELIGIBLE - 1;
+        for (int i = 0; i < members.size(); i++) {
+            NodePos pos = members.get(i);
+            NodeState state = states.get(pos);
+            if (state == null || !state.settings().enabled()) {
+                continue;
+            }
+            int score = CorePriority.scoreOf(state.type());
+            if (score < CorePriority.ELIGIBLE) {
+                continue;
+            }
+            if (score > bestScore) {
+                best = pos;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
+    /** 移除一组节点的网络标记；网络没有成员后一并删除。 */
+    private void dropNetwork(List<NodePos> members) {
+        Set<NetworkId> touched = new LinkedHashSet<NetworkId>();
+        for (int i = 0; i < members.size(); i++) {
+            NetworkId id = assignment.remove(members.get(i));
+            if (id != null) {
+                touched.add(id);
+            }
+        }
+        for (NetworkId id : touched) {
+            if (!assignment.containsValue(id)) {
+                networks.remove(id);
+            }
+        }
     }
 
     private List<NodePos> sortedStates() {

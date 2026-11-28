@@ -127,7 +127,7 @@ class SettlementTest {
         assertEquals(ConnectResult.STRONG_SOURCE_LIMIT,
                 topology.connect(TestSupport.pos(0), TestSupport.pos(1)),
                 "同一网络只允许一个无限源");
-        assertEquals(2, topology.networks().size(), "被拒绝后仍应是两个独立网络");
+        assertEquals(0, topology.networks().size(), "被拒绝后两者都是孤立节点，不成立网络");
     }
 
     @Test
@@ -246,6 +246,8 @@ class SettlementTest {
     @Test
     void depositAndWithdrawMoveTheNetworkBuffer() {
         node(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        node(1, TestSupport.SINK_ID, 1000L, 0L);
+        topology.connect(TestSupport.pos(0), TestSupport.pos(1));
         NodePos pos = TestSupport.pos(0);
 
         assertEquals(50L, topology.deposit(pos, 50L, 0L));

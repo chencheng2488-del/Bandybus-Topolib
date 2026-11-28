@@ -47,7 +47,7 @@ class CreativeNodeTest {
                 .build());
         types.register(NodeType.builder(ANCHOR, LocalizedText.literal("锚点"))
                 .roles(NodeRole.STORE)
-                .rule(NodeRules.SOURCE_PUSH)
+                .rule(NodeRules.SINK_PULL, NodeRules.SOURCE_PUSH)
                 .linkRule(LinkRule.inbound(WELL))
                 .linkRule(LinkRule.outbound(SINK))
                 .build());

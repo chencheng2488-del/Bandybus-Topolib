@@ -52,6 +52,8 @@ public final class NodeRegistration {
     private NodeFilter filter = Filters.ALLOW_ALL;
     private NodeScreenSpec screen = NodeScreenSpec.EMPTY;
     private ResourceKey resource;
+    private int coreScoreDelta;
+    private boolean notCore;
     private final List<Runnable> bindings = new ArrayList<Runnable>();
 
     private NodeRegistration(TypeId id) {
@@ -127,6 +129,18 @@ public final class NodeRegistration {
         return this;
     }
 
+    /** 在默认本体分上加减；自定义规则默认 0 分，靠它声明价值。 */
+    public NodeRegistration coreScore(int delta) {
+        this.coreScoreDelta = delta;
+        return this;
+    }
+
+    /** 显式排除出"网络本体"候选。 */
+    public NodeRegistration notCore() {
+        this.notCore = true;
+        return this;
+    }
+
     /**
      * 声明这个节点承载的资源。任意 {@code namespace:path} 都行，库不解释语义。
      *
@@ -197,6 +211,10 @@ public final class NodeRegistration {
         }
         if (resource != null) {
             builder.resource(resource);
+        }
+        builder.coreScore(coreScoreDelta);
+        if (notCore) {
+            builder.notCore();
         }
         for (NodeRule rule : rules) {
             builder.rule(rule);
