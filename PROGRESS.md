@@ -387,6 +387,35 @@ NodeRegistration.of(SourceNetworkTopolib.BEACON)      // 类型 id
 
 ---
 
+## 四点十一、缓冲模型迁移（进行中）
+
+目标：从"网络共享缓冲"迁到**每个节点本地缓冲 + 边搬运**（图二模型）。
+网络缓冲只保留给 `WIRELESS_TX` / `WIRELESS_RX` 这种跨端点通道。
+
+### 已完成（数据层，`84bfcd9`）
+
+- `NodeSettings.bufferCapacity`：未设置=默认 10000，0=不缓冲，`Integer.MAX_VALUE`=不限；
+- `Topology.nodeBuffer / nodeBufferCapacity / setNodeBuffer`；改设置时按容量夹取，注销时清理；
+- 存档每个节点写 `nodeBuffer`，读档恢复；
+- `NodeBufferTest` 6 个用例，总测试 337。
+
+### 已定决策
+
+- **泉保留"每 tick 向附近容器推"的外部行为**（不经过网络的方块自身逻辑）。
+  迁移后它在网络侧是"无限容器/无限本地缓冲"，只能被边抽；
+  关掉收集端（信标）就断流，但不会影响它自己往附近罐子推的那条路。
+- 两条路的速率各自限：网络抽取受 `getTransferRate`/节点速率约束，附近推送受同一速率约束，
+  合计可能超过名义速率——这是"罐子语义"的自然结果，不做全局令牌。
+
+### 待做
+
+1. 结算层：收集写节点本地缓冲、分发从节点本地缓冲取；`WIRELESS_TX/RX` 保留网络缓冲；
+2. `CREATIVE` 不再直接写网络缓冲，改为"无限本地缓冲，只能被边抽"；
+3. 适配 Ars：信标（拉+TX）、锚点（RX+推）、泉（无限容器 + 保留附近推送）；
+4. 改造 `SettlementTest` / `RoleTransferTest` / `CreativeNodeTest` 等依赖网络缓冲的断言；
+5. 实机验收：关信标断流、存档重载、区块卸载重载。
+
+---
 ## 六、多加载器策略
 
 架构上已经准备好了：核心三层零 MC，`topolib-mc` 零加载器（由纯度检查强制）。
