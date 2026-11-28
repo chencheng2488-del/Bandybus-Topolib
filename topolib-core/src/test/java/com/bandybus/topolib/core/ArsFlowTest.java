@@ -190,4 +190,31 @@ class ArsFlowTest {
         assertEquals(50L, sink.amountNow());
         assertEquals(0L, report.created(), "缓冲先被罐子占满，泉这一 tick 没有空间产出");
     }
+    @Test
+    void chainRunsTenTicksWithoutDuplication() {
+        TestSupport.TestStorage source = jar(0, 100L);
+        NodePos beacon = endpoint(1, BEACON,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        NodePos anchor = endpoint(3, ANCHOR,
+                NodeSettings.DEFAULT.withRate(1_000).withBufferCapacity(10_000));
+        TestSupport.TestStorage sink = jar(2, 0L);
+        NodePos well = endpoint(4, WELL, NodeSettings.DEFAULT.withRate(10));
+        wireFullChain(source, beacon, anchor, sink, well);
+
+        long moved = 0L;
+        long created = 0L;
+        for (int tick = 0; tick < 10; tick++) {
+            TransferReport report = topology.settle();
+            moved += report.moved();
+            created += report.created();
+        }
+
+        assertEquals(0L, source.amountNow());
+        assertEquals(200L, sink.amountNow(), "罐子 100 + 泉 10/tick × 10");
+        assertEquals(100L, created, "泉只产出了 100，没有因为多 tick 翻倍");
+        assertEquals(200L, moved, "累计交付 200，没有重复搬运");
+        assertEquals(0L, topology.nodeBuffer(beacon));
+        assertEquals(0L, topology.nodeBuffer(anchor));
+        assertEquals(0L, topology.networkAt(beacon).buffer());
+    }
 }
