@@ -72,6 +72,9 @@ public final class Topology {
     /** 节点位置索引；自动扫描靠它做范围查询，避免每次扫描都遍历全部节点。 */
     private final SpatialHashIndex<NodePos> index = new SpatialHashIndex<NodePos>(16.0);
     private final Map<NodePos, NodeState> states = new LinkedHashMap<NodePos, NodeState>();
+
+    /** 节点本地缓冲；每个节点自己攒、自己吐，边只负责相邻搬运。 */
+    private final Map<NodePos, Long> nodeBuffers = new LinkedHashMap<NodePos, Long>();
     /**
      * 自动扫描的排除表：扫描器 → 它<b>不该再连</b>的目标。
      *
@@ -158,6 +161,7 @@ public final class Topology {
         // 统一用注册表那份可以避免同一类型出现两套默认设置。
         NodeType resolved = types.require(type.id());
         states.put(pos, new NodeState(pos, resolved, nodeSettings, owner));
+        nodeBuffers.put(pos, 0L);
         graph.addNode(pos);
         index.update(pos, pos.x(), pos.y(), pos.z());
         reconcile();
@@ -200,6 +204,7 @@ public final class Topology {
 
     private void removeNodeInternal(NodePos pos) {
         states.remove(pos);
+        nodeBuffers.remove(pos);
         graph.removeNode(pos);
         index.remove(pos);
         // 排除表里不能留下已注销的位置：否则玩家拆了又放，新放的节点会继承旧的排除记录
@@ -228,6 +233,44 @@ public final class Topology {
         return state == null ? null : state.settings();
     }
 
+    /** 节点本地缓冲当前量；未登记返回 0。 */
+    public long nodeBuffer(NodePos pos) {
+        Long value = nodeBuffers.get(pos);
+        return value == null ? 0L : value;
+    }
+
+    /**
+     * 节点本地缓冲容量。
+     *
+     * <p>正值是容量，0 表示不缓冲，负数表示不设上限。</p>
+     */
+    public int nodeBufferCapacity(NodePos pos) {
+        NodeState state = states.get(pos);
+        if (state == null) {
+            return 0;
+        }
+        return state.settings().effectiveBufferCapacity(NodeSettings.DEFAULT_BUFFER_CAPACITY);
+    }
+
+    /** 设置节点本地缓冲（按容量夹取）；未登记返回 false。 */
+    public boolean setNodeBuffer(NodePos pos, long amount) {
+        NodeState state = states.get(pos);
+        if (state == null) {
+            return false;
+        }
+        nodeBuffers.put(pos, clampBuffer(state.settings(), amount));
+        return true;
+    }
+
+    private static long clampBuffer(NodeSettings settings, long amount) {
+        long clamped = Math.max(0L, amount);
+        int capacity = settings.effectiveBufferCapacity(NodeSettings.DEFAULT_BUFFER_CAPACITY);
+        if (capacity < 0) {
+            return clamped;
+        }
+        return Math.min(clamped, capacity);
+    }
+
     /** 该位置的归属者；未登记或无主返回 null。 */
     public UUID ownerAt(NodePos pos) {
         NodeState state = states.get(pos);
@@ -244,6 +287,10 @@ public final class Topology {
             return false;
         }
         states.put(pos, state.withSettings(nodeSettings));
+        Long current = nodeBuffers.get(pos);
+        if (current != null) {
+            nodeBuffers.put(pos, clampBuffer(nodeSettings, current));
+        }
         topologyVersion++;
         return true;
     }
@@ -1814,6 +1861,7 @@ public final class Topology {
     private static final String KEY_OWNER = "owner";
     private static final String KEY_NETWORK_ID = "network";
     private static final String KEY_SETTINGS = "settings";
+    private static final String KEY_NODE_BUFFER = "nodeBuffer";
     private static final String KEY_FROM = "from";
     private static final String KEY_TO = "to";
     private static final String KEY_ID = "id";
@@ -1892,6 +1940,7 @@ public final class Topology {
                 settingsView = entry.createChild(KEY_SETTINGS);
             }
             state.settings().writeTo(settingsView);
+            entry.putLong(KEY_NODE_BUFFER, nodeBuffer(pos));
         }
         appendOrphanEntries(root, previousRoot, KEY_NODES, orphanNodes, writtenNodes, nodeKeyExtractor);
 
@@ -2012,6 +2061,7 @@ public final class Topology {
             UUID owner = parseUuid(entry.getString(KEY_OWNER, null));
             long networkId = entry.getLong(KEY_NETWORK_ID, -1L);
             states.put(pos, new NodeState(pos, type, nodeSettings, owner));
+            nodeBuffers.put(pos, entry.getLong(KEY_NODE_BUFFER, 0L));
             graph.addNode(pos);
             index.update(pos, pos.x(), pos.y(), pos.z());
             if (networkId >= 0L) {
@@ -2076,6 +2126,7 @@ public final class Topology {
 
     private void resetState() {
         states.clear();
+        nodeBuffers.clear();
         graph.clear();
         index.clear();
         networks.clear();

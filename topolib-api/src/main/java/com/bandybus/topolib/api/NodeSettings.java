@@ -14,8 +14,11 @@ public final class NodeSettings {
     /** 未设置，表示沿用节点类型的默认值。 */
     public static final int UNSET = -1;
 
+    /** 未显式配置时，节点本地缓冲的默认容量。 */
+    public static final int DEFAULT_BUFFER_CAPACITY = 10_000;
+
     public static final NodeSettings DEFAULT = new NodeSettings(
-            UNSET, UNSET, UNSET, UNSET, 0, 0, 0, false, true);
+            UNSET, UNSET, UNSET, UNSET, 0, 0, 0, false, true, UNSET);
 
     private static final String KEY_RATE = "rate";
     private static final String KEY_RANGE_X = "rangeX";
@@ -26,6 +29,7 @@ public final class NodeSettings {
     private static final String KEY_OFFSET_Z = "offsetZ";
     private static final String KEY_SHOW_RANGE = "showRange";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_BUFFER_CAPACITY = "bufferCapacity";
 
     private final int rate;
     private final int rangeX;
@@ -36,11 +40,23 @@ public final class NodeSettings {
     private final int offsetZ;
     private final boolean showRange;
     private final boolean enabled;
+    private final int bufferCapacity;
 
     public NodeSettings(int rate,
                         int rangeX, int rangeY, int rangeZ,
                         int offsetX, int offsetY, int offsetZ,
                         boolean showRange, boolean enabled) {
+        this(rate, rangeX, rangeY, rangeZ, offsetX, offsetY, offsetZ, showRange, enabled, UNSET);
+    }
+
+    /**
+     * @param bufferCapacity 节点本地缓冲容量；{@link #UNSET} 用默认值，
+     *                       {@code 0} 表示不缓冲，正数表示具体容量
+     */
+    public NodeSettings(int rate,
+                        int rangeX, int rangeY, int rangeZ,
+                        int offsetX, int offsetY, int offsetZ,
+                        boolean showRange, boolean enabled, int bufferCapacity) {
         this.rate = checkUnsetOrNonNegative(rate, "rate");
         this.rangeX = checkUnsetOrNonNegative(rangeX, "rangeX");
         this.rangeY = checkUnsetOrNonNegative(rangeY, "rangeY");
@@ -50,6 +66,7 @@ public final class NodeSettings {
         this.offsetZ = offsetZ;
         this.showRange = showRange;
         this.enabled = enabled;
+        this.bufferCapacity = checkUnsetOrNonNegative(bufferCapacity, "bufferCapacity");
     }
 
     private static int checkUnsetOrNonNegative(int value, String name) {
@@ -96,6 +113,15 @@ public final class NodeSettings {
         return enabled;
     }
 
+    public int bufferCapacity() {
+        return bufferCapacity;
+    }
+
+    /** 未配置时用兜底值；{@link #UNSET} 之外原样返回。 */
+    public int effectiveBufferCapacity(int fallback) {
+        return bufferCapacity == UNSET ? fallback : bufferCapacity;
+    }
+
     public boolean hasRate() {
         return rate != UNSET;
     }
@@ -111,25 +137,30 @@ public final class NodeSettings {
 
     public NodeSettings withRate(int newRate) {
         return new NodeSettings(newRate, rangeX, rangeY, rangeZ,
-                offsetX, offsetY, offsetZ, showRange, enabled);
+                offsetX, offsetY, offsetZ, showRange, enabled, bufferCapacity);
     }
 
     public NodeSettings withRange(int x, int y, int z) {
-        return new NodeSettings(rate, x, y, z, offsetX, offsetY, offsetZ, showRange, enabled);
+        return new NodeSettings(rate, x, y, z, offsetX, offsetY, offsetZ, showRange, enabled, bufferCapacity);
     }
 
     public NodeSettings withOffset(int x, int y, int z) {
-        return new NodeSettings(rate, rangeX, rangeY, rangeZ, x, y, z, showRange, enabled);
+        return new NodeSettings(rate, rangeX, rangeY, rangeZ, x, y, z, showRange, enabled, bufferCapacity);
     }
 
     public NodeSettings withShowRange(boolean value) {
         return new NodeSettings(rate, rangeX, rangeY, rangeZ,
-                offsetX, offsetY, offsetZ, value, enabled);
+                offsetX, offsetY, offsetZ, value, enabled, bufferCapacity);
     }
 
     public NodeSettings withEnabled(boolean value) {
         return new NodeSettings(rate, rangeX, rangeY, rangeZ,
-                offsetX, offsetY, offsetZ, showRange, value);
+                offsetX, offsetY, offsetZ, showRange, value, bufferCapacity);
+    }
+
+    public NodeSettings withBufferCapacity(int value) {
+        return new NodeSettings(rate, rangeX, rangeY, rangeZ,
+                offsetX, offsetY, offsetZ, showRange, enabled, value);
     }
 
     /** 写入数据视图；所有字段都显式写入，不依赖默认值。 */
@@ -143,6 +174,7 @@ public final class NodeSettings {
         target.putInt(KEY_OFFSET_Z, offsetZ);
         target.putBoolean(KEY_SHOW_RANGE, showRange);
         target.putBoolean(KEY_ENABLED, enabled);
+        target.putInt(KEY_BUFFER_CAPACITY, bufferCapacity);
     }
 
     /** 从数据视图读取；缺失字段用 {@link #DEFAULT} 的对应值。 */
@@ -156,7 +188,8 @@ public final class NodeSettings {
                 source.getInt(KEY_OFFSET_Y, DEFAULT.offsetY),
                 source.getInt(KEY_OFFSET_Z, DEFAULT.offsetZ),
                 source.getBoolean(KEY_SHOW_RANGE, DEFAULT.showRange),
-                source.getBoolean(KEY_ENABLED, DEFAULT.enabled));
+                source.getBoolean(KEY_ENABLED, DEFAULT.enabled),
+                source.getInt(KEY_BUFFER_CAPACITY, DEFAULT.bufferCapacity));
     }
 
     @Override
@@ -171,7 +204,8 @@ public final class NodeSettings {
         return rate == that.rate
                 && rangeX == that.rangeX && rangeY == that.rangeY && rangeZ == that.rangeZ
                 && offsetX == that.offsetX && offsetY == that.offsetY && offsetZ == that.offsetZ
-                && showRange == that.showRange && enabled == that.enabled;
+                && showRange == that.showRange && enabled == that.enabled
+                && bufferCapacity == that.bufferCapacity;
     }
 
     @Override
@@ -185,6 +219,7 @@ public final class NodeSettings {
         result = 31 * result + offsetZ;
         result = 31 * result + (showRange ? 1 : 0);
         result = 31 * result + (enabled ? 1 : 0);
+        result = 31 * result + bufferCapacity;
         return result;
     }
 
@@ -193,6 +228,7 @@ public final class NodeSettings {
         return "NodeSettings{rate=" + rate
                 + ", range=[" + rangeX + ',' + rangeY + ',' + rangeZ + ']'
                 + ", offset=[" + offsetX + ',' + offsetY + ',' + offsetZ + ']'
-                + ", showRange=" + showRange + ", enabled=" + enabled + '}';
+                + ", showRange=" + showRange + ", enabled=" + enabled
+                + ", bufferCapacity=" + bufferCapacity + '}';
     }
 }
