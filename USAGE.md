@@ -482,7 +482,7 @@ topolib-forge   Java 17：Forge 注册、链接器、界面、网络、配置、
 ./gradlew clean test verifyCorePurity :topolib-forge:jar
 ```
 
-- `test`：核心与 API 的单元测试（当前 348 个）；
+- `test`：核心与 API 的单元测试（当前 349 个）；
 - `verifyCorePurity`：保证 graph/api/core 没有 Minecraft 代码、mc 层没有加载器代码；
 - 产物：`topolib-forge/build/libs/topolib-forge-0.1.0.jar`。
 
