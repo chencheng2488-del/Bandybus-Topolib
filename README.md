@@ -4,6 +4,8 @@
 
 **它不添加方块、物品、配方、生物或玩法。** 它为别的模组提供"网络"这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。
 
+> **要给自己的模组接这个库？先读 [USAGE.md](USAGE.md)。**
+
 ---
 
 ## 它解决什么问题
@@ -84,18 +86,19 @@
 
 ## 开发状态
 
-**尚未发布。** 当前处于设计定稿、准备开工阶段。
+**未发布，实验阶段。** 核心与 Forge 适配已经可用，首个真实消费者（Ars Nouveau 附属）已在
+实验区跑通"节点注册 → 连接 → 搬运 → 扫描 → 存档 → 界面"这条链路；当前在做**节点本地缓冲**
+的结算迁移（见 PROGRESS.md）。
 
-| 里程碑 | 内容 |
+| 部分 | 状态 |
 |---|---|
-| M0 | 图内核（含独立单测） |
-| M1 | 拓扑语义 + 引擎（纯 JVM 可验证） |
-| M2 | Minecraft 适配 + Forge 注册 |
-| M3 | 通用界面、链接器、渲染 |
-| M4 | 首个真实消费者接入（Ars Nouveau 附属） |
-| M5 | 第二个消费者接入 + 存档迁移 |
+| 图内核 / 结算 / 扫描 / 诊断 / 持久化 | 已实现，337 个单元测试 |
+| Forge 适配（注册、发现、存档、链接器、通用界面、命令、配置） | 已实现 |
+| 首个消费者接入（Ars 附属） | 实验区跑通 |
+| 节点本地缓冲结算（图二模型） | 数据层已就绪，结算迁移中 |
+| 事件 API / 过滤落档 / 多资源 / 发布坐标 | 未实现，见 USAGE.md §12 |
 
-界面上的能力按里程碑逐步开放，**以本表为准**，不要按候选能力清单预期。
+接入手册：[USAGE.md](USAGE.md)；实现进度与决策记录：[PROGRESS.md](PROGRESS.md)；设计：[DESIGN.md](DESIGN.md)。
 
 ---
 
@@ -170,6 +173,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: unreleased, design complete, implementation not started.** See [DESIGN.md](DESIGN.md) for the full design.
+**Status: unreleased, experimental.** Core and Forge adapter are usable; the first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is being migrated (see PROGRESS.md). See [USAGE.md](USAGE.md) for the integration guide and [DESIGN.md](DESIGN.md) for the design.
 
 Licensed under Apache License 2.0.
