@@ -49,3 +49,14 @@ jobs:
         run: chmod +x gradlew
       - name: Build Forge 1.12.2 adapter
         run: ./gradlew --no-daemon build
+      - name: Run 1.12.2 server selftest
+        run: |
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          set +e
+          ./gradlew --no-daemon runServer > selftest.log 2>&1
+          code=$?
+          cat selftest.log
+          echo "gradle_exit=$code"
+          grep -q '\[SELFTEST1122\] failures=0' selftest.log
+          grep -q '\[SELFTEST1122\] DONE' selftest.log
