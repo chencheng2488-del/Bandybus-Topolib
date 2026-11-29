@@ -26,9 +26,9 @@ topolib-forge-<版本>  加载器胶水：@Mod、事件、注册、命令、GUI/
 每个发布物：
 
 ```text
-topolib-forge-1.12.2-<version>.jar
-topolib-forge-1.20.1-<version>.jar
-topolib-neoforge-1.21.1-<version>.jar
+BandyBus_Topolib_1.12.2-Forge-<version>.jar
+BandyBus_Topolib_1.20.1-Forge-<version>.jar
+BandyBus_Topolib_1.21.1-NeoForge-<version>.jar
 ```
 
 Jar 内直接包含 `graph/api/core` 的 class，玩家只装一个文件。
