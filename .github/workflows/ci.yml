@@ -34,29 +34,29 @@ jobs:
         run: ./gradlew --no-daemon :topolib-forge-1.20.1:build :topolib-test-1.20.1:compileJava
 
   forge-1-12-2:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Forge 1.12.2 / FML 8.0.99.99 crashes in NetworkRegistry on Linux/JDK8
+    # before any mod code runs (verified with the stock ForgeGradle run task).
+    # Windows is the actual supported dev/runtime target for this adapter.
+    runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: topolib-adapter-forge-1.12.2
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          # Forge 1.12.2 / ForgeGradle 3 is validated on 8u504; 8u514 has shown
-          # an early FML NetworkRegistry failure in CI. Pin the reproducible JDK.
           java-version: '8.0.504'
-      - name: Ensure wrapper is executable
-        run: chmod +x gradlew
       - name: Build Forge 1.12.2 adapter
-        run: ./gradlew --no-daemon build
+        run: ./gradlew.bat --no-daemon build
       - name: Run 1.12.2 server selftest
         run: |
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
           set +e
-          ./gradlew --no-daemon runServer > selftest.log 2>&1
+          ./gradlew.bat --no-daemon runServer > selftest.log 2>&1
           code=$?
           cat selftest.log
           echo "gradle_exit=$code"
