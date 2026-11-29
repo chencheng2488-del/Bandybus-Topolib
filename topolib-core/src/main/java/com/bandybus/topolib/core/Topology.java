@@ -22,6 +22,13 @@ import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.ResourceStorage;
 import com.bandybus.topolib.api.StorageRef;
 import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.api.EventBus;
+import com.bandybus.topolib.api.LinkChangedEvent;
+import com.bandybus.topolib.api.NetworkChangedEvent;
+import com.bandybus.topolib.api.NodeRegisteredEvent;
+import com.bandybus.topolib.api.NodeUnregisteredEvent;
+import com.bandybus.topolib.api.SettlementEvent;
+import com.bandybus.topolib.api.TopolibEvent;
 import com.bandybus.topolib.graph.Edge;
 import com.bandybus.topolib.graph.EdgeAttrs;
 import com.bandybus.topolib.graph.SimpleGraph;
@@ -69,6 +76,7 @@ public final class Topology {
     private final TopologySettings settings;
 
     private final SimpleGraph<NodePos> graph = new SimpleGraph<NodePos>();
+    private final SimpleEventBus eventBus = new SimpleEventBus();
 
     /** 节点位置索引；自动扫描靠它做范围查询，避免每次扫描都遍历全部节点。 */
     private final SpatialHashIndex<NodePos> index = new SpatialHashIndex<NodePos>(16.0);
@@ -106,6 +114,17 @@ public final class Topology {
         this.policy = policy;
         this.world = world;
         this.settings = settings;
+    }
+
+    /**
+     * 拓扑事件总线。事件同步派发、异常隔离；监听器不要在这里直接改拓扑。
+     */
+    public EventBus events() {
+        return eventBus;
+    }
+
+    private void fire(TopolibEvent event) {
+        eventBus.publish(event);
     }
 
     // ------------------------------------------------------------------ 注册
@@ -166,6 +185,7 @@ public final class Topology {
         graph.addNode(pos);
         index.update(pos, pos.x(), pos.y(), pos.z());
         reconcile();
+        fire(new NodeRegisteredEvent(pos, resolved, owner, topologyVersion));
         return RegisterResult.OK;
     }
 
@@ -198,8 +218,10 @@ public final class Topology {
         if (!states.containsKey(pos)) {
             return false;
         }
+        NodeState removed = states.get(pos);
         removeNodeInternal(pos);
         reconcile();
+        fire(new NodeUnregisteredEvent(pos, removed.type(), removed.owner(), topologyVersion));
         return true;
     }
 
@@ -466,6 +488,7 @@ public final class Topology {
             return ConnectResult.ALREADY;
         }
         reconcile();
+        fire(new LinkChangedEvent(a, b, true, auto, topologyVersion));
         return ConnectResult.OK;
     }
 
@@ -501,6 +524,7 @@ public final class Topology {
             return false;
         }
         reconcile();
+        fire(new LinkChangedEvent(a, b, false, false, topologyVersion));
         return true;
     }
 
@@ -644,21 +668,29 @@ public final class Topology {
             return 0;
         }
         int removed = 0;
+        List<NodePos[]> changed = new ArrayList<NodePos[]>();
         List<Edge<NodePos>> out = new ArrayList<Edge<NodePos>>(graph.outEdges(pos));
         for (int i = 0; i < out.size(); i++) {
-            if (out.get(i).attrs.auto && graph.removeEdge(out.get(i))) {
+            Edge<NodePos> edge = out.get(i);
+            if (edge.attrs.auto && graph.removeEdge(edge)) {
+                changed.add(new NodePos[]{edge.from, edge.to});
                 removed++;
             }
         }
         List<Edge<NodePos>> in = new ArrayList<Edge<NodePos>>(graph.inEdges(pos));
         for (int i = 0; i < in.size(); i++) {
-            if (in.get(i).attrs.auto && graph.removeEdge(in.get(i))) {
+            Edge<NodePos> edge = in.get(i);
+            if (edge.attrs.auto && graph.removeEdge(edge)) {
+                changed.add(new NodePos[]{edge.from, edge.to});
                 removed++;
             }
         }
         excluded.remove(pos);
         if (removed > 0) {
             reconcile();
+            for (int i = 0; i < changed.size(); i++) {
+                fire(new LinkChangedEvent(changed.get(i)[0], changed.get(i)[1], false, true, topologyVersion));
+            }
         }
         return removed;
     }
@@ -682,14 +714,21 @@ public final class Topology {
         }
         boolean changed = excludedSetFor(scanner).add(target);
         // 已经连上的自动边要立刻断掉，否则"排除"要等下一次扫描才生效
+        List<NodePos[]> removedAuto = new ArrayList<NodePos[]>();
         List<Edge<NodePos>> forward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(scanner, target));
         for (int i = 0; i < forward.size(); i++) {
-            if (forward.get(i).attrs.auto && graph.removeEdge(forward.get(i))) {
+            Edge<NodePos> edge = forward.get(i);
+            if (edge.attrs.auto && graph.removeEdge(edge)) {
+                removedAuto.add(new NodePos[]{edge.from, edge.to});
                 changed = true;
             }
         }
         if (changed) {
             reconcile();
+            for (int i = 0; i < removedAuto.size(); i++) {
+                fire(new LinkChangedEvent(removedAuto.get(i)[0], removedAuto.get(i)[1],
+                        false, true, topologyVersion));
+            }
         }
         return changed;
     }
@@ -762,11 +801,13 @@ public final class Topology {
             return false;
         }
         boolean removed = false;
+        List<NodePos[]> changed = new ArrayList<NodePos[]>();
         List<Edge<NodePos>> forward = new ArrayList<Edge<NodePos>>(graph.edgesBetween(a, b));
         for (int i = 0; i < forward.size(); i++) {
             Edge<NodePos> edge = forward.get(i);
             if (edge.attrs.auto && graph.removeEdge(edge)) {
                 recordExclusionsBetween(edge.from, edge.to);
+                changed.add(new NodePos[]{edge.from, edge.to});
                 removed = true;
             }
         }
@@ -775,11 +816,15 @@ public final class Topology {
             Edge<NodePos> edge = backward.get(i);
             if (edge.attrs.auto && graph.removeEdge(edge)) {
                 recordExclusionsBetween(edge.from, edge.to);
+                changed.add(new NodePos[]{edge.from, edge.to});
                 removed = true;
             }
         }
         if (removed) {
             reconcile();
+            for (int i = 0; i < changed.size(); i++) {
+                fire(new LinkChangedEvent(changed.get(i)[0], changed.get(i)[1], false, true, topologyVersion));
+            }
         }
         return removed;
     }
@@ -867,6 +912,7 @@ public final class Topology {
      */
     public int scan() {
         int changed = 0;
+        List<NodePos[]> removedAuto = new ArrayList<NodePos[]>();
         List<NodePos> sorted = sortedStates();
         for (int i = 0; i < sorted.size(); i++) {
             NodePos scanner = sorted.get(i);
@@ -883,15 +929,19 @@ public final class Topology {
             if (!world.isLoaded(scanner)) {
                 continue;
             }
-            changed += scanOne(scanner, state);
+            changed += scanOne(scanner, state, removedAuto);
         }
         if (changed > 0) {
             reconcile();
+            for (int i = 0; i < removedAuto.size(); i++) {
+                fire(new LinkChangedEvent(removedAuto.get(i)[0], removedAuto.get(i)[1],
+                        false, true, topologyVersion));
+            }
         }
         return changed;
     }
 
-    private int scanOne(NodePos scanner, NodeState state) {
+    private int scanOne(NodePos scanner, NodeState state, List<NodePos[]> removedAuto) {
         int rx = Math.max(0, state.settings().rangeX());
         int ry = Math.max(0, state.settings().rangeY());
         int rz = Math.max(0, state.settings().rangeZ());
@@ -918,6 +968,7 @@ public final class Topology {
             boolean keep = candidates.contains(edge.to)
                     && !excludedTargets.contains(edge.to);
             if (!keep && graph.removeEdge(edge)) {
+                removedAuto.add(new NodePos[]{edge.from, edge.to});
                 changed++;
             }
         }
@@ -1029,7 +1080,9 @@ public final class Topology {
         Map<NetworkId, Long> perNetwork = new LinkedHashMap<NetworkId, Long>();
         List<NodePos> broken = new ArrayList<NodePos>();
         if (!settings.enabled()) {
-            return new TransferReport(0L, 0L, 0L, 0, 0, perNetwork);
+            TransferReport report = new TransferReport(0L, 0L, 0L, 0, 0, perNetwork);
+            fireSettlement(report);
+            return report;
         }
 
         List<NetworkId> ids = sortedNetworkIds();
@@ -1094,7 +1147,15 @@ public final class Topology {
             }
             reconcile();
         }
-        return new TransferReport(moved, lost, created, collectorTotal, distributorTotal, perNetwork);
+        TransferReport report = new TransferReport(moved, lost, created, collectorTotal,
+                distributorTotal, perNetwork);
+        fireSettlement(report);
+        return report;
+    }
+
+    private void fireSettlement(TransferReport report) {
+        fire(new SettlementEvent(report.moved(), report.lost(), report.created(),
+                report.sourceCount(), report.sinkCount(), report.perNetwork(), topologyVersion));
     }
 
     /** 第一阶段：收集。返回 {新的缓冲量, 途中损耗, 创造源产出}。 */
@@ -2526,6 +2587,7 @@ public final class Topology {
     // ------------------------------------------------------------------ 内部
 
     private void reconcile() {
+        Map<NetworkId, List<NodePos>> before = snapshotNetworkMembers();
         List<NodePos> sorted = sortedStates();
         // 关闭的节点等于从连通性里摘掉：它不再把两侧接成同一个网络。
         List<List<NodePos>> components = activeComponents(sorted);
@@ -2582,6 +2644,40 @@ public final class Topology {
             }
         }
         topologyVersion++;
+        fireNetworkChanges(before);
+    }
+
+    /** 在 reconcile 之前记录每个网络的成员快照。 */
+    private Map<NetworkId, List<NodePos>> snapshotNetworkMembers() {
+        Map<NetworkId, List<NodePos>> result = new LinkedHashMap<NetworkId, List<NodePos>>();
+        List<NetworkId> ids = sortedNetworkIds();
+        for (int i = 0; i < ids.size(); i++) {
+            NetworkId id = ids.get(i);
+            result.put(id, nodesOfNetwork(id));
+        }
+        return result;
+    }
+
+    /** 对比 reconcile 前后，按标识排序派发网络创建/更新/移除事件。 */
+    private void fireNetworkChanges(Map<NetworkId, List<NodePos>> before) {
+        Map<NetworkId, List<NodePos>> after = snapshotNetworkMembers();
+        Set<NetworkId> ids = new TreeSet<NetworkId>();
+        ids.addAll(before.keySet());
+        ids.addAll(after.keySet());
+        for (NetworkId id : ids) {
+            List<NodePos> oldMembers = before.get(id);
+            List<NodePos> newMembers = after.get(id);
+            if (oldMembers == null) {
+                fire(new NetworkChangedEvent(id, NetworkChangedEvent.Kind.CREATED,
+                        newMembers, topologyVersion));
+            } else if (newMembers == null) {
+                fire(new NetworkChangedEvent(id, NetworkChangedEvent.Kind.REMOVED,
+                        oldMembers, topologyVersion));
+            } else if (!oldMembers.equals(newMembers)) {
+                fire(new NetworkChangedEvent(id, NetworkChangedEvent.Kind.UPDATED,
+                        newMembers, topologyVersion));
+            }
+        }
     }
 
     /** 只把"启用"的节点算进连通性；关闭的节点等于从图里摘掉。 */

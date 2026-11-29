@@ -1,6 +1,7 @@
 # Topolib 接下来做什么
 
 > 基线：`v0.1.0-alpha.4` · 358 个单元测试全绿 · Ars / Botania 两个实验消费者已跑通
+> 2026-11-29 进展：Sprint A-1（删除探针）与 Sprint B（事件 API）已完成；新增 4 个事件测试，总计 362 个测试全绿。详见 [EVENTS.md](EVENTS.md)。
 > 本文是**执行计划**，回答“下一步具体做什么”；长期的发布门槛看 [ROADMAP.md](ROADMAP.md)。
 
 ---

@@ -1,5 +1,6 @@
 package com.bandybus.topolib.forge;
 
+import com.bandybus.topolib.api.EventBus;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.NodeTypes;
 import com.bandybus.topolib.core.Network;
@@ -90,6 +91,19 @@ public final class TopolibApi {
         }
         return TopolibServer.topology(level.getServer())
                 .networkAt(TopolibServer.posOf(level, blockEntity.getBlockPos()));
+    }
+
+    /**
+     * 该服务端实例的事件总线。
+     *
+     * <p>事件只在服务端主线程同步派发；监听器异常会被记录并隔离。监听器里不要直接改拓扑，
+     * 需要改就调度到下一 tick。</p>
+     */
+    public static EventBus events(ServerLevel level) {
+        if (level == null) {
+            throw new NullPointerException("level 不能为 null");
+        }
+        return TopolibServer.topology(level.getServer()).events();
     }
 
     /** 服务器关闭时清空按实例注册的东西。 */
