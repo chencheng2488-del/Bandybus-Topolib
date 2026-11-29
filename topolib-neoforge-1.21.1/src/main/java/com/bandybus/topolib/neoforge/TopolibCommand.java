@@ -116,7 +116,9 @@ public final class TopolibCommand {
                                                 BlockPosArgument.getLoadedBlockPos(context, "pos"),
                                                 IntegerArgumentType.getInteger(context, "rate"))))))
                 .then(Commands.literal("test")
-                        .executes(context -> test(context.getSource()))));
+                        .executes(context -> test(context.getSource())))
+                .then(Commands.literal("linkertest")
+                        .executes(context -> linkerTest(context.getSource()))));
     }
 
     private static int test(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -127,6 +129,39 @@ public final class TopolibCommand {
                         + sourcePos.getZ());
         com.bandybus.topolib.neoforge.selftest.TopolibTestNodes.open(player, sourcePos);
         return 1;
+    }
+
+    /** 用真实 LinkerItem.useOn 走一遍选择→连接，不依赖客户端鼠标。 */
+    private static int linkerTest(CommandSourceStack source)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer player = source.getPlayerOrException();
+        BlockPos a = com.bandybus.topolib.neoforge.selftest.TopolibTestNodes.create(player);
+        BlockPos b = a.offset(2, 0, 0);
+        Topology topology = TopolibServer.topology(player.server);
+        var first = TopolibServer.posOf(player.serverLevel(), a);
+        var second = TopolibServer.posOf(player.serverLevel(), b);
+        topology.disconnect(first, second);
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(
+                com.bandybus.topolib.neoforge.item.TopolibItems.LINKER.get());
+        net.minecraft.world.item.context.UseOnContext firstContext =
+                new net.minecraft.world.item.context.UseOnContext(player.serverLevel(), player,
+                        net.minecraft.world.InteractionHand.MAIN_HAND, stack,
+                        new net.minecraft.world.phys.BlockHitResult(
+                                net.minecraft.world.phys.Vec3.atCenterOf(a),
+                                net.minecraft.core.Direction.UP, a, false));
+        net.minecraft.world.item.context.UseOnContext secondContext =
+                new net.minecraft.world.item.context.UseOnContext(player.serverLevel(), player,
+                        net.minecraft.world.InteractionHand.MAIN_HAND, stack,
+                        new net.minecraft.world.phys.BlockHitResult(
+                                net.minecraft.world.phys.Vec3.atCenterOf(b),
+                                net.minecraft.core.Direction.UP, b, false));
+        stack.getItem().useOn(firstContext);
+        stack.getItem().useOn(secondContext);
+        boolean linked = topology.isDirectlyLinked(first, second);
+        org.apache.logging.log4j.LogManager.getLogger("TopolibLinkerTest").warn(
+                "linkertest linked={}", linked);
+        source.sendSuccess(() -> literal("linkertest linked=" + linked), true);
+        return linked ? 1 : 0;
     }
 
     private static int inspect(CommandSourceStack source, BlockPos pos) {

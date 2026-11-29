@@ -17,6 +17,7 @@ public final class TopolibClientAutoTest {
     private static final Logger LOGGER = LogManager.getLogger("TopolibGui1211");
     private static int ticks;
     private static boolean commandSent;
+    private static boolean linkerSent;
 
     private TopolibClientAutoTest() {
     }
@@ -62,6 +63,12 @@ public final class TopolibClientAutoTest {
             commandSent = true;
             minecraft.player.connection.sendCommand("topolib test");
             LOGGER.warn("command_sent");
+            return;
+        }
+        if (!linkerSent) {
+            linkerSent = true;
+            minecraft.player.connection.sendCommand("topolib linkertest");
+            LOGGER.warn("linker_command_sent");
             return;
         }
         if (!(minecraft.screen instanceof TopolibEndpointScreen)) {
