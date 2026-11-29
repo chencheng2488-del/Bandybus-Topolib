@@ -55,6 +55,11 @@ sourceSets {
                     '../topolib-core/src/main/java'
             ]
         }
+        // ForgeGradle 3 的 dev run 把 classes 与 resources 当两个目录扫描；
+        // DirectoryDiscoverer 只在 classes 目录找 mcmod.info，找不到就绑定空元数据，
+        // 进而导致 FMLFileResourcePack 不认领 assets（模型报 FileNotFound）。
+        // 把资源输出并进 classes 目录，dev 与生产 jar 的布局保持一致。
+        output.resourcesDir = file("$buildDir/classes/java/main")
     }
 }
 
