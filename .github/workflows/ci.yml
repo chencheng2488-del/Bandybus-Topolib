@@ -37,7 +37,7 @@ jobs:
     # Forge 1.12.2 / FML 8.0.99.99 crashes in NetworkRegistry on Linux/JDK8
     # before any mod code runs (verified with the stock ForgeGradle run task).
     # Windows is the actual supported dev/runtime target for this adapter.
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 45
     defaults:
       run:
