@@ -1,0 +1,53 @@
+// Forge 1.12.2 适配器骨架构建脚本。
+//
+// 独立工程：不要把这个目录加入根 settings.gradle。
+// 需要 JDK 8；ForgeGradle 2.3 与根项目的 ModDevGradle 2.0 不兼容。
+//
+// 这个脚本目前只作为模板，未在本机验证。
+
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = '0.2.0-beta.0'
+group = 'com.bandybus.topolib'
+archivesBaseName = 'topolib-forge-1.12.2'
+
+sourceCompatibility = '1.8'
+targetCompatibility = '1.8'
+
+minecraft {
+    version = '1.12.2-14.23.5.2860'
+    runDir = 'run'
+    mappings = 'stable_39'
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java {
+            // 骨架阶段直接编入核心源码，避免依赖尚未发布的 core-only artifact。
+            // 等 core 有独立坐标后，改为 maven 依赖。
+            srcDirs += [
+                    '../topolib-api/src/main/java',
+                    '../topolib-graph/src/main/java',
+                    '../topolib-core/src/main/java'
+            ]
+        }
+    }
+}
+
+dependencies {
+    // 1.12.2 没有现代 jarJar；先不引入。
+}

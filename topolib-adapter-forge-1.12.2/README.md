@@ -1,0 +1,51 @@
+# Forge 1.12.2 适配器骨架
+
+> 状态：**骨架，未编译**。  
+> 目标不是立刻能进游戏，而是先把 1.12.2 的边界、构建方式和文件布局固定下来。
+
+## 为什么独立工程
+
+1.12.2 需要 ForgeGradle 2.3 + Java 8；根仓库使用 ModDevGradle 2.0 + Java 17。
+两套构建插件/工具链不能塞进同一个根工程。
+
+因此这里是一个**独立 Gradle 工程**，暂不加入根 `settings.gradle`。
+
+## 构建前提
+
+- JDK 8（不是 17）；
+- 能访问 `maven.minecraftforge.net`；
+- 首次构建会下载 1.12.2 + Forge 14.23.5.2860。
+
+## 计划
+
+```text
+src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
+├── Forge1122Mod.java
+├── Forge1122WorldAccess.java
+├── Forge1122SavedData.java
+├── Forge1122NbtDataView.java
+└── Forge1122StorageResolver.java
+```
+
+第一批只做：
+
+- 方块实体 → `NodePos`；
+- 容器 → `ResourceStorage`；
+- `WorldSavedData` → `DataStore`；
+- 服务端 tick → `settle()` / `scan()`；
+- 最小命令。
+
+**不做 GUI/网络包**，第二批再补。
+
+## 与核心的边界
+
+- 只依赖 `topolib-graph/api/core` 的源码或未来独立 core artifact；
+- 不 import 1.20.1 的任何类；
+- 不复制引擎逻辑。
+
+## 当前状态
+
+- [x] 目录与 README
+- [x] 构建脚本模板（未验证）
+- [ ] 1.12.2 依赖解析
+- [ ] 最小服务端自测
