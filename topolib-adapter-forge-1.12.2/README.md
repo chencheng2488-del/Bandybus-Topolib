@@ -54,9 +54,24 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] 服务端 tick / settle / scan / 定时保存
 - [x] `/topolib1122 status`
 - [x] 无头服务端自测 `failures=0`
-- [ ] 容器解析的具体实现（当前只有 `Forge1122StorageResolver` 接口）
-- [ ] 真实方块/方块实体接入
+- [x] 消费者门面 `Forge1122Api` / `Forge1122NodeRegistration`
+- [x] 方块/方块实体发现 `Forge1122Discovery`
+- [x] 链接器物品 `bandybus_topolib:linker`
+- [x] `IItemHandler` → `ResourceStorage` 视图
+- [x] 注册→连接→结算整链路自测（假容器 + 真 WorldAccess）
 - [ ] GUI / 网络包
+- [ ] 真实消费者方块（库本身不应添加玩法内容）
+
+## 包分类
+
+```text
+api/       Forge1122Api、NodeRegistration、NodeBindings、Discovery
+data/      NbtDataView、SavedData
+world/     WorldAccess、StorageResolver
+item/      LinkerItem、ItemStorageView、Items
+command/   /topolib1122
+selftest/  无头服务端自测
+```
 
 首次构建命令：
 

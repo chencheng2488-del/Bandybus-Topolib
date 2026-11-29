@@ -1,4 +1,4 @@
-package com.bandybus.topolib.adapter.forge.v1_12_2;
+package com.bandybus.topolib.adapter.forge.v1_12_2.data;
 
 import com.bandybus.topolib.api.DataView;
 import net.minecraft.nbt.NBTBase;

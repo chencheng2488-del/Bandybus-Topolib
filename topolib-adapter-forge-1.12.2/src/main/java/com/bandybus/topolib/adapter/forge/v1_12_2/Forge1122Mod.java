@@ -1,5 +1,12 @@
 package com.bandybus.topolib.adapter.forge.v1_12_2;
 
+import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Api;
+import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Discovery;
+import com.bandybus.topolib.adapter.forge.v1_12_2.command.Forge1122Command;
+import com.bandybus.topolib.adapter.forge.v1_12_2.item.Forge1122Items;
+import com.bandybus.topolib.adapter.forge.v1_12_2.data.Forge1122SavedData;
+import com.bandybus.topolib.adapter.forge.v1_12_2.selftest.Forge1122SelfTest;
+import com.bandybus.topolib.adapter.forge.v1_12_2.world.Forge1122WorldAccess;
 import com.bandybus.topolib.api.DeclarativeConnectPolicy;
 import com.bandybus.topolib.core.Topology;
 import com.bandybus.topolib.core.TopologySettings;
@@ -46,7 +53,10 @@ public final class Forge1122Mod {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         this.logger = event.getModLog();
+        Forge1122Items.register();
+        MinecraftForge.EVENT_BUS.register(Forge1122Items.class);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Forge1122Discovery());
         logger.info("Topolib 1.12.2 adapter loaded (skeleton)");
     }
 
@@ -56,11 +66,11 @@ public final class Forge1122Mod {
         this.server = server;
         savedData = Forge1122SavedData.get(server.getWorld(0));
         Forge1122WorldAccess world = new Forge1122WorldAccess(server,
-                (level, pos) -> null);
+                Forge1122Api::storageAt);
         worldAccess = world;
-        topology = new Topology(new com.bandybus.topolib.api.NodeTypes(),
+        topology = new Topology(Forge1122Api.nodeTypes(),
                 DeclarativeConnectPolicy.INSTANCE, world,
-                TopologySettings.DEFAULT);
+                Forge1122Api.engineSettingsOrDefault());
         try {
             if (topology.loadFrom(savedData, Forge1122SavedData.DEFAULT_NAME)) {
                 logger.info("Topolib 1.12.2 loaded {} nodes", topology.nodeCount());

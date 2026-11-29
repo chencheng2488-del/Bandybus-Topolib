@@ -1,4 +1,4 @@
-package com.bandybus.topolib.adapter.forge.v1_12_2;
+package com.bandybus.topolib.adapter.forge.v1_12_2.world;
 
 import com.bandybus.topolib.api.ResourceStorage;
 import net.minecraft.util.math.BlockPos;

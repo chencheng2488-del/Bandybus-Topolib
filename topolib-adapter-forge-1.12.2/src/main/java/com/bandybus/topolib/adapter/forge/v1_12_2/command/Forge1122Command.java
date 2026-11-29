@@ -1,5 +1,6 @@
-package com.bandybus.topolib.adapter.forge.v1_12_2;
+package com.bandybus.topolib.adapter.forge.v1_12_2.command;
 
+import com.bandybus.topolib.adapter.forge.v1_12_2.Forge1122Mod;
 import com.bandybus.topolib.core.Topology;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
