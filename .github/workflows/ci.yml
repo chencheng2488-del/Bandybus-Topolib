@@ -45,6 +45,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build NeoForge 1.21.1 adapter
         run: ./gradlew --no-daemon :topolib-neoforge-1.21.1:build :topolib-mc-1.21.1:test
+      - name: Run 1.21.1 server selftest
+        env:
+          TOPOLIB_SELFTEST: 'true'
+        run: |
+          mkdir -p topolib-neoforge-1.21.1/run
+          printf 'eula=true\n' > topolib-neoforge-1.21.1/run/eula.txt
+          set +e
+          ./gradlew --no-daemon :topolib-neoforge-1.21.1:runServer > neo-selftest.log 2>&1
+          code=$?
+          cat neo-selftest.log
+          echo "gradle_exit=$code"
+          grep -q '\[SELFTEST1211\] failures=0' neo-selftest.log
+          grep -q '\[SELFTEST1211\] DONE' neo-selftest.log
 
   forge-1-12-2:
     # 只做可复现构建。真实服务端 selftest 在 GitHub hosted runner 上会撞到

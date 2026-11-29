@@ -6,12 +6,18 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
+    mods {
+        main {
+            sourceSet sourceSets.main
+        }
+    }
     runs {
         client {
             client()
         }
         server {
             server()
+            systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
         }
     }
 }
@@ -21,6 +27,20 @@ dependencies {
     implementation project(':topolib-graph')
     implementation project(':topolib-api')
     implementation project(':topolib-core')
+}
+
+// ModDevGradle 的 mod 模块只暴露 sourceSet 自己的输出；依赖 jar 不在 FML
+// module layer 里，运行时会 NoClassDefFoundError。骨架阶段先把 core/mc 源码
+// 并进 main，和 1.12.2 适配器保持同一种布局；发布前再改成 jarJar/独立坐标。
+sourceSets {
+    main {
+        java.srcDirs += [
+                '../topolib-mc-1.21.1/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+    }
 }
 
 tasks.named('jar', Jar) {

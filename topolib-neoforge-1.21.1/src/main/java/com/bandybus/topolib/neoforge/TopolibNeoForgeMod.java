@@ -1,7 +1,9 @@
 package com.bandybus.topolib.neoforge;
 
 import com.bandybus.topolib.neoforge.discovery.NodeDiscovery;
+import com.bandybus.topolib.neoforge.selftest.TopolibSelfTest;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -16,10 +18,13 @@ public final class TopolibNeoForgeMod {
 
     public static final String MOD_ID = "bandybus_topolib";
 
-    public TopolibNeoForgeMod(IEventBus modBus) {
+    public TopolibNeoForgeMod(IEventBus modBus, ModContainer container) {
+        org.apache.logging.log4j.LogManager.getLogger("TopolibNeoForge").info(
+                "Topolib 1.21.1 init, selftest={}", Boolean.getBoolean("topolib.selftest"));
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerStarted);
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
         NeoForge.EVENT_BUS.addListener(TopolibNeoForgeMod::registerCommands);
         NeoForge.EVENT_BUS.register(NodeDiscovery.class);
     }
