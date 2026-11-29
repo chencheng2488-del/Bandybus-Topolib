@@ -185,6 +185,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: unreleased, experimental.** Core and Forge adapter are usable; the first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see PROGRESS.md). See [USAGE.md](USAGE.md) for the integration guide and [DESIGN.md](DESIGN.md) for the design.
+**Status: 0.2.0-beta.0, public API frozen (2026-11-29).** Core and Forge adapter are usable; the first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see PROGRESS.md). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
 
 Licensed under Apache License 2.0.
