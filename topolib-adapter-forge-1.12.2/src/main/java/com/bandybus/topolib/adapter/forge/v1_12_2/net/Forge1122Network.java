@@ -21,13 +21,21 @@ import net.minecraftforge.fml.relauncher.Side;
 /** 1.12.2 客户端/服务端同步。 */
 public final class Forge1122Network {
 
-    public static final SimpleNetworkWrapper CHANNEL =
-            NetworkRegistry.INSTANCE.newSimpleChannel("bandybus_topolib");
+    /**
+     * 不在静态初始化时创建：Forge 的 FMLContainer 会在 mod construction 阶段创建
+     * 自己的网络通道；如果本类被提前加载，静态 newSimpleChannel 会撞上
+     * NetworkRegistry 尚未完成初始化，表现为 FML 的 NetworkRegistry NPE。
+     * 因此延迟到 preInit 的 register() 里创建。
+     */
+    public static SimpleNetworkWrapper CHANNEL;
 
     private Forge1122Network() {
     }
 
     public static void register() {
+        if (CHANNEL == null) {
+            CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel("bandybus_topolib");
+        }
         CHANNEL.registerMessage(RequestHandler.class, RequestState.class, 0, Side.SERVER);
         CHANNEL.registerMessage(FilterHandler.class, SetFilter.class, 2, Side.SERVER);
         // StateHandler / OpenHandler 由客户端代理注册：它们引用客户端 GUI 类，
