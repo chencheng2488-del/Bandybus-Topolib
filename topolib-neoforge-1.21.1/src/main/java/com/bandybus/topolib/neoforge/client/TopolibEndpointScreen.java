@@ -1,0 +1,129 @@
+package com.bandybus.topolib.neoforge.client;
+
+import com.bandybus.topolib.neoforge.net.TopolibPayloads;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** 1.21.1 极简节点界面：状态 + 类型过滤。 */
+public final class TopolibEndpointScreen extends Screen {
+
+    private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
+    private static final String[] KEYS = {
+            "allowTypes", "denyTypes", "allowResources", "denyResources",
+            "allowDimensions", "denyDimensions", "allowOwners", "denyOwners"
+    };
+
+    private final BlockPos pos;
+    private final EditBox[] boxes = new EditBox[8];
+
+    public TopolibEndpointScreen(BlockPos pos) {
+        super(Component.literal("Topolib"));
+        this.pos = pos;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        int left = width / 2 - 170;
+        int top = height / 2 - 105;
+        for (int i = 0; i < boxes.length; i++) {
+            int column = i % 2;
+            int row = i / 2;
+            EditBox box = new EditBox(font, left + 70 + column * 150, top + 48 + row * 24,
+                    120, 16, Component.empty());
+            box.setMaxLength(2048);
+            boxes[i] = box;
+            addRenderableWidget(box);
+        }
+        addRenderableWidget(Button.builder(Component.literal("应用过滤"), button -> applyFilter())
+                .bounds(left + 220, top + 170, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
+                .bounds(left + 100, top + 170, 100, 20).build());
+        PacketDistributor.sendToServer(new TopolibPayloads.RequestState(pos));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        TopolibPayloads.State state = TopolibClientHooks.state();
+        if (state == null || !pos.equals(state.pos())) {
+            return;
+        }
+        String[] values = valuesOf(state.filter());
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i] != null && !boxes[i].isFocused() && !boxes[i].getValue().equals(values[i])) {
+                boxes[i].setValue(values[i]);
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics, mouseX, mouseY, partialTick);
+        int left = width / 2 - 170;
+        int top = height / 2 - 105;
+        graphics.fill(left - 8, top - 8, left + 348, top + 220, 0xE0101010);
+        TopolibPayloads.State state = TopolibClientHooks.state();
+        graphics.drawString(font, state == null ? "Topolib" : state.typeId(),
+                left + 8, top + 4, 0xFFFFFF, false);
+        if (state != null) {
+            graphics.drawString(font, "网络: " + state.network(), left + 8, top + 18, 0xAAAAAA, false);
+            graphics.drawString(font, "缓冲: " + state.buffer() + " / " + state.capacity()
+                    + "   连接: " + state.links(), left + 8, top + 30, 0xAAAAAA, false);
+        }
+        graphics.drawString(font, "允许", left + 70, top + 38, 0xCCCCCC, false);
+        graphics.drawString(font, "禁止", left + 220, top + 38, 0xCCCCCC, false);
+        for (int row = 0; row < LABELS.length; row++) {
+            graphics.drawString(font, LABELS[row], left + 8, top + 52 + row * 24, 0xCCCCCC, false);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        for (EditBox box : boxes) {
+            if (box != null && box.isFocused() && box.keyPressed(keyCode, scanCode, modifiers)) {
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        for (EditBox box : boxes) {
+            if (box != null && box.isFocused() && box.charTyped(codePoint, modifiers)) {
+                return true;
+            }
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private void applyFilter() {
+        PacketDistributor.sendToServer(new TopolibPayloads.SetFilter(pos, new TopolibPayloads.FilterData(
+                boxes[0].getValue(), boxes[1].getValue(),
+                boxes[2].getValue(), boxes[3].getValue(),
+                boxes[4].getValue(), boxes[5].getValue(),
+                boxes[6].getValue(), boxes[7].getValue())));
+    }
+
+    private static String[] valuesOf(TopolibPayloads.FilterData filter) {
+        return new String[]{
+                filter.allowTypes(), filter.denyTypes(),
+                filter.allowResources(), filter.denyResources(),
+                filter.allowDimensions(), filter.denyDimensions(),
+                filter.allowOwners(), filter.denyOwners()
+        };
+    }
+}

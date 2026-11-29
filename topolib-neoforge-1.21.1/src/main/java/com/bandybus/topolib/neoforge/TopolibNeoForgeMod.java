@@ -27,6 +27,7 @@ public final class TopolibNeoForgeMod {
         NeoForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
         NeoForge.EVENT_BUS.addListener(TopolibNeoForgeMod::registerCommands);
         NeoForge.EVENT_BUS.register(NodeDiscovery.class);
+        com.bandybus.topolib.neoforge.net.TopolibNetwork.register(modBus);
     }
 
     private static void registerCommands(RegisterCommandsEvent event) {

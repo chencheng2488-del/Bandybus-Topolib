@@ -114,7 +114,20 @@ public final class TopolibCommand {
                                         .executes(context -> setRate(
                                                 context.getSource(),
                                                 BlockPosArgument.getLoadedBlockPos(context, "pos"),
-                                                IntegerArgumentType.getInteger(context, "rate")))))));
+                                                IntegerArgumentType.getInteger(context, "rate"))))))
+                .then(Commands.literal("test")
+                        .requires(source -> source.hasPermission(2))
+                        .executes(context -> test(context.getSource()))));
+    }
+
+    private static int test(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer player = source.getPlayerOrException();
+        BlockPos sourcePos = com.bandybus.topolib.neoforge.selftest.TopolibTestNodes.create(player);
+        com.bandybus.topolib.neoforge.selftest.TopolibTestNodes.message(player,
+                "[topolib] test node at " + sourcePos.getX() + " " + sourcePos.getY() + " "
+                        + sourcePos.getZ());
+        com.bandybus.topolib.neoforge.selftest.TopolibTestNodes.open(player, sourcePos);
+        return 1;
     }
 
     private static int inspect(CommandSourceStack source, BlockPos pos) {
