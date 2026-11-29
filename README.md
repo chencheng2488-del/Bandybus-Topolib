@@ -119,7 +119,7 @@ repositories {
 
 dependencies {
     // 仅编译可见；运行期由玩家安装 topolib-forge jar
-    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.1.0-alpha.2"
+    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.0"
 }
 ```
 
