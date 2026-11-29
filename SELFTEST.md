@@ -89,6 +89,28 @@ cd topolib-adapter-forge-1.12.2
 - `storageAt` 返回真实容器，容量来自 `TilePool`；
 - 没有把 Botania 公共 API 不支持的 extract 伪造成成功。
 
+## 1.21.1 NeoForge
+
+```text
+./gradlew :topolib-neoforge-1.21.1:runServer
+```
+
+只有设置环境变量 `TOPOLIB_SELFTEST=true` 才运行；实测 2026-11-29：
+
+```text
+[SELFTEST1211] register_source   [OK]
+[SELFTEST1211] register_sink     [OK]
+[SELFTEST1211] connect           [OK]
+[SELFTEST1211] sink_buffer=100   [OK]
+[SELFTEST1211] source_empty=0    [OK]
+[SELFTEST1211] reload=true       [OK]
+[SELFTEST1211] nodes_after_reload=2 [OK]
+[SELFTEST1211] failures=0
+[SELFTEST1211] DONE
+```
+
+CI 的 `neoforge-1-21-1` 会执行同一套 runServer 自测并解析日志。
+
 ## 注意
 
 - 这是**无头服务端**测试，不覆盖 GUI 视觉与鼠标交互；
