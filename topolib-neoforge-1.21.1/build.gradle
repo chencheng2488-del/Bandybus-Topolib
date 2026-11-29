@@ -1,0 +1,38 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+}
+
+dependencies {
+    implementation project(':topolib-mc-1.21.1')
+    implementation project(':topolib-graph')
+    implementation project(':topolib-api')
+    implementation project(':topolib-core')
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "BandyBus_Topolib_1.21.1-NeoForge-${project.version}.jar"
+    // 和 1.20.1 一样：单个 mod jar 直接包含 core/api/mc，玩家只装一个文件。
+    from(project(':topolib-mc-1.21.1').sourceSets.main.output)
+    from(project(':topolib-core').sourceSets.main.output)
+    from(project(':topolib-api').sourceSets.main.output)
+    from(project(':topolib-graph').sourceSets.main.output)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

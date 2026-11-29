@@ -33,6 +33,19 @@ jobs:
       - name: Build Forge 1.20.1 adapter
         run: ./gradlew --no-daemon :topolib-forge-1.20.1:build :topolib-test-1.20.1:compileJava
 
+  neoforge-1-21-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build NeoForge 1.21.1 adapter
+        run: ./gradlew --no-daemon :topolib-neoforge-1.21.1:build :topolib-mc-1.21.1:test
+
   forge-1-12-2:
     # 只做可复现构建。真实服务端 selftest 在 GitHub hosted runner 上会撞到
     # Forge 1.12.2 自身的 FML NetworkRegistry 初始化 NPE（发生在 mod preInit 之前），

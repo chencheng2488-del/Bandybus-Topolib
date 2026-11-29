@@ -1,0 +1,26 @@
+// topolib-mc-1.21.1 —— Minecraft 1.21.1 的适配层。
+// 只依赖 Minecraft/NeoForge 的通用类型，不依赖具体加载器入口。
+
+plugins {
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+}
+
+dependencies {
+    api project(':topolib-core')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+sourceSets {
+    test {
+        compileClasspath += main.compileClasspath
+        runtimeClasspath += main.runtimeClasspath
+    }
+}
