@@ -58,15 +58,15 @@ Jar 内直接包含 `graph/api/core` 的 class，玩家只装一个文件。
 
 | 核心/加载器 | 1.20.1 实现 |
 |---|---|
-| `DataView` | `topolib-mc/.../NbtDataView` + `CompoundTag` |
-| `DataStore` | `topolib-mc/.../TopolibSavedData` + `SavedData` |
-| `WorldAccess` | `topolib-mc/.../ServerWorldAccess` + `ServerLevel` |
-| `StorageResolver` | `topolib-mc/.../StorageResolver` |
-| 加载器 | `topolib-forge`：`@Mod`、`TopolibServer`、`TopolibForgeEvents` |
-| GUI/网络 | `topolib-forge/client` + `net` |
-| 物品/容器 | `topolib-forge/item` |
+| `DataView` | `topolib-mc-1.20.1/.../NbtDataView` + `CompoundTag` |
+| `DataStore` | `topolib-mc-1.20.1/.../TopolibSavedData` + `SavedData` |
+| `WorldAccess` | `topolib-mc-1.20.1/.../ServerWorldAccess` + `ServerLevel` |
+| `StorageResolver` | `topolib-mc-1.20.1/.../StorageResolver` |
+| 加载器 | `topolib-forge-1.20.1`：`@Mod`、`TopolibServer`、`TopolibForgeEvents` |
+| GUI/网络 | `topolib-forge-1.20.1/client` + `net` |
+| 物品/容器 | `topolib-forge-1.20.1/item` |
 
-> 现状：`topolib-mc` / `topolib-forge` 这两个名字目前实际就是 1.20.1 适配器。
+> 现状：`topolib-mc-1.20.1` / `topolib-forge-1.20.1` 这两个名字目前实际就是 1.20.1 适配器。
 > 等 1.12.2 骨架验证后，再决定是否重命名为 `topolib-* -1.20.1`；重命名不影响公共 API。
 
 ## 5. 1.12.2 适配器目标

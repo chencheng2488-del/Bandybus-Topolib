@@ -34,7 +34,7 @@
 ### Verification
 
 - 369 个单元测试通过
-- `topolib-test` 无头服务器自测 `failures=0`
+- `topolib-test-1.20.1` 无头服务器自测 `failures=0`
 - GUI 自动截图：状态页 / 设置页 / 过滤页
 
 ### Compatibility

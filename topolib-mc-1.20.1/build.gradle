@@ -1,7 +1,7 @@
-// topolib-mc —— Minecraft 适配层：类型转换、世界访问、存档实现。
+// topolib-mc-1.20.1 —— Minecraft 适配层：类型转换、世界访问、存档实现。
 //
 // 这是第一个接触 Minecraft 的模块。它不依赖任何加载器（Forge / Fabric），
-// 所以同一份代码可以被不同加载器共用；加载器相关的代码在 topolib-forge 等模块里。
+// 所以同一份代码可以被不同加载器共用；加载器相关的代码在 topolib-forge-1.20.1 等模块里。
 
 plugins {
     id 'net.neoforged.moddev.legacyforge' version '2.0.148'

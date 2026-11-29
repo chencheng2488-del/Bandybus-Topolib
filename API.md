@@ -99,8 +99,8 @@
 
 ## 4. 内部 API（不要依赖）
 
-- `topolib-mc`：NBT、SavedData、世界访问的具体实现；
-- `topolib-forge`：
+- `topolib-mc-1.20.1`：NBT、SavedData、世界访问的具体实现；
+- `topolib-forge-1.20.1`：
   - `TopolibServer` / `TopolibMod` / `TopolibForgeEvents` / 配置 / 命令；
   - `client/*`、`menu/*`、`net/*`、`item/*`、`discovery/NodeDiscovery`；
 - `topolib-core`：
@@ -140,7 +140,7 @@
 | API 清单（本文） | ✅ |
 | 弃用策略 | ✅ 本文 §6 |
 | 性能基准 | ✅ 5k batch 目标达标；10k 结算 p95 68 ms 已记录 |
-| MC 集成测试 | ✅ `topolib-test` 无头自测 `failures=0` |
+| MC 集成测试 | ✅ `topolib-test-1.20.1` 无头自测 `failures=0` |
 | 两个消费者编译 | ✅ Ars 编译通过；Botania 未接事件 |
 | 玩家实机 GUI/玩法验收 | ✅ 过滤入口、应用、拦截流程通过 |
 

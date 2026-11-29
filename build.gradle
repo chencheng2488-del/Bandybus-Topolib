@@ -49,7 +49,7 @@ tasks.register('verifyCorePurity') {
     description = '检查核心模块不含 Minecraft / 加载器 / 第三方依赖，适配层不含加载器'
 
     def minecraftFree = ['topolib-graph', 'topolib-api', 'topolib-core']
-    def loaderFree = ['topolib-mc']
+    def loaderFree = ['topolib-mc-1.20.1']
     def offenders = []
 
     doLast {

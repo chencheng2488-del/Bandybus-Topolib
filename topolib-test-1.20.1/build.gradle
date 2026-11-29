@@ -1,4 +1,4 @@
-// topolib-test —— 游戏内测试载体。
+// topolib-test-1.20.1 —— 游戏内测试载体。
 //
 // 刻意不添加方块、物品或方块实体：用命令创建"虚拟节点"，把引擎整条链路
 // （注册 → 连接 → 扫描 → 结算 → 存档重载）在真实服务器里跑一遍。
@@ -39,7 +39,7 @@ legacyForge {
 }
 
 dependencies {
-    implementation project(':topolib-forge')
+    implementation project(':topolib-forge-1.20.1')
 }
 
 // Forge 的模组发现只扫 jar，不扫 classes 目录。
