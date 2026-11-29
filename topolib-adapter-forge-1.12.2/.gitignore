@@ -3,3 +3,4 @@ build/
 run/
 *.log
 selftest_raw*.txt
+client*_raw.txt
