@@ -54,7 +54,7 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] `WorldSavedData` → `DataStore`
 - [x] `WorldAccess`（跨维度）
 - [x] 服务端 tick / settle / scan / 定时保存
-- [x] `/topolib1122 status`、`/topolib1122 test`
+- [x] `/topolib status`、`/topolib test`
 - [x] 无头服务端自测 `failures=0`
 - [x] 消费者门面 `Forge1122Api` / `Forge1122NodeRegistration`
 - [x] 方块/方块实体发现 `Forge1122Discovery`
@@ -72,7 +72,7 @@ api/       Forge1122Api、NodeRegistration、NodeBindings、Discovery
 data/      NbtDataView、SavedData
 world/     WorldAccess、StorageResolver
 item/      LinkerItem、ItemStorageView、Items
-command/   /topolib1122
+command/   /topolib
 selftest/  无头服务端自测
 ```
 

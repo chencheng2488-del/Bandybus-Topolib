@@ -22,12 +22,12 @@ public final class Forge1122Command extends CommandBase {
 
     @Override
     public String getName() {
-        return "topolib1122";
+        return "topolib";
     }
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/topolib1122 status|test";
+        return "/topolib status|test";
     }
 
     @Override
