@@ -51,7 +51,7 @@
 - 清理：`topolib-forge/.../TopolibServer.java` 中的 `topolib-probe` 日志；
 - 验收：正式 jar 启动后不再出现 `[topolib-probe]` 周期日志；CI 搜索源码确认无残留。
 
-### P0-2 API 冻结与兼容政策
+### P0-2 API 冻结与兼容政策（API.md 已建，冻结待完成）
 
 - 明确公共 API 范围：`topolib-api` 全部公开类型 + `topolib-forge` 门面（`TopolibApi` / `NodeRegistration` / `NodeBindings` / `TopolibServer`）；
 - 写 `API.md`：稳定/实验/弃用分级，0.x 与 1.x 的语义版本规则；
@@ -81,7 +81,7 @@
 - `jarJar` 版本区间（0.1.0 稳定后启用）；
 - 验收：一个新工程只加仓库和坐标即可编译；`jarJar` 打包后运行不重复加载。
 
-### P0-5 性能基准
+### P0-5 性能基准（部分完成：BENCHMARKS.md；connect 仍 O(N²)）
 
 - 场景：单网络 1k / 5k / 10k 节点，平均度 2–4；每 tick 结算；
 - 指标：tick 耗时（p50/p95）、内存、存档大小、加载时间；

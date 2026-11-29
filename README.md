@@ -5,6 +5,7 @@
 **它不添加方块、物品、配方、生物或玩法。** 它为别的模组提供"网络"这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。
 
 > **要给自己的模组接这个库？先读 [USAGE.md](USAGE.md)。**
+> **公共 API 范围与冻结策略？看 [API.md](API.md)。**
 > **要监听节点/连接/网络/结算？看 [EVENTS.md](EVENTS.md)。**
 > **正式版还差什么？看 [ROADMAP.md](ROADMAP.md)。**
 > **接下来具体做什么？看 [NEXT.md](NEXT.md)。**
@@ -102,7 +103,7 @@
 | 网络本体（计分/迁移/孤立无网络） | 已实现 |
 | 事件 API / 过滤落档 / 多资源 / 发布坐标 | 事件 API 已实现；过滤落档 / 多资源 / 正式发布坐标未完成，见 USAGE.md §12 |
 
-接入手册：[USAGE.md](USAGE.md)；事件：[EVENTS.md](EVENTS.md)；实现进度与决策记录：[PROGRESS.md](PROGRESS.md)；设计：[DESIGN.md](DESIGN.md)。
+接入手册：[USAGE.md](USAGE.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；实现进度与决策记录：[PROGRESS.md](PROGRESS.md)；设计：[DESIGN.md](DESIGN.md)。
 
 ---
 
