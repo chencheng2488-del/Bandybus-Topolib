@@ -93,7 +93,9 @@ public final class TopolibNetwork {
     private static TopolibPayloads.FilterData fromSpec(NodeFilterSpec spec) {
         return new TopolibPayloads.FilterData(
                 join(spec.allowTypes()), join(spec.denyTypes()),
-                "", "", "", "", "", "");
+                joinResources(spec.allowResources()), joinResources(spec.denyResources()),
+                join(spec.allowDimensions()), join(spec.denyDimensions()),
+                joinOwners(spec.allowOwners()), joinOwners(spec.denyOwners()));
     }
 
     private static String join(Set<TypeId> values) {
@@ -107,10 +109,37 @@ public final class TopolibNetwork {
         return builder.toString();
     }
 
+    private static String joinResources(Set<com.bandybus.topolib.api.ResourceKey> values) {
+        StringBuilder builder = new StringBuilder();
+        for (com.bandybus.topolib.api.ResourceKey value : values) {
+            if (builder.length() > 0) {
+                builder.append(',');
+            }
+            builder.append(value);
+        }
+        return builder.toString();
+    }
+
+    private static String joinOwners(Set<java.util.UUID> values) {        StringBuilder builder = new StringBuilder();
+        for (java.util.UUID value : values) {
+            if (builder.length() > 0) {
+                builder.append(',');
+            }
+            builder.append(value);
+        }
+        return builder.toString();
+    }
+
     private static NodeFilterSpec toSpec(TopolibPayloads.FilterData data) {
         NodeFilterSpec.Builder builder = NodeFilterSpec.builder();
         parseTypes(data.allowTypes(), builder::allowType);
         parseTypes(data.denyTypes(), builder::denyType);
+        parseTypes(data.allowDimensions(), builder::allowDimension);
+        parseTypes(data.denyDimensions(), builder::denyDimension);
+        parseResources(data.allowResources(), builder::allowResource);
+        parseResources(data.denyResources(), builder::denyResource);
+        parseOwners(data.allowOwners(), builder::allowOwner);
+        parseOwners(data.denyOwners(), builder::denyOwner);
         return builder.build();
     }
 
@@ -122,6 +151,32 @@ public final class TopolibNetwork {
         TypeId[] values = new TypeId[parts.length];
         for (int i = 0; i < parts.length; i++) {
             values[i] = TypeId.parse(parts[i].trim());
+        }
+        consumer.accept(values);
+    }
+
+    private static void parseResources(String text,
+                                       java.util.function.Consumer<com.bandybus.topolib.api.ResourceKey[]> consumer) {
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        String[] parts = text.split(",");
+        com.bandybus.topolib.api.ResourceKey[] values =
+                new com.bandybus.topolib.api.ResourceKey[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            values[i] = com.bandybus.topolib.api.ResourceKey.of(TypeId.parse(parts[i].trim()));
+        }
+        consumer.accept(values);
+    }
+
+    private static void parseOwners(String text, java.util.function.Consumer<java.util.UUID[]> consumer) {
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        String[] parts = text.split(",");
+        java.util.UUID[] values = new java.util.UUID[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            values[i] = java.util.UUID.fromString(parts[i].trim());
         }
         consumer.accept(values);
     }
