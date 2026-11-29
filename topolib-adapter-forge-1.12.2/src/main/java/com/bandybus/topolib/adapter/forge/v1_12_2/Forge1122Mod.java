@@ -2,8 +2,10 @@ package com.bandybus.topolib.adapter.forge.v1_12_2;
 
 import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Api;
 import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Discovery;
+import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Interaction;
 import com.bandybus.topolib.adapter.forge.v1_12_2.command.Forge1122Command;
 import com.bandybus.topolib.adapter.forge.v1_12_2.item.Forge1122Items;
+import com.bandybus.topolib.adapter.forge.v1_12_2.net.Forge1122Network;
 import com.bandybus.topolib.adapter.forge.v1_12_2.data.Forge1122SavedData;
 import com.bandybus.topolib.adapter.forge.v1_12_2.selftest.Forge1122SelfTest;
 import com.bandybus.topolib.adapter.forge.v1_12_2.world.Forge1122WorldAccess;
@@ -40,6 +42,11 @@ public final class Forge1122Mod {
     @Mod.Instance(MOD_ID)
     private static Forge1122Mod instance;
 
+    @net.minecraftforge.fml.common.SidedProxy(
+            clientSide = "com.bandybus.topolib.adapter.forge.v1_12_2.Forge1122ClientProxy",
+            serverSide = "com.bandybus.topolib.adapter.forge.v1_12_2.Forge1122CommonProxy")
+    private static Forge1122CommonProxy proxy;
+
     private Logger logger;
     private MinecraftServer server;
     private Topology topology;
@@ -55,8 +62,13 @@ public final class Forge1122Mod {
         this.logger = event.getModLog();
         Forge1122Items.register();
         MinecraftForge.EVENT_BUS.register(Forge1122Items.class);
+        Forge1122Network.register();
+        MinecraftForge.EVENT_BUS.register(new Forge1122Interaction());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Forge1122Discovery());
+        if (proxy != null) {
+            proxy.preInit();
+        }
         logger.info("Topolib 1.12.2 adapter loaded (skeleton)");
     }
 

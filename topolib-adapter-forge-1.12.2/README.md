@@ -59,7 +59,9 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] 链接器物品 `bandybus_topolib:linker`
 - [x] `IItemHandler` → `ResourceStorage` 视图
 - [x] 注册→连接→结算整链路自测（假容器 + 真 WorldAccess）
-- [ ] GUI / 网络包
+- [x] GUI / 网络包（状态 + 过滤规则；服务端已自测）
+- [x] 链接器物品模型
+- [ ] 客户端 GUI 的实机点击验收
 - [ ] 真实消费者方块（库本身不应添加玩法内容）
 
 ## 包分类
