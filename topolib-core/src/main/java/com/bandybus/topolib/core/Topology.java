@@ -184,7 +184,10 @@ public final class Topology {
         nodeBuffers.put(pos, 0L);
         graph.addNode(pos);
         index.update(pos, pos.x(), pos.y(), pos.z());
-        reconcile();
+        // 新节点此刻没有任何边：它不可能改变已有连通分量或网络划分。
+        // 以前这里每次都 reconcile，批量登记 N 个节点就是 O(N^2)；
+        // 真正的网络变化由 connect / scan / unregister 触发。
+        topologyVersion++;
         fire(new NodeRegisteredEvent(pos, resolved, owner, topologyVersion));
         return RegisterResult.OK;
     }

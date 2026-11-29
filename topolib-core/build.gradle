@@ -14,3 +14,12 @@ dependencies {
 tasks.named('test') {
     timeout = Duration.ofMinutes(5)
 }
+
+tasks.register('benchmark', JavaExec) {
+    group = 'verification'
+    description = '运行 1k/5k/10k 节点基准（输出 CSV）'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.bandybus.topolib.core.BenchmarkMain'
+    jvmArgs '-Xmx2g'
+}

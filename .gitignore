@@ -33,3 +33,6 @@ reference/
 
 # 编译残留
 bin/
+
+# benchmark raw output
+benchmark_raw*.txt

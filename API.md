@@ -1,0 +1,144 @@
+# Topolib 公共 API 清单
+
+> 状态：0.2.0-beta 候选 · 事件 API 已落地，**尚未冻结**
+> 本文回答“哪些能依赖、哪些会变、冻结前还差什么”。使用教程见 [USAGE.md](USAGE.md)，事件见 [EVENTS.md](EVENTS.md)。
+
+---
+
+## 1. 稳定性分级
+
+| 级别 | 含义 | 1.0 后承诺 |
+|---|---|---|
+| **稳定** | 第三方可以依赖的公共契约 | 不破坏签名/语义；新增只能加法 |
+| **实验** | 能用，但 1.0 前可能调整 | 变更会写进 changelog，不保证兼容 |
+| **内部** | 实现细节 / 加载器胶水 | 不保证，不要依赖 |
+
+---
+
+## 2. 稳定 API（1.0 目标）
+
+### 2.1 标识与值类型
+
+| 类型 | 用途 |
+|---|---|
+| `NodePos` | 节点位置（维度 + 坐标），不可变、可比较 |
+| `TypeId` | 节点类型标识（namespace:path） |
+| `NetworkId` | 网络标识，稳定、可比较 |
+| `Network` | 网络快照：id、owner、displayName、buffer、capacity |
+| `ResourceKey` | 资源身份（如 `infwhat:mana`） |
+| `StorageRef` | 外部容器引用与容量/存量快照 |
+| `LocalizedText` | 无 MC 依赖的本地化文本载体 |
+
+### 2.2 节点描述
+
+| 类型 | 用途 |
+|---|---|
+| `NodeType` | 节点类型：角色、连接规则、默认设置、默认过滤器、资源 key |
+| `NodeTypes` | 类型注册表；重复注册抛错 |
+| `NodeRole` | `OFFER` / `ACCEPT` / `RELAY` / `WIRELESS_TX` / `WIRELESS_RX` / `AUTO_SCAN` / `STORAGE` / `CREATIVE` |
+| `NodeRule` | 节点级规则 |
+| `LinkRule` | 类型级连接规则（`inbound` / `outbound` / `both`） |
+| `NodeSettings` | 单节点设置：开关、缓冲、范围、速率等 |
+| `NodeFilter` / `Filters` | 连接过滤器与组合器 |
+
+### 2.3 连接与结算
+
+| 类型 | 用途 |
+|---|---|
+| `ConnectPolicy` | 把“类型对”翻译成方向计划 |
+| `ConnectResult` | 连接结果，失败原因细分 |
+| `ConnectDirection` | `A_TO_B` / `B_TO_A` |
+| `Topology` | 图/网络/结算/扫描/存档的引擎入口 |
+| `TransferReport` | 一次结算的 moved/lost/created/perNetwork |
+| `NodeView` | 结算上下文中只读节点视图 |
+| `PullContext` / `PullRule` | 自定义“拉取”规则上下文 |
+| `PushContext` / `PushRule` | 自定义“推送”规则上下文 |
+| `ResourceStorage` | 适配器实现的外部容器接口 |
+
+### 2.4 事件
+
+| 类型 | 用途 |
+|---|---|
+| `TopolibEvent` | 事件标记 + `topologyVersion()` |
+| `EventBus` / `EventBus.Subscription` | 订阅/取消订阅 |
+| `NodeEvent` | 节点事件公共字段 |
+| `NodeRegisteredEvent` / `NodeUnregisteredEvent` | 节点登记/注销 |
+| `LinkChangedEvent` | 直接连接建立/断开 |
+| `NetworkChangedEvent` | 网络创建/成员变化/移除 |
+| `SettlementEvent` | 一次结算汇总 |
+
+### 2.5 Forge 接入门面
+
+| 类型 | 用途 |
+|---|---|
+| `TopolibApi` | 注册类型、存储解析器、引擎参数、事件、bind/unbind、查询 |
+| `NodeRegistration` | 链式注册节点类型 + 方块/解析器绑定 |
+| `NodeBindings` | 类型/方块/方块实体解析与 `NodePos` 转换 |
+| `TopolibApi.NodeTypeProvider` | 方块实体暴露自己的节点类型 |
+
+---
+
+## 3. 实验 API
+
+| 类型 | 说明 |
+|---|---|
+| `DataView` / `MemoryDataView` | 通用键值视图；当前主要给存档层用，可能收窄 |
+| `DataStore` | 存档读写抽象；加载器适配可依赖，但不是给普通模组的 |
+| `WorldAccess` | 世界查询/容器访问抽象；测试和 MC 适配用 |
+| `TopologySettings` | 引擎参数；字段可能随性能/玩法调整 |
+| `Diagnostic` | 诊断条目；字段可能扩展 |
+| `RegisterResult` | 登记失败原因；可能增加枚举值 |
+| `DeclarativeConnectPolicy` | 默认策略实现；可继续使用，但不建议继承 |
+| `CorePriority` | 选举权重；数值属于玩法调参，可能调整 |
+
+实验 API **可以用**，但升级时请读 changelog；不会在没有替代方案时直接删除。
+
+---
+
+## 4. 内部 API（不要依赖）
+
+- `topolib-mc`：NBT、SavedData、世界访问的具体实现；
+- `topolib-forge`：
+  - `TopolibServer` / `TopolibMod` / `TopolibForgeEvents` / 配置 / 命令；
+  - `client/*`、`menu/*`、`net/*`、`item/*`、`discovery/NodeDiscovery`；
+- `topolib-core`：
+  - `SimpleEventBus`、`NetworkReconciler`、`NodeState`、内部图/分配器；
+  - `Topology` 的内部/包级方法不属于公共契约。
+
+---
+
+## 5. 线程与异常约定
+
+- `Topology` 及所有事件：**服务端主线程**；
+- 事件同步派发，监听器异常记录并隔离；
+- 监听器不得直接修改拓扑；需要修改时调度到下一 tick；
+- `Topology` 非线程安全，跨线程调用是未定义行为；
+- 加载器适配层负责把 MC 事件切到主线程。
+
+---
+
+## 6. 兼容性策略
+
+1. **1.0 后**：稳定 API 不做签名/语义破坏；新增事件类型、枚举值属于加法，但监听器要允许未知值；
+2. **0.x**：可以破坏，但必须：
+   - 在 `PROGRESS.md` / release notes 写迁移说明；
+   - 给至少一个版本的弃用期（能加 `@Deprecated` 就加）；
+3. **实验 API**：可以随 minor 调整；
+4. **内部 API**：随时改，不写迁移；
+5. 事件监听器：新增事件类型不破坏旧监听器；已有事件字段只增不改。
+
+---
+
+## 7. 冻结前检查表
+
+| 项 | 状态 |
+|---|---|
+| 事件 API | ✅ 已实现，待真实消费者验证 |
+| 过滤器持久化 + UI | ❌ 未完成 |
+| API 清单（本文） | ✅ |
+| 弃用策略 | ✅ 本文 §6 |
+| 性能基准 | ❌ 未完成 |
+| MC 集成测试 | ❌ 未完成 |
+| 两个消费者编译 | 🟡 Ars/Botania 实验副本 |
+
+**结论：现在不冻结。** 完成过滤器、基准、集成测试和消费者验证后再把本文状态改为“已冻结”。
