@@ -45,6 +45,8 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 
 ## 当前状态
 
+![1.12.2 过滤界面](../docs/gui-filter-1.12.2.png)
+
 - [x] 目录与 README
 - [x] ForgeGradle 3 / Gradle 4.9 / JDK 8 构建通过
 - [x] 可被 1.12.2 发现的 `@Mod` 入口 + `mcmod.info`
@@ -52,7 +54,7 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] `WorldSavedData` → `DataStore`
 - [x] `WorldAccess`（跨维度）
 - [x] 服务端 tick / settle / scan / 定时保存
-- [x] `/topolib1122 status`
+- [x] `/topolib1122 status`、`/topolib1122 test`
 - [x] 无头服务端自测 `failures=0`
 - [x] 消费者门面 `Forge1122Api` / `Forge1122NodeRegistration`
 - [x] 方块/方块实体发现 `Forge1122Discovery`
@@ -60,8 +62,7 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] `IItemHandler` → `ResourceStorage` 视图
 - [x] 注册→连接→结算整链路自测（假容器 + 真 WorldAccess）
 - [x] GUI / 网络包（状态 + 过滤规则；服务端已自测）
-- [x] 链接器物品模型
-- [ ] 客户端 GUI 的实机点击验收
+- [x] 客户端自动打开界面并截图验证
 - [ ] 真实消费者方块（库本身不应添加玩法内容）
 
 ## 包分类

@@ -14,6 +14,7 @@ public final class Forge1122ClientProxy extends Forge1122CommonProxy {
     @Override
     public void preInit() {
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new com.bandybus.topolib.adapter.forge.v1_12_2.client.Forge1122GuiAutoTest());
         Forge1122ClientNetwork.register();
     }
 

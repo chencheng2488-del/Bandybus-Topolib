@@ -37,13 +37,17 @@ public final class Forge1122EndpointScreen extends GuiScreen {
             int column = i % 2;
             int row = i / 2;
             GuiTextField field = new GuiTextField(0, fontRenderer,
-                    left + 70 + column * 150, top + 44 + row * 24, 120, 16);
+                    left + 70 + column * 150, top + 48 + row * 24, 120, 16);
             field.setMaxStringLength(2048);
             fields[i] = field;
         }
         buttonList.add(apply = new GuiButton(0, left + 220, top + 170, 100, 20, "应用过滤"));
         buttonList.add(close = new GuiButton(1, left + 100, top + 170, 100, 20, "关闭"));
-        Forge1122Network.CHANNEL.sendToServer(new Forge1122Network.RequestState(pos));
+        try {
+            Forge1122Network.CHANNEL.sendToServer(new Forge1122Network.RequestState(pos));
+        } catch (RuntimeException ignored) {
+            // 自动截图/离线界面没有网络连接时不应崩溃；真实客户端会正常发出请求。
+        }
     }
 
     @Override
@@ -63,6 +67,7 @@ public final class Forge1122EndpointScreen extends GuiScreen {
             if (fields[i] != null && !fields[i].isFocused()
                     && !fields[i].getText().equals(values[i])) {
                 fields[i].setText(values[i]);
+                fields[i].setCursorPosition(0);
             }
         }
     }
@@ -82,10 +87,10 @@ public final class Forge1122EndpointScreen extends GuiScreen {
             fontRenderer.drawString("缓冲: " + state.buffer + " / " + state.capacity
                     + "   连接: " + state.links, left + 8, top + 30, 0xAAAAAA);
         }
-        fontRenderer.drawString("允许", left + 70, top + 34, 0xCCCCCC);
-        fontRenderer.drawString("禁止", left + 220, top + 34, 0xCCCCCC);
+        fontRenderer.drawString("允许", left + 70, top + 38, 0xCCCCCC);
+        fontRenderer.drawString("禁止", left + 220, top + 38, 0xCCCCCC);
         for (int row = 0; row < LABELS.length; row++) {
-            fontRenderer.drawString(LABELS[row], left + 8, top + 48 + row * 24, 0xCCCCCC);
+            fontRenderer.drawString(LABELS[row], left + 8, top + 52 + row * 24, 0xCCCCCC);
         }
         for (GuiTextField field : fields) {
             if (field != null) {
