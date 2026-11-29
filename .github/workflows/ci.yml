@@ -58,5 +58,21 @@ jobs:
           code=$?
           cat selftest.log
           echo "gradle_exit=$code"
+          if [ -d run/crash-reports ]; then
+            for crash in run/crash-reports/*.txt; do
+              echo "===== $crash ====="
+              cat "$crash"
+            done
+          fi
           grep -q '\[SELFTEST1122\] failures=0' selftest.log
           grep -q '\[SELFTEST1122\] DONE' selftest.log
+      - name: Upload 1.12.2 selftest diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.12.2-selftest
+          path: |
+            topolib-adapter-forge-1.12.2/selftest.log
+            topolib-adapter-forge-1.12.2/run/crash-reports
+            topolib-adapter-forge-1.12.2/run/logs
+          if-no-files-found: ignore
