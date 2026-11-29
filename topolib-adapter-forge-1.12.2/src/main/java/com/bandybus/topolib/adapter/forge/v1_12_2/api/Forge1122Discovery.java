@@ -59,4 +59,9 @@ public final class Forge1122Discovery {
                     Forge1122Api.nodeTypes().get(type), null);
         }
     }
+
+    /** 供消费者在程序化放置方块后立即登记；正常路径仍由区块/放置事件驱动。 */
+    public static void registerNow(WorldServer world, BlockPos pos) {
+        register(world, pos);
+    }
 }
