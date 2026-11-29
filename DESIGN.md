@@ -1,7 +1,7 @@
 # BandyBus's Topolib 设计文档
 
 > 版本：v2.1 · 2026-11-27
-> 状态：**设计定稿，待开工**
+> 状态：**历史设计基线**；当前实现、版本矩阵与移植规则以 README / API / ADAPTERS / PORTING 为准。
 > 替代：[BandyBus-Topolib方案.md](../../../docs/libs/topolib/design/BandyBus-Topolib方案.md)（v1，保留作对照）
 > 位置说明：本文档随工程走，位于库自己的仓库根目录。工作区文档树里仍保留 v1。
 > 首批消费者：Infinity What: Ars Nouveau Additions（1.20.1 Forge，未发布）、Infinity What: Botania Additions（1.20.1 Forge，已发布 6 个版本）
@@ -538,7 +538,7 @@ public interface TransferRule {
 > 读 Ars 的实现后发现真实模型是**局部边 + 网络缓冲**，已按 v0.2 改为两阶段：
 > **收集**（`ACCEPT` / `WIRELESS_TX` 节点把入边邻居的资源抽进网络缓冲）→
 > **分发**（`OFFER` / `WIRELESS_RX` 节点把缓冲按水位法发给出边邻居）。
-> 仍保留"先模拟再提交"的原则。详见 `PROGRESS.md` 第四点五节。
+> 仍保留"先模拟再提交"的原则；实现细节随代码与 git 历史维护，不在本文重复。
 
 | 阶段 | 内容 | 依据 |
 |---|---|---|

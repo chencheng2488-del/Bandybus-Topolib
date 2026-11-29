@@ -9,8 +9,8 @@
 > **多版本适配器怎么排？看 [ADAPTERS.md](ADAPTERS.md)。**
 > **要监听节点/连接/网络/结算？看 [EVENTS.md](EVENTS.md)。**
 > **游戏内自测怎么跑？看 [SELFTEST.md](SELFTEST.md)。**
-> **正式版还差什么？看 [ROADMAP.md](ROADMAP.md)。**
-> **接下来具体做什么？看 [NEXT.md](NEXT.md)。**
+> **正式版还差什么？看 [PORTING.md](PORTING.md)。**
+> **接下来具体做什么？看 [ADAPTERS.md](ADAPTERS.md) 的版本矩阵。**
 
 ---
 
@@ -105,7 +105,7 @@
 | 网络本体（计分/迁移/孤立无网络） | 已实现 |
 | 事件 API / 过滤落档 / 多资源 / 发布坐标 | 事件 API 已实现；过滤落档 / 多资源 / 正式发布坐标未完成，见 USAGE.md §12 |
 
-接入手册：[USAGE.md](USAGE.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；实现进度与决策记录：[PROGRESS.md](PROGRESS.md)；设计：[DESIGN.md](DESIGN.md)。
+接入手册：[USAGE.md](USAGE.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)。
 
 ---
 
@@ -186,6 +186,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.0, public API frozen (2026-11-29).** Core and Forge adapter are usable; the first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see PROGRESS.md). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
+**Status: 0.2.0-beta.0, public API frozen (2026-11-29).** Core, Forge 1.20.1, Forge 1.12.2 and NeoForge 1.21.1 adapters exist. The first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see [ADAPTERS.md](ADAPTERS.md) for the current matrix). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
 
 Licensed under Apache License 2.0.

@@ -1,8 +1,8 @@
 # Topolib 使用指南（消费者模组开发者）
 
-> 适用：Minecraft **1.20.1 + Forge 47.x**，Topolib 0.1（**尚未发布**）。
-> 这份文档面向"要依赖 Topolib 给自己模组做网络"的作者。
-> 设计与算法选型见 [DESIGN.md](DESIGN.md)，实现进度与已知缺口见 [PROGRESS.md](PROGRESS.md)。
+> 适用：Minecraft **1.20.1 + Forge 47.x**，Topolib `0.2.0-beta.0`。
+> 多版本、NeoForge、Fabric 的接入方式见 [ADAPTERS.md](ADAPTERS.md) 与 [PORTING.md](PORTING.md)。
+> 设计与算法选型见 [DESIGN.md](DESIGN.md)。
 
 ---
 
@@ -87,27 +87,37 @@ Storage（容器）   世界里的资源读写能力，由你实现 ResourceStor
 
 ## 2. 依赖
 
-**目前没有发布坐标**，只能作为本地 jar 依赖：
+1.20.1 Forge 可通过 JitPack 根坐标依赖：
 
 ```groovy
+repositories {
+    maven { url = 'https://jitpack.io' }
+}
+
 dependencies {
-    // 开发期：把 topolib-forge 的产物放进 libs/
-    implementation files('libs/topolib-forge-0.1.0.jar')
+    implementation 'com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.0'
 }
 ```
 
-`mods.toml` 里声明软依赖（发布后再改成正式版本区间）：
+也可以把 Release 附件手动放进 `libs/`：
+
+```groovy
+implementation files('libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.0.jar')
+```
+
+`mods.toml` 声明软依赖：
 
 ```toml
 [[dependencies.yourmodid]]
     modId = "bandybus_topolib"
     mandatory = false
-    versionRange = "[0.1,1.0)"
+    versionRange = "[0.2.0-beta.0,)"
     ordering = "AFTER"
     side = "BOTH"
 ```
 
-玩家侧需要同时安装 `topolib-forge-0.1.0.jar`。发布后的 Maven / jarJar 写法见 README 的"依赖方式"（占位）。
+玩家侧需要安装对应 `BandyBus_Topolib_<MC>-<Loader>-<Version>.jar`。
+1.12.2 与 1.21.1 的产物/分发状态见 [ADAPTERS.md](ADAPTERS.md)。
 
 ---
 
@@ -468,7 +478,7 @@ NodeRegistration.of(...).screen(spec).register();
 | `PACKET` 传输模式 | 未实现 |
 | 事件 API（节点增删/连接/网络/结算） | ✅ 已实现，见 [EVENTS.md](EVENTS.md) |
 | 多资源网络（一网多资源） | 未实现（一网一资源） |
-| Maven 发布 / jarJar / 多加载器 | 未发布；仅 Forge 1.20.1 |
+| Maven 发布 / jarJar / 多加载器 | 1.20.1 走 JitPack；1.12.2 走 Release 附件；1.21.1 已构建未发布 |
 | 图 GUI / 性能基准 | 图 GUI 未做；基准见 [BENCHMARKS.md](BENCHMARKS.md) |
 
 ---
@@ -490,22 +500,22 @@ NodeRegistration.of(...).screen(spec).register();
 模块：
 
 ```
-topolib-graph   纯 Java 8：图、连通性、空间索引、水位分配
-topolib-api     纯 Java 8：类型/规则/设置/资源/连接策略/界面规格
-topolib-core    纯 Java 8：注册表、结算、扫描、诊断、持久化
-topolib-mc      Java 17：MC 类型转换、存档、SPI
-topolib-forge   Java 17：Forge 注册、链接器、界面、网络、配置、命令
+topolib-graph          纯 Java 8：图、连通性、空间索引、水位分配
+topolib-api            纯 Java 8：类型/规则/设置/资源/连接策略/界面规格
+topolib-core           纯 Java 8：注册表、结算、扫描、诊断、持久化
+topolib-mc-1.20.1      Java 17：MC 类型转换、存档、SPI
+topolib-forge-1.20.1   Java 17：Forge 注册、链接器、界面、网络、配置、命令
 ```
 
 构建与测试（仓库根目录）：
 
 ```bash
-./gradlew clean test verifyCorePurity :topolib-forge:jar
+./gradlew clean test verifyCorePurity :topolib-forge-1.20.1:jar
 ```
 
-- `test`：核心与 API 的单元测试（当前 351 个）；
+- `test`：核心与 API 的单元测试；
 - `verifyCorePurity`：保证 graph/api/core 没有 Minecraft 代码、mc 层没有加载器代码；
-- 产物：`topolib-forge/build/libs/topolib-forge-0.1.0.jar`。
+- 产物：`topolib-forge-1.20.1/build/libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.0.jar`。
 
 ---
 
