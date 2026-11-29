@@ -34,11 +34,17 @@ dependencies {
 // 注意：产物名带版本号（topolib-forge-1.20.1-0.1.0.jar）。早期无版本名时 build/libs 里会残留
 // 一个旧的 topolib-forge-1.20.1.jar，run 可能拿到错的产物 —— 排查时先看时间戳。
 tasks.named('jar', Jar) {
+    archiveFileName = "BandyBus_Topolib_1.20.1-Forge-${project.version}.jar"
     from(project(':topolib-mc-1.20.1').sourceSets.main.output)
     from(project(':topolib-core').sourceSets.main.output)
     from(project(':topolib-api').sourceSets.main.output)
     from(project(':topolib-graph').sourceSets.main.output)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// LegacyForge 的 reobfJar 是最终发布物，必须一起改名；只改 jar 会在 reobf 后被覆盖。
+tasks.matching { it.name == 'reobfJar' }.configureEach {
+    archiveFileName = "BandyBus_Topolib_1.20.1-Forge-${project.version}.jar"
 }
 
 // ---------------------------------------------------------------------------

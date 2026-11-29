@@ -20,7 +20,7 @@ apply plugin: 'net.minecraftforge.gradle'
 
 version = '0.2.0-beta.0'
 group = 'com.bandybus.topolib'
-archivesBaseName = 'topolib-forge-1.12.2'
+archivesBaseName = 'BandyBus_Topolib_1.12.2-Forge'
 
 sourceCompatibility = targetCompatibility = '1.8'
 
@@ -86,6 +86,19 @@ jar {
 }
 
 jar.finalizedBy('reobfJar')
+
+// 供消费者编译使用：发布的是开发期（MCP 名）jar；运行期仍装 reobf jar。
+apply plugin: 'maven-publish'
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.bandybus.topolib'
+            artifactId = 'topolib-forge-1.12.2'
+            version = project.version
+            artifact tasks.jar
+        }
+    }
+}
 
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
