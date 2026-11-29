@@ -17,7 +17,7 @@
 | `topolib-forge` | mc + Forge | 17 | 模组入口、**Node 注册门面**、配置、权限、tick、命令、界面、链接器、渲染 | 0（需实机） |
 | `topolib-test` | forge | 17 | 游戏内测试载体：命令造虚拟节点 + 自动自测 | 0（需实机） |
 
-**合计 362 个测试，全部通过（事件 API 新增 4 个测试）。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
+**合计 369 个测试，全部通过（事件 4 + 过滤器持久化 4 + 批量 3）。** 前三个模块零 Minecraft 依赖（`verifyCorePurity` 强制）；
 `topolib-mc` 由同一个任务强制**不得出现任何加载器包**；
 `topolib-forge` 也不得被核心反向依赖。
 

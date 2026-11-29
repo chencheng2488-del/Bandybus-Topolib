@@ -43,8 +43,19 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     private static final int ROW = 12;
     /** 连接列表一页显示几条：面板高 196，底部要留给「应用」与「重置自动」。 */
     private static final int LINK_PAGE_SIZE = 5;
+    private static final String[] FILTER_KEYS = {
+            "allowTypes", "denyTypes",
+            "allowResources", "denyResources",
+            "allowDimensions", "denyDimensions",
+            "allowOwners", "denyOwners"
+    };
+    private static final String[] FILTER_LABELS = {
+            "topolib.screen.filter.type", "topolib.screen.filter.resource",
+            "topolib.screen.filter.dimension", "topolib.screen.filter.owner"
+    };
 
     private final Map<String, EditBox> boxes = new LinkedHashMap<String, EditBox>();
+    private final Map<String, EditBox> filterBoxes = new LinkedHashMap<String, EditBox>();
     private final List<FieldSpec> toggles = new ArrayList<FieldSpec>();
 
     private int ticks;
@@ -67,6 +78,7 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
     protected void init() {
         super.init();
         boxes.clear();
+        filterBoxes.clear();
         toggles.clear();
         int settingsY = 40;
         List<FieldSpec> fields = spec().fields();
@@ -104,6 +116,16 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 toggles.add(field);
             }
             slot++;
+        }
+        for (int i = 0; i < FILTER_KEYS.length; i++) {
+            int row = i / 2;
+            int column = i % 2;
+            EditBox box = new EditBox(font,
+                    leftPos + (column == 0 ? 58 : 200), topPos + 46 + row * 22,
+                    column == 0 ? 84 : 80, 14, Component.empty());
+            box.setMaxLength(2048);
+            addRenderableWidget(box);
+            filterBoxes.put(FILTER_KEYS[i], box);
         }
         updateVisibility();
         builtSpec = signature(spec());
@@ -177,6 +199,45 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 box.setValue(value);
             }
         }
+        for (Map.Entry<String, EditBox> entry : filterBoxes.entrySet()) {
+            EditBox box = entry.getValue();
+            if (box.isFocused()) {
+                continue;
+            }
+            String value = filterValue(snapshot, entry.getKey());
+            if (!value.equals(box.getValue())) {
+                box.setValue(value);
+            }
+        }
+    }
+
+    private static String filterValue(TopolibNetwork.StateSnapshot snapshot, String key) {
+        TopolibNetwork.FilterData filter = snapshot.filter();
+        if ("allowTypes".equals(key)) {
+            return filter.allowTypes();
+        }
+        if ("denyTypes".equals(key)) {
+            return filter.denyTypes();
+        }
+        if ("allowResources".equals(key)) {
+            return filter.allowResources();
+        }
+        if ("denyResources".equals(key)) {
+            return filter.denyResources();
+        }
+        if ("allowDimensions".equals(key)) {
+            return filter.allowDimensions();
+        }
+        if ("denyDimensions".equals(key)) {
+            return filter.denyDimensions();
+        }
+        if ("allowOwners".equals(key)) {
+            return filter.allowOwners();
+        }
+        if ("denyOwners".equals(key)) {
+            return filter.denyOwners();
+        }
+        return "";
     }
 
     private static String currentValue(TopolibNetwork.StateSnapshot snapshot, String key) {
@@ -229,6 +290,8 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                     10, 18, skin.colorSubtle(), false);
         }
 
+        drawButton(graphics, imageWidth - BUTTON_WIDTH * 3 - 12, 4, BUTTON_WIDTH, 16,
+                "topolib.screen.filter", null, skin);
         drawButton(graphics, imageWidth - BUTTON_WIDTH * 2 - 8, 4, BUTTON_WIDTH, 16,
                 page == 0 ? "topolib.screen.settings" : "topolib.screen.back",
                 null, skin);
@@ -238,8 +301,10 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
 
         if (page == 0) {
             renderMainPage(graphics, snapshot, skin);
-        } else {
+        } else if (page == 1) {
             renderSettingsPage(graphics, snapshot, skin);
+        } else {
+            renderFilterPage(graphics, snapshot, skin);
         }
     }
 
@@ -338,6 +403,22 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         // 「重置自动」：清掉自动边与排除表，让扫描重新接管
         drawButton(graphics, 10, imageHeight - 26, 76, 16,
                 "topolib.screen.reset_auto", null, skin);
+        drawButton(graphics, imageWidth - 74, imageHeight - 26, 64, 16,
+                "topolib.screen.apply", Boolean.TRUE, skin);
+    }
+
+    private void renderFilterPage(GuiGraphics graphics, TopolibNetwork.StateSnapshot snapshot,
+                                  ScreenSkin skin) {
+        graphics.drawString(font, Component.translatable("topolib.screen.filter.allow"),
+                58, 34, skin.colorSubtle(), false);
+        graphics.drawString(font, Component.translatable("topolib.screen.filter.deny"),
+                200, 34, skin.colorSubtle(), false);
+        for (int row = 0; row < FILTER_LABELS.length; row++) {
+            graphics.drawString(font, Component.translatable(FILTER_LABELS[row]),
+                    8, 48 + row * 22, skin.colorSubtle(), false);
+        }
+        graphics.drawString(font, Component.translatable("topolib.screen.filter.hint"),
+                8, 142, skin.colorSubtle(), false);
         drawButton(graphics, imageWidth - 74, imageHeight - 26, 64, 16,
                 "topolib.screen.apply", Boolean.TRUE, skin);
     }
@@ -447,6 +528,11 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         double y = mouseY - topPos;
 
         if (y >= 4 && y <= 20) {
+            if (x >= imageWidth - BUTTON_WIDTH * 3 - 12 && x <= imageWidth - BUTTON_WIDTH * 2 - 12) {
+                page = page == 2 ? 0 : 2;
+                updateVisibility();
+                return true;
+            }
             if (x >= imageWidth - BUTTON_WIDTH * 2 - 8 && x <= imageWidth - BUTTON_WIDTH - 8) {
                 page = page == 0 ? 1 : 0;
                 updateVisibility();
@@ -473,12 +559,16 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         }
 
         if (y >= imageHeight - 26 && y <= imageHeight - 10) {
-            if (x >= 10 && x <= 86) {
+            if (page == 0 && x >= 10 && x <= 86) {
                 sendResetAuto();
                 return true;
             }
             if (x >= imageWidth - 74 && x <= imageWidth - 10) {
-                applyAll();
+                if (page == 2) {
+                    applyFilter();
+                } else {
+                    applyAll();
+                }
                 return true;
             }
         }
@@ -517,10 +607,19 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
         updateVisibility();
     }
 
+    /** 供无人值守截图切换页；与点击「过滤」等价。 */
+    public void showFilterPage() {
+        this.page = 2;
+        updateVisibility();
+    }
+
     private void updateVisibility() {
         for (Map.Entry<String, EditBox> entry : boxes.entrySet()) {
             boolean onMain = "rate".equals(entry.getKey());
             entry.getValue().setVisible(onMain ? page == 0 : page == 1);
+        }
+        for (EditBox box : filterBoxes.values()) {
+            box.setVisible(page == 2);
         }
     }
 
@@ -541,6 +640,21 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 // 输入不合法就不提交这一项，界面上保留原文让玩家自己发现
             }
         }
+    }
+
+    private void applyFilter() {
+        TopolibNetwork.FilterData filter = new TopolibNetwork.FilterData(
+                filterText("allowTypes"), filterText("denyTypes"),
+                filterText("allowResources"), filterText("denyResources"),
+                filterText("allowDimensions"), filterText("denyDimensions"),
+                filterText("allowOwners"), filterText("denyOwners"));
+        TopolibNetwork.channel().sendToServer(
+                new TopolibNetwork.FilterUpdate(nodePos(), filter));
+    }
+
+    private String filterText(String key) {
+        EditBox box = filterBoxes.get(key);
+        return box == null ? "" : box.getValue().trim();
     }
 
     private void send(String key, int value) {

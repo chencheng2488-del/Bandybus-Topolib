@@ -105,16 +105,24 @@ public final class TopolibAutoShot {
         }
         if (stage == 3 && ticks >= 180) {
             shoot(minecraft, "gui-settings");
-            minecraft.setScreen(null);
+            if (minecraft.screen instanceof EndpointScreen screen) {
+                screen.showFilterPage();
+            }
             stage = 4;
             return;
         }
         if (stage == 4 && ticks >= 200) {
-            shoot(minecraft, "world-beam");
+            shoot(minecraft, "gui-filter");
+            minecraft.setScreen(null);
             stage = 5;
             return;
         }
         if (stage == 5 && ticks >= 220) {
+            shoot(minecraft, "world-beam");
+            stage = 6;
+            return;
+        }
+        if (stage == 6 && ticks >= 240) {
             finish(minecraft);
         }
     }

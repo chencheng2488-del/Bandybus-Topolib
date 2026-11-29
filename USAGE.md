@@ -385,8 +385,21 @@ NodeScreenSpec spec = NodeScreenSpec.builder()
 NodeRegistration.of(...).screen(spec).register();
 ```
 
-通用界面按声明渲染：**运行状态页 + 设置页**；字段类型目前只有开关、整数、X/Y/Z 三连。
+通用界面按声明渲染：**运行状态页 + 设置页 + 过滤页**；字段类型目前只有开关、整数、X/Y/Z 三连。
 运行页展示缓冲、连接列表、方向、AUTO 标记。
+
+### 过滤页
+
+顶栏「过滤」进入每节点过滤规则页。四个类别各有一对“允许/禁止”输入框：
+
+- **类型**：`namespace:path`，如 `ars_nouveau:source_jar`；
+- **资源**：`namespace:path`，如 `infwhat_ars:source`；
+- **维度**：`minecraft:overworld`；
+- **Owner**：UUID。
+
+同一行用英文逗号分隔；留空表示该类不限制。禁止优先于允许。
+点击底部「应用」后服务端解析并保存；非法 ID 会被拒绝（回执 `filter_invalid`），
+不会把坏规则写进存档。规则只影响后续连接，不会主动断开已连上的边。
 
 ### 自己写界面
 
@@ -449,14 +462,14 @@ NodeRegistration.of(...).screen(spec).register();
 |---|---|
 | 节点本地缓冲 | ✅ 结算已使用（严格模型） |
 | 网络本体计分 / 孤立节点无网络 | ✅ 已实现 |
-| 每节点过滤器 | 引擎有组合器，未落档、无过滤页 |
+| 每节点过滤器 | ✅ 落档 + 过滤页（0.2.0-beta.0；实机视觉待验收） |
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
 | `PACKET` 传输模式 | 未实现 |
-| 事件 API（节点增删/连接/搬运回调） | 未实现 |
+| 事件 API（节点增删/连接/网络/结算） | ✅ 已实现，见 [EVENTS.md](EVENTS.md) |
 | 多资源网络（一网多资源） | 未实现（一网一资源） |
 | Maven 发布 / jarJar / 多加载器 | 未发布；仅 Forge 1.20.1 |
-| 图 GUI / 性能基准 | 未做 |
+| 图 GUI / 性能基准 | 图 GUI 未做；基准见 [BENCHMARKS.md](BENCHMARKS.md) |
 
 ---
 

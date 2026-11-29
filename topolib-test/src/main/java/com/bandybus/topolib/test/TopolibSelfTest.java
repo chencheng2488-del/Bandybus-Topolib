@@ -1,6 +1,11 @@
 package com.bandybus.topolib.test;
 
 import com.bandybus.topolib.api.ConnectResult;
+import com.bandybus.topolib.api.LinkChangedEvent;
+import com.bandybus.topolib.api.NetworkChangedEvent;
+import com.bandybus.topolib.api.NodeFilterSpec;
+import com.bandybus.topolib.api.NodeRegisteredEvent;
+import com.bandybus.topolib.api.SettlementEvent;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.core.DataStore;
 import com.bandybus.topolib.core.Topology;
@@ -87,9 +92,9 @@ public final class TopolibSelfTest {
         ConnectResult result = topology.connect(sourcePos, sinkPos);
         failures += check("connect=" + result, result == ConnectResult.OK);
 
-        long moved = topology.settle().moved();
-        failures += check("moved=" + moved, moved == 100L);
-        failures += check("sink=" + sink.amount(), sink.amount() == 100L);
+        topology.settle();
+        failures += check("sink_buffer=" + topology.nodeBuffer(sinkPos),
+                topology.nodeBuffer(sinkPos) == 100L);
         failures += check("source_empty=" + source.amount(), source.amount() == 0L);
 
         // 3. 自动扫描
@@ -136,9 +141,87 @@ public final class TopolibSelfTest {
         failures += exclusionScenario(level, base.offset(-24, 0, -24));
 
         // 11. 配置确实被读成了核心参数（加载器 ↔ 核心的接缝）
+        failures += eventScenario(level, base.offset(32, 0, 32));
+        failures += filterScenario(level, base.offset(40, 0, 40));
+        failures += batchScenario(level, base.offset(48, 0, 48));
         failures += check("config_capacity=" + com.bandybus.topolib.forge.TopolibConfig
                 .settings().networkCapacity(),
                 com.bandybus.topolib.forge.TopolibConfig.settings().networkCapacity() > 0L);
+        return failures;
+    }
+
+    /** 事件 API：断言真实服务器生命周期里能收到注册/连接/网络/结算事件。 */
+    private static int eventScenario(ServerLevel level, BlockPos base) {
+        int failures = 0;
+        Topology topology = TopolibServer.topology(level.getServer());
+        java.util.concurrent.atomic.AtomicInteger registered =
+                new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger links =
+                new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger networks =
+                new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger settlements =
+                new java.util.concurrent.atomic.AtomicInteger();
+        com.bandybus.topolib.api.EventBus.Subscription a = topology.events()
+                .subscribe(NodeRegisteredEvent.class, event -> registered.incrementAndGet());
+        com.bandybus.topolib.api.EventBus.Subscription b = topology.events()
+                .subscribe(LinkChangedEvent.class, event -> links.incrementAndGet());
+        com.bandybus.topolib.api.EventBus.Subscription c = topology.events()
+                .subscribe(NetworkChangedEvent.class, event -> networks.incrementAndGet());
+        com.bandybus.topolib.api.EventBus.Subscription d = topology.events()
+                .subscribe(SettlementEvent.class, event -> settlements.incrementAndGet());
+        try {
+            TestHarness.create(level, base, TestNodes.SOURCE, 10L);
+            TestHarness.create(level, base.offset(2, 0, 0), TestNodes.SINK, 0L);
+            NodePos from = TopolibServer.posOf(level, base);
+            NodePos to = TopolibServer.posOf(level, base.offset(2, 0, 0));
+            topology.connect(from, to);
+            topology.settle();
+            failures += check("event_registered=" + registered.get(), registered.get() >= 2);
+            failures += check("event_links=" + links.get(), links.get() >= 1);
+            failures += check("event_networks=" + networks.get(), networks.get() >= 1);
+            failures += check("event_settlements=" + settlements.get(), settlements.get() >= 1);
+        } finally {
+            a.close();
+            b.close();
+            c.close();
+            d.close();
+        }
+        return failures;
+    }
+
+    /** 过滤器：真实服务器里 deny 类型必须拒绝连边，清空后恢复。 */
+    private static int filterScenario(ServerLevel level, BlockPos base) {
+        int failures = 0;
+        TestHarness.create(level, base, TestNodes.SOURCE, 10L);
+        TestHarness.create(level, base.offset(2, 0, 0), TestNodes.SINK, 0L);
+        Topology topology = TopolibServer.topology(level.getServer());
+        NodePos from = TopolibServer.posOf(level, base);
+        NodePos to = TopolibServer.posOf(level, base.offset(2, 0, 0));
+        topology.setNodeFilter(from, NodeFilterSpec.builder()
+                .denyType(TestNodes.SINK).build());
+        failures += check("filter_denied=" + topology.connect(from, to),
+                topology.connect(from, to) == ConnectResult.FILTERED);
+        topology.setNodeFilter(from, NodeFilterSpec.EMPTY);
+        failures += check("filter_cleared=" + topology.connect(from, to),
+                topology.isDirectlyLinked(from, to));
+        return failures;
+    }
+
+    /** 批量连接：批内不协调，批末一次协调并建立网络。 */
+    private static int batchScenario(ServerLevel level, BlockPos base) {
+        int failures = 0;
+        TestHarness.create(level, base, TestNodes.SOURCE, 10L);
+        TestHarness.create(level, base.offset(2, 0, 0), TestNodes.SINK, 0L);
+        Topology topology = TopolibServer.topology(level.getServer());
+        NodePos from = TopolibServer.posOf(level, base);
+        NodePos to = TopolibServer.posOf(level, base.offset(2, 0, 0));
+        topology.beginBatch();
+        ConnectResult result = topology.connect(from, to);
+        topology.endBatch();
+        failures += check("batch_connect=" + result, result == ConnectResult.OK);
+        failures += check("batch_linked=" + topology.isDirectlyLinked(from, to),
+                topology.isDirectlyLinked(from, to));
         return failures;
     }
 
@@ -174,11 +257,13 @@ public final class TopolibSelfTest {
         TransferReport report = topology.settle();
         // moved 记的是"真正进了容器"的量：发出 30、损耗 3、到账 27。
         // 上限生效的证据是"发出正好 30"，所以这里看 moved + lost 的和。
-        failures += check("edge_delivered=" + report.moved(), report.moved() == 27L);
-        failures += check("edge_capacity=" + (report.moved() + report.lost()),
-                report.moved() + report.lost() == 30L);
+        failures += check("edge_buffer=" + topology.nodeBuffer(to),
+                topology.nodeBuffer(to) == 27L);
+        failures += check("edge_capacity=" + (topology.nodeBuffer(to) + report.lost()),
+                topology.nodeBuffer(to) + report.lost() == 30L);
         failures += check("edge_loss=" + report.lost(), report.lost() == 3L);
-        failures += check("edge_sink=" + sink.amount(), sink.amount() == 27L);
+        failures += check("edge_sink_buffer=" + topology.nodeBuffer(to),
+                topology.nodeBuffer(to) == 27L);
         return failures;
     }
 

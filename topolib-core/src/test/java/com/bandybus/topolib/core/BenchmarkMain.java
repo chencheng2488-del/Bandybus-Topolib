@@ -31,11 +31,9 @@ public final class BenchmarkMain {
         for (int size : new int[]{1_000, 5_000, 10_000}) {
             runIsolated(size);
         }
-        for (int size : new int[]{1_000, 5_000}) {
+        for (int size : new int[]{1_000, 5_000, 10_000}) {
             runChain(size);
         }
-        // 10k 链式连接是 O(N^2) 的构造，单次构建可长达数分钟；
-        // 10k 的存档/结算数据由 isolated 场景覆盖，chain 只测到 5k。
     }
 
     private static void runIsolated(int size) {
@@ -84,12 +82,14 @@ public final class BenchmarkMain {
             topology.register(pos(i), types.require(i % 2 == 0
                     ? TestSupport.SOURCE_ID : TestSupport.SINK_ID), null);
         }
-        for (int i = 0; i + 1 < size; i++) {
-            ConnectResult result = topology.connect(pos(i), pos(i + 1));
-            if (result != ConnectResult.OK) {
-                throw new IllegalStateException("chain connect failed at " + i + ": " + result);
+        topology.batch(() -> {
+            for (int i = 0; i + 1 < size; i++) {
+                ConnectResult result = topology.connect(pos(i), pos(i + 1));
+                if (result != ConnectResult.OK) {
+                    throw new IllegalStateException("chain connect failed at " + i + ": " + result);
+                }
             }
-        }
+        });
         long buildMs = ms(start);
 
         TestSupport.MemoryStore store = new TestSupport.MemoryStore();

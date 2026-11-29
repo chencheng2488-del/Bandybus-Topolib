@@ -1,7 +1,9 @@
 package com.bandybus.topolib.forge.net;
 
 import com.bandybus.topolib.api.ConnectResult;
+import com.bandybus.topolib.api.NodeFilterSpec;
 import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.core.Network;
 import com.bandybus.topolib.core.Topology;
@@ -27,8 +29,8 @@ import java.util.function.Supplier;
  */
 public final class TopolibNetwork {
 
-    /** 协议版本；包结构一变就要跟着加。2：连接条目多了 auto 标记，快照多了排除表条目数。 */
-    public static final String PROTOCOL = "2";
+    /** 协议版本；包结构一变就要跟着加。3：快照带过滤器，新增 FilterUpdate。 */
+    public static final String PROTOCOL = "3";
 
     private static final int ID_REQUEST_STATE = 0;
     private static final int ID_LINK_ACTION = 1;
@@ -36,6 +38,7 @@ public final class TopolibNetwork {
     private static final int ID_ACTION_RESULT = 3;
     private static final int ID_SETTINGS_UPDATE = 4;
     private static final int ID_NODE_ACTION = 5;
+    private static final int ID_FILTER_UPDATE = 6;
 
     /** 节点操作：清空自动连接与排除表（界面上的「重置自动」）。 */
     public static final int ACTION_RESET_AUTO = 0;
@@ -73,6 +76,8 @@ public final class TopolibNetwork {
                 SettingsUpdate::encode, SettingsUpdate::decode, SettingsUpdate::handle);
         channel.registerMessage(ID_NODE_ACTION, NodeAction.class,
                 NodeAction::encode, NodeAction::decode, NodeAction::handle);
+        channel.registerMessage(ID_FILTER_UPDATE, FilterUpdate.class,
+                FilterUpdate::encode, FilterUpdate::decode, FilterUpdate::handle);
     }
 
     /**
@@ -221,6 +226,7 @@ public final class TopolibNetwork {
     public static final int CODE_TOO_FAR = -1;
     public static final int CODE_NOT_READY = -2;
     public static final int CODE_NO_NODE = -3;
+    public static final int CODE_FILTER_INVALID = 203;
 
     /** 一条连接：对端位置、方向、对端类型、是否自动边。方向取值见 {@link #DIR_OUT} 等。 */
     public record Link(NodePos other, int direction, String typeId, boolean auto) {
@@ -230,12 +236,37 @@ public final class TopolibNetwork {
     public static final int DIR_IN = 1;
     public static final int DIR_BOTH = 2;
 
+    /** 客户端显示的过滤规则文本；每项为逗号分隔的 id 列表。 */
+    public record FilterData(String allowTypes, String denyTypes,
+                             String allowResources, String denyResources,
+                             String allowDimensions, String denyDimensions,
+                             String allowOwners, String denyOwners) {
+        static void encode(FilterData filter, FriendlyByteBuf buffer) {
+            buffer.writeUtf(filter.allowTypes, 2048);
+            buffer.writeUtf(filter.denyTypes, 2048);
+            buffer.writeUtf(filter.allowResources, 2048);
+            buffer.writeUtf(filter.denyResources, 2048);
+            buffer.writeUtf(filter.allowDimensions, 2048);
+            buffer.writeUtf(filter.denyDimensions, 2048);
+            buffer.writeUtf(filter.allowOwners, 2048);
+            buffer.writeUtf(filter.denyOwners, 2048);
+        }
+
+        static FilterData decode(FriendlyByteBuf buffer) {
+            return new FilterData(buffer.readUtf(2048), buffer.readUtf(2048),
+                    buffer.readUtf(2048), buffer.readUtf(2048),
+                    buffer.readUtf(2048), buffer.readUtf(2048),
+                    buffer.readUtf(2048), buffer.readUtf(2048));
+        }
+    }
+
     public record StateSnapshot(NodePos pos, String typeId, long networkId,
                                 long buffer, long capacity, int links,
                                 boolean enabled, int rate,
                                 java.util.List<Link> connections,
                                 java.util.Map<String, Integer> fields,
-                                int excludedCount) {
+                                int excludedCount,
+                                FilterData filter) {
 
         static void encode(StateSnapshot message, FriendlyByteBuf buffer) {
             writePos(buffer, message.pos);
@@ -261,6 +292,7 @@ public final class TopolibNetwork {
                 buffer.writeVarInt(entry.getValue());
             }
             buffer.writeVarInt(message.excludedCount);
+            FilterData.encode(message.filter, buffer);
         }
 
         static StateSnapshot decode(FriendlyByteBuf buffer) {
@@ -287,8 +319,9 @@ public final class TopolibNetwork {
                 fields.put(buffer.readUtf(), buffer.readVarInt());
             }
             int excludedCount = buffer.readVarInt();
+            FilterData filter = FilterData.decode(buffer);
             return new StateSnapshot(pos, typeId, networkId, stored, capacity, links,
-                    enabled, rate, connections, fields, excludedCount);
+                    enabled, rate, connections, fields, excludedCount, filter);
         }
 
         static void handle(StateSnapshot message, Supplier<NetworkEvent.Context> supplier) {
@@ -446,6 +479,61 @@ public final class TopolibNetwork {
         }
     }
 
+    /** 客户端提交整个过滤规则文本。 */
+    public record FilterUpdate(NodePos pos, FilterData filter) {
+
+        static void encode(FilterUpdate message, FriendlyByteBuf buffer) {
+            writePos(buffer, message.pos);
+            FilterData.encode(message.filter, buffer);
+        }
+
+        static FilterUpdate decode(FriendlyByteBuf buffer) {
+            return new FilterUpdate(readPos(buffer), FilterData.decode(buffer));
+        }
+
+        static void handle(FilterUpdate message, Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            ServerPlayer player = context.getSender();
+            if (player == null) {
+                context.setPacketHandled(true);
+                return;
+            }
+            context.enqueueWork(() -> {
+                if (!withinReach(player, message.pos)) {
+                    reply(player, CODE_TOO_FAR, message.pos);
+                    return;
+                }
+                if (!TopolibServer.isReady(player.server)) {
+                    reply(player, CODE_NOT_READY, message.pos);
+                    return;
+                }
+                Topology topology = TopolibServer.topology(player.server);
+                if (!com.bandybus.topolib.forge.TopolibAccess.canModify(
+                        topology, message.pos, player)) {
+                    reply(player, CODE_DENIED, message.pos);
+                    return;
+                }
+                NodeFilterSpec spec = parseFilter(message.filter);
+                if (spec == null || !topology.setNodeFilter(message.pos, spec)) {
+                    reply(player, CODE_FILTER_INVALID, message.pos);
+                    return;
+                }
+                reply(player, 200, message.pos);
+                StateSnapshot snapshot = snapshotOf(player, message.pos);
+                if (snapshot != null) {
+                    channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(
+                            () -> player), snapshot);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+
+        private static void reply(ServerPlayer player, int code, NodePos pos) {
+            channel.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    new ActionResult(code, pos, pos));
+        }
+    }
+
     /** 回执码 → 给玩家看的说明。 */
     public static String describe(int code) {
         if (code == CODE_DISCONNECTED) {
@@ -465,6 +553,9 @@ public final class TopolibNetwork {
         }
         if (code == CODE_NO_NODE) {
             return "topolib.result.not_a_node";
+        }
+        if (code == CODE_FILTER_INVALID) {
+            return "topolib.result.filter_invalid";
         }
         if (code >= 0 && code < ConnectResult.values().length) {
             return "topolib.result." + ConnectResult.values()[code].name().toLowerCase();
@@ -493,6 +584,7 @@ public final class TopolibNetwork {
         }
         Network network = topology.networkAt(pos);
         com.bandybus.topolib.api.NodeSettings settings = topology.settingsAt(pos);
+        NodeFilterSpec filterSpec = topology.nodeFilterSpec(pos);
         java.util.List<NodePos> successors = topology.successorsOf(pos);
         java.util.List<NodePos> predecessors = topology.predecessorsOf(pos);
         java.util.TreeSet<NodePos> all = new java.util.TreeSet<NodePos>();
@@ -523,6 +615,11 @@ public final class TopolibNetwork {
             values.put("showRange", settings.showRange() ? 1 : 0);
             values.put("enabled", settings.enabled() ? 1 : 0);
         }
+        FilterData filter = new FilterData(
+                joinSpec(filterSpec.allowTypes()), joinSpec(filterSpec.denyTypes()),
+                joinSpec(filterSpec.allowResources()), joinSpec(filterSpec.denyResources()),
+                joinSpec(filterSpec.allowDimensions()), joinSpec(filterSpec.denyDimensions()),
+                joinSpec(filterSpec.allowOwners()), joinSpec(filterSpec.denyOwners()));
         return new StateSnapshot(pos, type.toString(),
                 network == null ? -1L : network.id().value(),
                 network == null ? 0L : network.buffer(),
@@ -530,6 +627,65 @@ public final class TopolibNetwork {
                 topology.linksFrom(pos).size(),
                 settings != null && settings.enabled(),
                 settings == null ? 0 : settings.rate(),
-                connections, values, topology.excludedOf(pos).size());
+                connections, values, topology.excludedOf(pos).size(), filter);
+    }
+
+    private static String joinSpec(java.util.Collection<?> values) {
+        StringBuilder builder = new StringBuilder();
+        for (Object value : values) {
+            if (builder.length() > 0) {
+                builder.append(',');
+            }
+            builder.append(value);
+        }
+        return builder.toString();
+    }
+
+    private static NodeFilterSpec parseFilter(FilterData data) {
+        try {
+            NodeFilterSpec.Builder builder = NodeFilterSpec.builder();
+            for (String value : split(data.allowTypes())) {
+                builder.allowType(TypeId.parse(value));
+            }
+            for (String value : split(data.denyTypes())) {
+                builder.denyType(TypeId.parse(value));
+            }
+            for (String value : split(data.allowResources())) {
+                builder.allowResource(ResourceKey.of(TypeId.parse(value)));
+            }
+            for (String value : split(data.denyResources())) {
+                builder.denyResource(ResourceKey.of(TypeId.parse(value)));
+            }
+            for (String value : split(data.allowDimensions())) {
+                builder.allowDimension(TypeId.parse(value));
+            }
+            for (String value : split(data.denyDimensions())) {
+                builder.denyDimension(TypeId.parse(value));
+            }
+            for (String value : split(data.allowOwners())) {
+                builder.allowOwner(java.util.UUID.fromString(value));
+            }
+            for (String value : split(data.denyOwners())) {
+                builder.denyOwner(java.util.UUID.fromString(value));
+            }
+            return builder.build();
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    private static java.util.List<String> split(String text) {
+        java.util.List<String> result = new java.util.ArrayList<String>();
+        if (text == null) {
+            return result;
+        }
+        String[] parts = text.split(",");
+        for (String part : parts) {
+            String value = part.trim();
+            if (!value.isEmpty()) {
+                result.add(value);
+            }
+        }
+        return result;
     }
 }

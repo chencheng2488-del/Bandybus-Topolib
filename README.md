@@ -7,6 +7,7 @@
 > **要给自己的模组接这个库？先读 [USAGE.md](USAGE.md)。**
 > **公共 API 范围与冻结策略？看 [API.md](API.md)。**
 > **要监听节点/连接/网络/结算？看 [EVENTS.md](EVENTS.md)。**
+> **游戏内自测怎么跑？看 [SELFTEST.md](SELFTEST.md)。**
 > **正式版还差什么？看 [ROADMAP.md](ROADMAP.md)。**
 > **接下来具体做什么？看 [NEXT.md](NEXT.md)。**
 

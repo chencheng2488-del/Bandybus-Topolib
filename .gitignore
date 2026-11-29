@@ -36,3 +36,6 @@ bin/
 
 # benchmark raw output
 benchmark_raw*.txt
+
+# selftest output
+selftest_*raw*.txt

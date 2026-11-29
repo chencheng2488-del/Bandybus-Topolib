@@ -1,6 +1,5 @@
 {
   "item.bandybus_topolib.linker": "拓扑链接器",
-
   "topolib.screen.title": "拓扑节点",
   "topolib.screen.tab.run": "状态",
   "topolib.screen.tab.settings": "设置",
@@ -24,7 +23,6 @@
   "topolib.screen.next": ">",
   "topolib.screen.reset_auto": "重置自动",
   "topolib.screen.excluded": " 条排除",
-
   "topolib.linker.not_ready": "拓扑引擎尚未就绪",
   "topolib.linker.not_a_node": "这个方块不是节点",
   "topolib.linker.selected": "已选择 %s - 右键另一个节点完成连接",
@@ -35,7 +33,6 @@
   "topolib.linker.rejected": "连接被拒绝: %s",
   "topolib.linker.disconnected": "已断开",
   "topolib.linker.denied": "你没有权限改动这两个节点",
-
   "topolib.result.ok": "成功",
   "topolib.result.already": "已经连过了",
   "topolib.result.same_node": "同一个节点",
@@ -56,5 +53,14 @@
   "topolib.result.not_linked": "本来就没有连接",
   "topolib.result.too_far": "距离太远",
   "topolib.result.not_ready": "引擎未就绪",
-  "topolib.result.unknown": "未知结果"
+  "topolib.result.unknown": "未知结果",
+  "topolib.screen.filter": "过滤",
+  "topolib.screen.filter.allow": "允许",
+  "topolib.screen.filter.deny": "禁止",
+  "topolib.screen.filter.type": "类型",
+  "topolib.screen.filter.resource": "资源",
+  "topolib.screen.filter.dimension": "维度",
+  "topolib.screen.filter.owner": "Owner",
+  "topolib.screen.filter.hint": "逗号分隔 ID；留空表示不限制",
+  "topolib.result.filter_invalid": "过滤规则无效"
 }

@@ -1,0 +1,63 @@
+# Topolib 游戏内自测
+
+> 运行载体：`topolib-test` · Forge 1.20.1 · 无头服务器
+> 命令：`./gradlew :topolib-test:runServer --offline`
+> 结果：2026-11-29，`failures=0`，`DONE`
+
+## 覆盖内容
+
+| 场景 | 断言 |
+|---|---|
+| 服务器就绪 | `TopolibServer.isReady=true` |
+| 节点注册 | 源/汇登记，节点数正确 |
+| 连接与结算 | 源内容进入汇节点缓冲，源清空 |
+| 自动扫描 | 扫描建边、排除表记录/生效/重置 |
+| 存档往返 | 真实 `TopolibSavedData` 保存后重载，节点数不变 |
+| 边属性 | 容量 30、损耗 10%：缓冲 27 + 损耗 3 = 30 |
+| 物品适配 | `IItemHandler → ResourceStorage` 容量/插入/提取/过滤 |
+| 事件 API | 真实服务器里收到注册/连接/网络/结算事件 |
+| 过滤器 | `denyType` 让 connect 返回 `FILTERED`，清空后恢复 |
+| 批量连接 | `batch` 内 connect，批末建立网络 |
+| 加载器配置 | 配置容量 10000 进入核心参数 |
+
+## 运行输出（节选）
+
+```text
+[SELFTEST] ready=true
+[SELFTEST] sink_buffer=100   [OK]
+[SELFTEST] scanned=1   [OK]
+[SELFTEST] reload=true   [OK]
+[SELFTEST] edge_buffer=27   [OK]
+[SELFTEST] edge_capacity=30   [OK]
+[SELFTEST] event_registered=2   [OK]
+[SELFTEST] event_links=1   [OK]
+[SELFTEST] event_networks=1   [OK]
+[SELFTEST] event_settlements=1   [OK]
+[SELFTEST] filter_denied=FILTERED   [OK]
+[SELFTEST] filter_cleared=OK   [OK]
+[SELFTEST] batch_connect=OK   [OK]
+[SELFTEST] batch_linked=true   [OK]
+[SELFTEST] failures=0
+[SELFTEST] DONE
+```
+
+## GUI 截图
+
+自动截图：`./gradlew :topolib-test:runClient --offline`（系统属性 `topolib.autoshot=true`）。
+
+过滤页（自动打开并截图）：
+
+![Topolib 过滤页](docs/gui-filter.png)
+
+运行状态页：
+
+![Topolib 状态页](docs/gui-status.png)
+
+截图只能证明版面/控件存在；输入、点击、保存后重启仍需玩家验收。
+
+## 注意
+
+- 这是**无头服务端**测试，不覆盖 GUI 视觉与鼠标交互；
+- 过滤器页面需要玩家进游戏点一遍；
+- 测试模组只在 `topolib.selftest=true` 时跑，平时加载无副作用；
+- `run/mods` 里不要留旧版本 `topolib-test-*.jar`，Forge 会优先加载旧 jar 导致自测跑的是旧代码。

@@ -7,6 +7,7 @@ import com.bandybus.topolib.api.ConnectResult;
 import com.bandybus.topolib.api.DataView;
 import com.bandybus.topolib.api.MemoryDataView;
 import com.bandybus.topolib.api.NodeFilter;
+import com.bandybus.topolib.api.NodeFilterSpec;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeRole;
 import com.bandybus.topolib.api.NodeRule;
@@ -96,6 +97,8 @@ public final class Topology {
     private Map<NodePos, NetworkId> assignment = new LinkedHashMap<NodePos, NetworkId>();
     private long nextNetworkId;
     private long topologyVersion;
+    private int batchDepth;
+    private final List<PendingLink> pendingLinkChanges = new ArrayList<PendingLink>();
 
     public Topology(NodeTypes types, ConnectPolicy policy, WorldAccess world, TopologySettings settings) {
         if (types == null) {
@@ -125,6 +128,63 @@ public final class Topology {
 
     private void fire(TopolibEvent event) {
         eventBus.publish(event);
+    }
+
+    /**
+     * 批量执行结构操作，结束时只协调一次网络。
+     *
+     * <p>用于脚本/测试/一次性建大量边。批内的 {@code connect} 不逐个重算网络，
+     * 但参数校验、过滤器、资源一致性仍然逐条执行；失败原因照常返回。</p>
+     *
+     * <p>批内不要调用 {@code settle}/{@code scan}/读网络；它们看到的是尚未协调的中间态。
+     * 该接口是实验 API，主要给批量建网和基准使用。</p>
+     */
+    public void batch(Runnable action) {
+        if (action == null) {
+            throw new NullPointerException("action 不能为 null");
+        }
+        beginBatch();
+        try {
+            action.run();
+        } finally {
+            endBatch();
+        }
+    }
+
+    public void beginBatch() {
+        batchDepth++;
+    }
+
+    public void endBatch() {
+        if (batchDepth <= 0) {
+            throw new IllegalStateException("endBatch 调用次数多于 beginBatch");
+        }
+        batchDepth--;
+        if (batchDepth > 0) {
+            return;
+        }
+        if (pendingLinkChanges.isEmpty()) {
+            return;
+        }
+        reconcile();
+        List<PendingLink> changes = new ArrayList<PendingLink>(pendingLinkChanges);
+        pendingLinkChanges.clear();
+        for (int i = 0; i < changes.size(); i++) {
+            PendingLink change = changes.get(i);
+            fire(new LinkChangedEvent(change.from, change.to, true, change.auto, topologyVersion));
+        }
+    }
+
+    private static final class PendingLink {
+        private final NodePos from;
+        private final NodePos to;
+        private final boolean auto;
+
+        private PendingLink(NodePos from, NodePos to, boolean auto) {
+            this.from = from;
+            this.to = to;
+            this.auto = auto;
+        }
     }
 
     // ------------------------------------------------------------------ 注册
@@ -326,6 +386,34 @@ public final class Topology {
         return true;
     }
 
+    /** 该节点的可持久化过滤规则；未登记或未配置返回 {@link NodeFilterSpec#EMPTY}。 */
+    public NodeFilterSpec nodeFilterSpec(NodePos pos) {
+        NodeState state = states.get(pos);
+        return state == null ? NodeFilterSpec.EMPTY : state.filterSpec();
+    }
+
+    /**
+     * 设置节点的过滤规则。空 spec 表示回落到节点类型的默认过滤器。
+     *
+     * <p>只影响后续 connect 判定；已经建立的边不会在这里被主动断开。</p>
+     */
+    public boolean setNodeFilter(NodePos pos, NodeFilterSpec filterSpec) {
+        if (pos == null) {
+            return false;
+        }
+        NodeState state = states.get(pos);
+        if (state == null) {
+            return false;
+        }
+        NodeFilterSpec value = filterSpec == null ? NodeFilterSpec.EMPTY : filterSpec;
+        if (value.equals(state.filterSpec())) {
+            return true;
+        }
+        states.put(pos, state.withFilterSpec(value));
+        topologyVersion++;
+        return true;
+    }
+
     /** 全部已登记节点，按位置排序。 */
     public Set<NodePos> nodes() {
         List<NodePos> sorted = sortedStates();
@@ -424,8 +512,8 @@ public final class Topology {
             return ConnectResult.EXCLUDED;
         }
 
-        NodeFilter firstFilter = first.type().defaultFilter();
-        NodeFilter secondFilter = second.type().defaultFilter();
+        NodeFilter firstFilter = first.effectiveFilter();
+        NodeFilter secondFilter = second.effectiveFilter();
         if (!firstFilter.canConnect(first, second) || !secondFilter.canConnect(second, first)) {
             return ConnectResult.FILTERED;
         }
@@ -440,6 +528,13 @@ public final class Topology {
         // 资源身份：容器有 key 就用容器的；创造源这类没有容器的节点用类型上声明的 key。
         ResourceKey firstKey = effectiveResourceKey(first, firstStorage);
         ResourceKey secondKey = effectiveResourceKey(second, secondStorage);
+        // accepts() 是过滤器的一半；以前只查了 canConnect，资源白/黑名单等于没生效。
+        if (firstKey != null && !firstFilter.accepts(firstKey)) {
+            return ConnectResult.FILTERED;
+        }
+        if (secondKey != null && !secondFilter.accepts(secondKey)) {
+            return ConnectResult.FILTERED;
+        }
         if (firstKey != null && secondKey != null && !firstKey.equals(secondKey)) {
             return ConnectResult.RESOURCE_MISMATCH;
         }
@@ -489,6 +584,10 @@ public final class Topology {
 
         if (!added) {
             return ConnectResult.ALREADY;
+        }
+        if (batchDepth > 0) {
+            pendingLinkChanges.add(new PendingLink(a, b, auto));
+            return ConnectResult.OK;
         }
         reconcile();
         fire(new LinkChangedEvent(a, b, true, auto, topologyVersion));
@@ -2094,6 +2193,15 @@ public final class Topology {
     private static final String KEY_OWNER = "owner";
     private static final String KEY_NETWORK_ID = "network";
     private static final String KEY_SETTINGS = "settings";
+    private static final String KEY_FILTER = "filter";
+    private static final String KEY_FILTER_ALLOW_TYPES = "allowTypes";
+    private static final String KEY_FILTER_DENY_TYPES = "denyTypes";
+    private static final String KEY_FILTER_ALLOW_DIMENSIONS = "allowDimensions";
+    private static final String KEY_FILTER_DENY_DIMENSIONS = "denyDimensions";
+    private static final String KEY_FILTER_ALLOW_OWNERS = "allowOwners";
+    private static final String KEY_FILTER_DENY_OWNERS = "denyOwners";
+    private static final String KEY_FILTER_ALLOW_RESOURCES = "allowResources";
+    private static final String KEY_FILTER_DENY_RESOURCES = "denyResources";
     private static final String KEY_NODE_BUFFER = "nodeBuffer";
     private static final String KEY_FROM = "from";
     private static final String KEY_TO = "to";
@@ -2174,6 +2282,10 @@ public final class Topology {
             }
             state.settings().writeTo(settingsView);
             entry.putLong(KEY_NODE_BUFFER, nodeBuffer(pos));
+            entry.remove(KEY_FILTER);
+            if (!state.filterSpec().isEmpty()) {
+                writeFilter(entry.createChild(KEY_FILTER), state.filterSpec());
+            }
         }
         appendOrphanEntries(root, previousRoot, KEY_NODES, orphanNodes, writtenNodes, nodeKeyExtractor);
 
@@ -2293,7 +2405,14 @@ public final class Topology {
                     : NodeSettings.readFrom(entry.child(KEY_SETTINGS));
             UUID owner = parseUuid(entry.getString(KEY_OWNER, null));
             long networkId = entry.getLong(KEY_NETWORK_ID, -1L);
-            states.put(pos, new NodeState(pos, type, nodeSettings, owner));
+            NodeFilterSpec filterSpec;
+            try {
+                filterSpec = readFilter(entry.child(KEY_FILTER));
+            } catch (RuntimeException exception) {
+                // 过滤规则坏掉不能把整个节点/存档拖死；回落到类型默认过滤器。
+                filterSpec = NodeFilterSpec.EMPTY;
+            }
+            states.put(pos, new NodeState(pos, type, nodeSettings, owner, filterSpec));
             nodeBuffers.put(pos, entry.getLong(KEY_NODE_BUFFER, 0L));
             graph.addNode(pos);
             index.update(pos, pos.x(), pos.y(), pos.z());
@@ -2396,6 +2515,91 @@ public final class Topology {
         } catch (IllegalArgumentException exception) {
             throw new IllegalStateException("存档里的 UUID 非法：" + text, exception);
         }
+    }
+
+    private static void writeFilter(DataView target, NodeFilterSpec spec) {
+        writeStringSet(target, KEY_FILTER_ALLOW_TYPES, typeIds(spec.allowTypes()));
+        writeStringSet(target, KEY_FILTER_DENY_TYPES, typeIds(spec.denyTypes()));
+        writeStringSet(target, KEY_FILTER_ALLOW_DIMENSIONS, typeIds(spec.allowDimensions()));
+        writeStringSet(target, KEY_FILTER_DENY_DIMENSIONS, typeIds(spec.denyDimensions()));
+        writeStringSet(target, KEY_FILTER_ALLOW_OWNERS, uuids(spec.allowOwners()));
+        writeStringSet(target, KEY_FILTER_DENY_OWNERS, uuids(spec.denyOwners()));
+        writeStringSet(target, KEY_FILTER_ALLOW_RESOURCES, resources(spec.allowResources()));
+        writeStringSet(target, KEY_FILTER_DENY_RESOURCES, resources(spec.denyResources()));
+    }
+
+    private static NodeFilterSpec readFilter(DataView source) {
+        if (source == null) {
+            return NodeFilterSpec.EMPTY;
+        }
+        NodeFilterSpec.Builder builder = NodeFilterSpec.builder();
+        for (String value : readStringSet(source, KEY_FILTER_ALLOW_TYPES)) {
+            builder.allowType(TypeId.parse(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_DENY_TYPES)) {
+            builder.denyType(TypeId.parse(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_ALLOW_DIMENSIONS)) {
+            builder.allowDimension(TypeId.parse(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_DENY_DIMENSIONS)) {
+            builder.denyDimension(TypeId.parse(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_ALLOW_OWNERS)) {
+            builder.allowOwner(UUID.fromString(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_DENY_OWNERS)) {
+            builder.denyOwner(UUID.fromString(value));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_ALLOW_RESOURCES)) {
+            builder.allowResource(ResourceKey.of(TypeId.parse(value)));
+        }
+        for (String value : readStringSet(source, KEY_FILTER_DENY_RESOURCES)) {
+            builder.denyResource(ResourceKey.of(TypeId.parse(value)));
+        }
+        return builder.build();
+    }
+
+    private static List<String> typeIds(Collection<TypeId> values) {
+        List<String> result = new ArrayList<String>(values.size());
+        for (TypeId value : values) {
+            result.add(value.toString());
+        }
+        return result;
+    }
+
+    private static List<String> uuids(Collection<UUID> values) {
+        List<String> result = new ArrayList<String>(values.size());
+        for (UUID value : values) {
+            result.add(value.toString());
+        }
+        return result;
+    }
+
+    private static List<String> resources(Collection<ResourceKey> values) {
+        List<String> result = new ArrayList<String>(values.size());
+        for (ResourceKey value : values) {
+            result.add(value.toString());
+        }
+        return result;
+    }
+
+    private static void writeStringSet(DataView target, String key, List<String> values) {
+        for (int i = 0; i < values.size(); i++) {
+            target.appendChild(key).putString("v", values.get(i));
+        }
+    }
+
+    private static List<String> readStringSet(DataView source, String key) {
+        List<DataView> entries = source.children(key);
+        List<String> result = new ArrayList<String>(entries.size());
+        for (int i = 0; i < entries.size(); i++) {
+            String value = entries.get(i).getString("v", "");
+            if (!value.isEmpty()) {
+                result.add(value);
+            }
+        }
+        return result;
     }
 
     private static void writeAttrs(DataView target, EdgeAttrs attrs) {

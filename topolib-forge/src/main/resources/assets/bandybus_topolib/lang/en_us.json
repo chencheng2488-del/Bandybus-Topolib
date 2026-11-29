@@ -1,6 +1,5 @@
 {
   "item.bandybus_topolib.linker": "Topology Linker",
-
   "topolib.screen.title": "Topology Node",
   "topolib.screen.tab.run": "Status",
   "topolib.screen.tab.settings": "Settings",
@@ -24,7 +23,6 @@
   "topolib.screen.next": ">",
   "topolib.screen.reset_auto": "Reset auto",
   "topolib.screen.excluded": " excluded",
-
   "topolib.linker.not_ready": "Topology engine is not ready yet",
   "topolib.linker.not_a_node": "That block is not a node",
   "topolib.linker.selected": "Selected %s - right-click another node to link",
@@ -35,7 +33,6 @@
   "topolib.linker.rejected": "Link rejected: %s",
   "topolib.linker.disconnected": "Disconnected",
   "topolib.linker.denied": "You are not allowed to link these nodes",
-
   "topolib.result.ok": "OK",
   "topolib.result.already": "Already linked",
   "topolib.result.same_node": "Same node",
@@ -56,5 +53,14 @@
   "topolib.result.not_linked": "Not linked",
   "topolib.result.too_far": "Too far away",
   "topolib.result.not_ready": "Engine not ready",
-  "topolib.result.unknown": "Unknown result"
+  "topolib.result.unknown": "Unknown result",
+  "topolib.screen.filter": "Filter",
+  "topolib.screen.filter.allow": "Allow",
+  "topolib.screen.filter.deny": "Deny",
+  "topolib.screen.filter.type": "Type",
+  "topolib.screen.filter.resource": "Resource",
+  "topolib.screen.filter.dimension": "Dimension",
+  "topolib.screen.filter.owner": "Owner",
+  "topolib.screen.filter.hint": "Comma separated IDs; empty = no rule",
+  "topolib.result.filter_invalid": "Invalid filter rule"
 }
