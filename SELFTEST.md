@@ -125,7 +125,13 @@ server 回包: denyTypes=bandybus_topolib_test:sink
 ```
 
 这不是本地假状态；`RequestState` / `State` / `SetFilter` 都经过真实 integrated server。
-链接器实际右键仍未验收。
+链接器逻辑也自动走了一遍：
+
+```text
+[TopolibLinkerTest]: linkertest linked=true
+```
+
+真实鼠标右键仍未验收。
 
 ## 注意
 
