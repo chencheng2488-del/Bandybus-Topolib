@@ -44,7 +44,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          # Forge 1.12.2 / ForgeGradle 3 is validated on 8u504; 8u514 has shown
+          # an early FML NetworkRegistry failure in CI. Pin the reproducible JDK.
+          java-version: '8.0.504'
       - name: Ensure wrapper is executable
         run: chmod +x gradlew
       - name: Build Forge 1.12.2 adapter
