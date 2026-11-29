@@ -50,10 +50,12 @@
 - 补上 `linksTo` / `membersOf` 的单元测试；
 - 验收：每个公共方法都有归属；没有“谁都不知道能不能用”的类型。
 
-### A4. 发布 alpha.5
+### A4. 发布 0.2.0-beta.0（已完成 2026-11-29）
 
-- 打 tag、JitPack 构建、GitHub Release 说明；
-- 验收：新工程按 README 坐标能拉到 alpha.5。
+- tag `v0.2.0-beta.0` 已推，JitPack 构建成功；
+- JitPack 坐标已验证；
+- GitHub Release 说明待补；
+- 验收：Ars 1.1.0 清空本机 mavenLocal 镜像后从 JitPack 在线构建成功。
 
 ---
 

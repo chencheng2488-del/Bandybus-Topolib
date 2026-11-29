@@ -1,6 +1,6 @@
 # Topolib 发布路线图（正式版还差什么）
 
-> 状态快照：2026-11-28 · 版本 `0.1.0`（Git tag `v0.1.0-alpha.4`）· 358 个单元测试全绿
+> 状态快照：2026-11-29 · 版本 `0.2.0-beta.0`（Git tag `v0.2.0-beta.0`，API 已冻结）· 369 个单元测试全绿
 > 读者：维护者、准备接库的模组作者
 
 ## 1. 现在是什么状态
@@ -72,14 +72,14 @@
 - 订阅者异常不会破坏结算（隔离/记录）；
 - 有单元测试覆盖“订阅/取消订阅/异常隔离”。
 
-### P0-4 正式分发
+### P0-4 正式分发（JitPack 已验证；正式仓库待定）
 
-- 版本号与 tag：`0.2.0-beta` → `0.3.0-beta` → `1.0.0`；
-- 坐标：`com.bandybus.topolib:topolib-forge:<version>`；
-- 至少支持一种正式仓库：GitHub Packages 或 Maven Central；
-- 产物：jar + sources + javadoc + POM（licenses/developers/scm）；
-- `jarJar` 版本区间（0.1.0 稳定后启用）；
-- 验收：一个新工程只加仓库和坐标即可编译；`jarJar` 打包后运行不重复加载。
+- 版本号与 tag：`v0.2.0-beta.0` 已打 tag，JitPack 构建成功；GitHub Release 说明待补；
+- 已验证坐标：`com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.0`；
+- 正式仓库候选：GitHub Packages 或 Maven Central（尚未发布）；
+- 产物：JitPack 已含 sources/POM；javadoc 待补；
+- `jarJar` 版本区间（等正式仓库稳定后再启用）；
+- 验收：Ars 1.1.0 已清空本机 mavenLocal 镜像后从 JitPack 在线解析并构建成功。
 
 ### P0-5 性能基准（已完成 2026-11-29：5k batch 达标）
 
