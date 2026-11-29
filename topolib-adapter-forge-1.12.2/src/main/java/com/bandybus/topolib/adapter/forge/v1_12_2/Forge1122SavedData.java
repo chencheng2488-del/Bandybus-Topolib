@@ -1,0 +1,76 @@
+package com.bandybus.topolib.adapter.forge.v1_12_2;
+
+import com.bandybus.topolib.api.DataView;
+import com.bandybus.topolib.core.DataStore;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+import net.minecraft.world.storage.WorldSavedData;
+
+/**
+ * 1.12.2 的 {@link DataStore}：把拓扑树挂在 {@link WorldSavedData} 下。
+ *
+ * <p>1.20.1 用 {@code SavedData}；1.12.2 用 {@code WorldSavedData} + 手动
+ * {@code setDirty}。核心只看到 {@link DataStore}，不知道差异。</p>
+ */
+public final class Forge1122SavedData extends WorldSavedData implements DataStore {
+
+    public static final String DEFAULT_NAME = "bandybus_topolib_topology_v1";
+
+    private NBTTagCompound root = new NBTTagCompound();
+
+    public Forge1122SavedData(String name) {
+        super(name);
+    }
+
+    /** 取得主世界上的存档；不存在时创建并挂到世界。 */
+    public static Forge1122SavedData get(World world) {
+        WorldSavedData existing = world.getMapStorage().getOrLoadData(
+                Forge1122SavedData.class, DEFAULT_NAME);
+        if (existing instanceof Forge1122SavedData) {
+            return (Forge1122SavedData) existing;
+        }
+        Forge1122SavedData data = new Forge1122SavedData(DEFAULT_NAME);
+        world.getMapStorage().setData(DEFAULT_NAME, data);
+        data.markDirty();
+        return data;
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound nbt) {
+        this.root = nbt.copy();
+    }
+
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        // 交一份副本，避免 WorldSavedData 后续写盘改到引擎正在用的树。
+        return root.copy();
+    }
+
+    @Override
+    public DataView load(String name) {
+        if (!root.hasKey(name)) {
+            // 返回空视图而不是 null：Topology 首次保存时会把 load 到的根节点当作
+            // rawRoot；null 会让它退化成 MemoryDataView，落盘时无法转成 NBT。
+            return new Forge1122NbtDataView(new NBTTagCompound());
+        }
+        if (!(root.getTag(name) instanceof NBTTagCompound)) {
+            return null;
+        }
+        return new Forge1122NbtDataView(((NBTTagCompound) root.getTag(name)).copy());
+    }
+
+    @Override
+    public void save(String name, DataView data) {
+        if (!(data instanceof Forge1122NbtDataView)) {
+            throw new IllegalArgumentException("只接受 Forge1122NbtDataView，实际是 "
+                    + data.getClass().getName());
+        }
+        root.setTag(name, ((Forge1122NbtDataView) data).tag().copy());
+        markDirty();
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+    }
+}

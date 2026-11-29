@@ -48,8 +48,15 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 - [x] 目录与 README
 - [x] ForgeGradle 3 / Gradle 4.9 / JDK 8 构建通过
 - [x] 可被 1.12.2 发现的 `@Mod` 入口 + `mcmod.info`
-- [ ] 世界访问 / NBT / 存档 / 容器解析
-- [ ] 最小服务端自测
+- [x] NBT `DataView`（`Forge1122NbtDataView`）
+- [x] `WorldSavedData` → `DataStore`
+- [x] `WorldAccess`（跨维度）
+- [x] 服务端 tick / settle / scan / 定时保存
+- [x] `/topolib1122 status`
+- [x] 无头服务端自测 `failures=0`
+- [ ] 容器解析的具体实现（当前只有 `Forge1122StorageResolver` 接口）
+- [ ] 真实方块/方块实体接入
+- [ ] GUI / 网络包
 
 首次构建命令：
 
@@ -57,3 +64,14 @@ src/main/java/com/bandybus/topolib/adapter/forge/v1_12_2/
 $env:JAVA_HOME = "D:\Java\jdk8u504-b01"
 .\gradlew.bat --no-daemon build
 ```
+
+无头自测：
+
+```powershell
+$env:GRADLE_OPTS = "-Dnet.minecraftforge.gradle.test_certs=false"
+.\gradlew.bat --no-daemon runServer
+# 日志里应出现 [SELFTEST1122] failures=0 / DONE
+```
+
+> Gradle 4.9 在服务端自己关闭时可能报 `Could not receive a message from the daemon`；
+> 这是运行壳的退出问题。自测结果以日志里的 `failures=0` 为准。

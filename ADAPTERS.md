@@ -121,7 +121,7 @@ topolib-adapter-forge-1.12.2/
 | 目标 | 加载器 | 优先级 | 状态 |
 |---|---|---|---|
 | 1.20.1 | Forge 47.x | P0 | ✅ 当前 |
-| 1.12.2 | Forge 14.23.5.2860 | P0 | 骨架（构建通过，可被 @Mod 发现；SPI 实现未写） |
+| 1.12.2 | Forge 14.23.5.2860 | P0 | 骨架（NBT/WorldAccess/SavedData/tick/自测通过；容器实现未写） |
 | 1.21.1 | NeoForge | P1 | 未开始 |
 | 1.16.5 | Forge | P2 | 未开始 |
 | 1.18.2 | Forge | P2 | 未开始 |
