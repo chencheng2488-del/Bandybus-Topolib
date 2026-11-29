@@ -2357,7 +2357,7 @@ public final class Topology {
 
         rawRoot = root.copy();
         store.save(name, root);
-        store.markDirty();
+        store.markChanged();
     }
 
     /**

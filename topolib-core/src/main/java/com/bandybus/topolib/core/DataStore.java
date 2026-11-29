@@ -19,6 +19,13 @@ public interface DataStore {
     /** 写入。实现必须复制传入数据，调用方之后仍会继续使用它。 */
     void save(String name, DataView data);
 
-    /** 标记有未保存的改动。 */
-    void markDirty();
+    /**
+     * 标记有未保存的改动。
+     *
+     * <p>刻意不叫 {@code markDirty}：1.12.2 的 {@code WorldSavedData.markDirty()}
+     * 会被 reobf 重命名为 SRG 方法，而 {@link DataStore} 是 core 接口、不会被
+     * reobf；同名会造成运行时 {@code AbstractMethodError}。适配器在
+     * {@code markChanged()} 内调用底层 {@code markDirty()}。</p>
+     */
+    void markChanged();
 }

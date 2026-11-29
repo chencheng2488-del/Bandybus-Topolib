@@ -234,7 +234,7 @@ final class TestSupport {
         }
 
         @Override
-        public void markDirty() {
+        public void markChanged() {
             dirty = true;
         }
     }

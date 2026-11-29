@@ -25,6 +25,12 @@
 - 新节点登记不再做无意义的全量 `reconcile`
 - 版本号改为 `0.2.0-beta.0`；公共 API 冻结
 
+### Fixed
+
+- 1.12.2 生产（reobf）jar 在真实世界保存时 `AbstractMethodError`：
+  `DataStore.markDirty()` 与 `WorldSavedData.markDirty()` 重名，后者被 reobf 成 SRG；
+  SPI 改为 `markChanged()`，适配器内部再调用 `super.markDirty()`。
+
 ### Performance
 
 - 10k isolated 登记 12 ms（此前 204 s）

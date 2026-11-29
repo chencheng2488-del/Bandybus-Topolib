@@ -98,7 +98,7 @@ public final class TopolibSavedData extends SavedData {
         }
 
         @Override
-        public void markDirty() {
+        public void markChanged() {
             data.setDirty();
         }
 

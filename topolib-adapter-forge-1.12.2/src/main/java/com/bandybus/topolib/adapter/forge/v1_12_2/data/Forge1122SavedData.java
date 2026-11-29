@@ -70,7 +70,9 @@ public final class Forge1122SavedData extends WorldSavedData implements DataStor
     }
 
     @Override
-    public void markDirty() {
+    public void markChanged() {
+        // WorldSavedData.markDirty() 会被 reobf 成 SRG 方法；core 接口方法必须
+        // 保持不叫 markDirty，否则生产 jar 运行时会 AbstractMethodError。
         super.markDirty();
     }
 }
