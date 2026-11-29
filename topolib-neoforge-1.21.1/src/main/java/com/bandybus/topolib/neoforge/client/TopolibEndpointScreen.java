@@ -35,7 +35,7 @@ public final class TopolibEndpointScreen extends Screen {
         for (int i = 0; i < boxes.length; i++) {
             int column = i % 2;
             int row = i / 2;
-            EditBox box = new EditBox(font, left + 70 + column * 150, top + 48 + row * 24,
+            EditBox box = new EditBox(font, left + 70 + column * 150, top + 50 + row * 24,
                     120, 16, Component.empty());
             box.setMaxLength(2048);
             boxes[i] = box;
@@ -45,7 +45,11 @@ public final class TopolibEndpointScreen extends Screen {
                 .bounds(left + 220, top + 170, 100, 20).build());
         addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
                 .bounds(left + 100, top + 170, 100, 20).build());
-        PacketDistributor.sendToServer(new TopolibPayloads.RequestState(pos));
+        try {
+            PacketDistributor.sendToServer(new TopolibPayloads.RequestState(pos));
+        } catch (RuntimeException ignored) {
+            // 自动截图/离线界面没有连接时不应崩溃。
+        }
     }
 
     @Override
@@ -69,20 +73,22 @@ public final class TopolibEndpointScreen extends Screen {
         int left = width / 2 - 170;
         int top = height / 2 - 105;
         graphics.fill(left - 8, top - 8, left + 348, top + 220, 0xE0101010);
+        // 先让 Screen 画背景/控件，再画文字；1.21 的 Screen.render 会重新铺背景，
+        // 先画文字会被背景层盖暗。
+        super.render(graphics, mouseX, mouseY, partialTick);
         TopolibPayloads.State state = TopolibClientHooks.state();
         graphics.drawString(font, state == null ? "Topolib" : state.typeId(),
-                left + 8, top + 4, 0xFFFFFF, false);
+                left + 8, top + 4, 0xFFFFFFFF, false);
         if (state != null) {
-            graphics.drawString(font, "网络: " + state.network(), left + 8, top + 18, 0xAAAAAA, false);
+            graphics.drawString(font, "网络: " + state.network(), left + 8, top + 18, 0xFFAAAAAA, false);
             graphics.drawString(font, "缓冲: " + state.buffer() + " / " + state.capacity()
-                    + "   连接: " + state.links(), left + 8, top + 30, 0xAAAAAA, false);
+                    + "   连接: " + state.links(), left + 8, top + 30, 0xFFAAAAAA, false);
         }
-        graphics.drawString(font, "允许", left + 70, top + 38, 0xCCCCCC, false);
-        graphics.drawString(font, "禁止", left + 220, top + 38, 0xCCCCCC, false);
+        graphics.drawString(font, "允许", left + 70, top + 42, 0xFFCCCCCC, false);
+        graphics.drawString(font, "禁止", left + 220, top + 42, 0xFFCCCCCC, false);
         for (int row = 0; row < LABELS.length; row++) {
-            graphics.drawString(font, LABELS[row], left + 8, top + 52 + row * 24, 0xCCCCCC, false);
+            graphics.drawString(font, LABELS[row], left + 8, top + 54 + row * 24, 0xFFCCCCCC, false);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

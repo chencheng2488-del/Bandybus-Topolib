@@ -111,6 +111,12 @@ cd topolib-adapter-forge-1.12.2
 
 CI 的 `neoforge-1-21-1` 会执行同一套 runServer 自测并解析日志。
 
+客户端 GUI 自动截图（`TOPOLIB_GUI1211=true`）：
+
+![1.21.1 过滤界面](docs/gui-filter-1.21.1.png)
+
+这一步只验证界面能渲染；`/topolib test` 的真实连接、输入和应用仍需客户端实机点一遍。
+
 ## 注意
 
 - 这是**无头服务端**测试，不覆盖 GUI 视觉与鼠标交互；

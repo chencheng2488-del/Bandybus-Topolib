@@ -14,6 +14,7 @@ neoForge {
     runs {
         client {
             client()
+            systemProperty 'topolib.gui1211', System.getenv('TOPOLIB_GUI1211') ?: 'false'
         }
         server {
             server()
