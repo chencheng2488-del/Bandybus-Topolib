@@ -122,7 +122,7 @@ topolib-adapter-forge-1.12.2/
 |---|---|---|---|
 | 1.20.1 | Forge 47.x | P0 | ✅ 当前 |
 | 1.12.2 | Forge 14.23.5.2860 | P0 | 服务端/API/链接器/GUI/命令/Botania 真实容器消费者已验证；未替换 Botania 原传输网络 |
-| 1.21.1 | NeoForge 21.1.268 | P1 | 服务端/存档/发现/命令/自测/payload/GUI/链接器已接入；真实 /topolib test + SetFilter 回包已验证，链接器右键/消费者待验收 |
+| 1.21.1 | NeoForge 21.1.268 | P1 | 服务端/存档/容器/发现/命令/自测/payload/GUI/链接器已接入；真实 /topolib test + SetFilter 回包已验证，链接器右键/消费者待验收 |
 | 1.16.5 | Forge | P2 | 未开始 |
 | 1.18.2 | Forge | P2 | 未开始 |
 | 1.19.2 | Forge | P2 | 未开始 |
