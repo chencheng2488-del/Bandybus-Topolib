@@ -28,6 +28,10 @@ minecraft {
     mappings channel: 'stable', version: '39-1.12'
 
     runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+        }
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'

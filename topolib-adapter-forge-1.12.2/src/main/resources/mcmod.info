@@ -2,13 +2,10 @@
   {
     "modid": "bandybus_topolib",
     "name": "BandyBus's Topolib",
-    "description": "Topology engine for Forge 1.12.2 (adapter skeleton).",
+    "description": "Topology engine for Forge 1.12.2.",
     "version": "0.2.0-beta.0",
     "mcversion": "1.12.2",
     "authorList": ["BandyBus"],
-    "credits": "BandyBus",
-    "logoFile": "",
-    "screenshots": [],
-    "dependencies": []
+    "url": "https://github.com/chencheng2488-del/Bandybus-Topolib"
   }
 ]
