@@ -28,6 +28,7 @@ public final class TopolibNeoForgeMod {
         NeoForge.EVENT_BUS.addListener(TopolibNeoForgeMod::registerCommands);
         NeoForge.EVENT_BUS.register(NodeDiscovery.class);
         com.bandybus.topolib.neoforge.net.TopolibNetwork.register(modBus);
+        com.bandybus.topolib.neoforge.item.TopolibItems.register(modBus);
         if (net.neoforged.fml.loading.FMLEnvironment.dist
                 == net.neoforged.api.distmarker.Dist.CLIENT) {
             com.bandybus.topolib.neoforge.client.TopolibClientAutoTest.register(modBus);
