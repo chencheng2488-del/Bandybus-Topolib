@@ -116,7 +116,6 @@ public final class TopolibCommand {
                                                 BlockPosArgument.getLoadedBlockPos(context, "pos"),
                                                 IntegerArgumentType.getInteger(context, "rate"))))))
                 .then(Commands.literal("test")
-                        .requires(source -> source.hasPermission(2))
                         .executes(context -> test(context.getSource()))));
     }
 

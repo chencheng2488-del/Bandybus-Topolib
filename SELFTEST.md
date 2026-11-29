@@ -111,11 +111,21 @@ cd topolib-adapter-forge-1.12.2
 
 CI 的 `neoforge-1-21-1` 会执行同一套 runServer 自测并解析日志。
 
-客户端 GUI 自动截图（`TOPOLIB_GUI1211=true`）：
+客户端 GUI 自动验收（`TOPOLIB_GUI1211=true` + `TOPOLIB_QUICKPLAY=testworld`）：
 
 ![1.21.1 过滤界面](docs/gui-filter-1.21.1.png)
 
-这一步只验证界面能渲染；`/topolib test` 的真实连接、输入和应用仍需客户端实机点一遍。
+真实链路已确认：
+
+```text
+/topolib test 执行
+server State: network=3, buffer=0/10000, links=1, type=...:source
+client SetFilter: denyTypes=bandybus_topolib_test:sink
+server 回包: denyTypes=bandybus_topolib_test:sink
+```
+
+这不是本地假状态；`RequestState` / `State` / `SetFilter` 都经过真实 integrated server。
+链接器实际右键仍未验收。
 
 ## 注意
 

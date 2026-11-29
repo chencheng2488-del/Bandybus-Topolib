@@ -15,6 +15,11 @@ neoForge {
         client {
             client()
             systemProperty 'topolib.gui1211', System.getenv('TOPOLIB_GUI1211') ?: 'false'
+            def quick = System.getenv('TOPOLIB_QUICKPLAY')
+            systemProperty 'topolib.quickplay', quick ? 'true' : 'false'
+            if (quick) {
+                programArguments.addAll('--quickPlaySingleplayer', quick)
+            }
         }
         server {
             server()

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -15,6 +16,7 @@ public final class TopolibClientAutoTest {
 
     private static final Logger LOGGER = LogManager.getLogger("TopolibGui1211");
     private static int ticks;
+    private static boolean commandSent;
 
     private TopolibClientAutoTest() {
     }
@@ -28,6 +30,10 @@ public final class TopolibClientAutoTest {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        if (Boolean.getBoolean("topolib.quickplay")) {
+            realWorld(minecraft);
+            return;
+        }
         if (minecraft.screen == null) {
             return;
         }
@@ -43,6 +49,40 @@ public final class TopolibClientAutoTest {
                     minecraft.getMainRenderTarget(), message -> LOGGER.warn("screenshot: {}", message.getString()));
             LOGGER.warn("screenshot_saved");
         } else if (ticks == 140) {
+            minecraft.stop();
+        }
+    }
+
+    /** quickPlay 世界：真正发命令，等服务器回包打开界面，再截图。 */
+    private static void realWorld(Minecraft minecraft) {
+        if (minecraft.player == null) {
+            return;
+        }
+        if (!commandSent) {
+            commandSent = true;
+            minecraft.player.connection.sendCommand("topolib test");
+            LOGGER.warn("command_sent");
+            return;
+        }
+        if (!(minecraft.screen instanceof TopolibEndpointScreen)) {
+            return;
+        }
+        ticks++;
+        if (ticks == 20) {
+            TopolibPayloads.State state = TopolibClientHooks.state();
+            if (state != null) {
+                PacketDistributor.sendToServer(new TopolibPayloads.SetFilter(state.pos(),
+                        new TopolibPayloads.FilterData("", "bandybus_topolib_test:sink",
+                                "", "", "", "", "", "")));
+                LOGGER.warn("filter_sent");
+            }
+        } else if (ticks == 40) {
+            TopolibPayloads.State state = TopolibClientHooks.state();
+            LOGGER.warn("state={}", state == null ? "null" : state);
+            Screenshot.grab(minecraft.gameDirectory,
+                    minecraft.getMainRenderTarget(), message -> LOGGER.warn("screenshot: {}", message.getString()));
+            LOGGER.warn("screenshot_saved");
+        } else if (ticks == 80) {
             minecraft.stop();
         }
     }
