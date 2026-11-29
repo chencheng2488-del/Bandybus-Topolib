@@ -1,7 +1,7 @@
 # Topolib 游戏内自测
 
 > 运行载体：`topolib-test` · Forge 1.20.1 · 无头服务器
-> 命令：`./gradlew :topolib-test:runServer --offline`
+> 命令：`./gradlew :topolib-test-1.20.1:runServer --offline`
 > 结果：2026-11-29，`failures=0`，`DONE`
 
 ## 覆盖内容
@@ -43,7 +43,7 @@
 
 ## GUI 截图
 
-自动截图：`./gradlew :topolib-test:runClient --offline`（系统属性 `topolib.autoshot=true`）。
+自动截图：`./gradlew :topolib-test-1.20.1:runClient --offline`（系统属性 `topolib.autoshot=true`）。
 
 过滤页（自动打开并截图）：
 
@@ -55,9 +55,45 @@
 
 截图只能证明版面/控件存在；输入、点击、保存后重启仍需玩家验收。
 
+## 1.12.2 适配器
+
+```text
+cd topolib-adapter-forge-1.12.2
+./gradlew.bat runServer
+```
+
+2026-11-29 实测：
+
+```text
+[SELFTEST1122] nbt_*                 [OK]
+[SELFTEST1122] topology_load         [OK]
+[SELFTEST1122] world_loaded          [OK]
+[SELFTEST1122] transfer_connect      [OK]
+[SELFTEST1122] transfer_source_empty [OK]
+[SELFTEST1122] transfer_sink_buffer  [OK]
+[SELFTEST1122] failures=0
+[SELFTEST1122] DONE
+```
+
+真实消费者（Botania 1.12.2 附属，`-Dtopolib.bridge.selftest=true`）：
+
+```text
+[infwhat_botania]: Topolib bridge registered: Botania mana pool consumer
+[infwhat_botania]: [BRIDGE-SELFTEST] pool=BlockPos{x=194, y=62, z=242} tile=true nodes=3 storage=0/1000000
+```
+
+这条验证了：
+
+- 真实 Botania `TilePool` 被放置；
+- Topolib 立即登记节点；
+- `storageAt` 返回真实容器，容量来自 `TilePool`；
+- 没有把 Botania 公共 API 不支持的 extract 伪造成成功。
+
 ## 注意
 
 - 这是**无头服务端**测试，不覆盖 GUI 视觉与鼠标交互；
+- 1.12.2 的 `runServer` 自测在 GitHub hosted runner 上会撞到 Forge/FML 自身的
+  `NetworkRegistry` 初始化 NPE，CI 只做构建；真实自测在本地 Windows 实例执行；
 - 过滤器页面需要玩家进游戏点一遍；
 - 测试模组只在 `topolib.selftest=true` 时跑，平时加载无副作用；
 - `run/mods` 里不要留旧版本 `topolib-test-*.jar`，Forge 会优先加载旧 jar 导致自测跑的是旧代码。
