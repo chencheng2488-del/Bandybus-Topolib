@@ -89,6 +89,23 @@ cd topolib-adapter-forge-1.12.2
 - `storageAt` 返回真实容器，容量来自 `TilePool`；
 - 没有把 Botania 公共 API 不支持的 extract 伪造成成功。
 
+## 1.20.1 Fabric 客户端
+
+`	ext
+TOPOLIB_GUI1201=true TOPOLIB_QUICKPLAY=testworld ./gradlew :topolib-fabric-1.20.1:runClient
+`
+
+`	ext
+command_sent
+[CHAT] test node at 9 97 10
+filter_sent
+state=... typeId=bandybus_topolib_test:source, network=3, buffer=0, capacity=10000, links=1,
+          denyTypes=bandybus_topolib_test:sink
+screenshot_saved
+`
+
+![1.20.1 Fabric 过滤回包](docs/gui-filter-1.20.1-fabric.png)
+
 ## 1.16.5 Forge
 
 ```text

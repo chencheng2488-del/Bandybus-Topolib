@@ -46,6 +46,15 @@ loom {
             server()
             property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
         }
+        client {
+            client()
+            property 'topolib.gui1201', System.getenv('TOPOLIB_GUI1201') ?: 'false'
+            def quick = System.getenv('TOPOLIB_QUICKPLAY')
+            property 'topolib.quickplay', quick ? 'true' : 'false'
+            if (quick) {
+                programArgs('--quickPlaySingleplayer', quick)
+            }
+        }
     }
 }
 
