@@ -1016,24 +1016,31 @@ public final class Topology {
         int changed = 0;
         List<NodePos[]> removedAuto = new ArrayList<NodePos[]>();
         List<NodePos> sorted = sortedStates();
-        for (int i = 0; i < sorted.size(); i++) {
-            NodePos scanner = sorted.get(i);
-            NodeState state = states.get(scanner);
-            if (state == null || !state.settings().enabled()) {
-                continue;
+        // 一次扫描里的自动连边必须合并协调：否则每条边都会触发一次全量 reconcile。
+        beginBatch();
+        try {
+            for (int i = 0; i < sorted.size(); i++) {
+                NodePos scanner = sorted.get(i);
+                NodeState state = states.get(scanner);
+                if (state == null || !state.settings().enabled()) {
+                    continue;
+                }
+                if (!state.type().hasRole(NodeRole.SCANNER)) {
+                    continue;
+                }
+                if (!state.settings().hasRange()) {
+                    continue;
+                }
+                if (!world.isLoaded(scanner)) {
+                    continue;
+                }
+                changed += scanOne(scanner, state, removedAuto);
             }
-            if (!state.type().hasRole(NodeRole.SCANNER)) {
-                continue;
-            }
-            if (!state.settings().hasRange()) {
-                continue;
-            }
-            if (!world.isLoaded(scanner)) {
-                continue;
-            }
-            changed += scanOne(scanner, state, removedAuto);
+        } finally {
+            endBatch();
         }
-        if (changed > 0) {
+        if (!removedAuto.isEmpty()) {
+            // 回收自动边不会进入 pendingLinkChanges；只有这种情况才需要额外协调一次。
             reconcile();
             for (int i = 0; i < removedAuto.size(); i++) {
                 fire(new LinkChangedEvent(removedAuto.get(i)[0], removedAuto.get(i)[1],
@@ -1329,8 +1336,13 @@ public final class Topology {
                     long loss = lossOf(want, plan.lossBasisPoints);
                     long arrived = want - loss;
                     long inserted = own.insert(arrived, false);
+                    if (inserted < 0L || inserted > arrived) {
+                        throw new IllegalStateException(
+                                "节点缓冲 insert 返回越界值：" + inserted + "（请求 " + arrived + "）");
+                    }
                     created += inserted;
-                    lost += loss;
+                    // 创造源没有外部退款路径；没有进入缓冲的部分必须计入损耗。
+                    lost += loss + (arrived - inserted);
                     if (limit != UNLIMITED) {
                         remaining -= inserted;
                     }
@@ -1365,23 +1377,32 @@ public final class Topology {
                 if (plan.capacity != UNLIMITED) {
                     want = Math.min(want, plan.capacity);
                 }
-                long real = storage.extract(want, true);
-                if (real <= 0L) {
-                    continue;
-                }
-                want = Math.min(want, real);
-                long loss = lossOf(want, plan.lossBasisPoints);
-                long arrived = want - loss;
+                // 以实际抽到的数量为准；模拟抽取量不能作为守恒账本的收入。
                 long got = storage.extract(want, false);
                 if (got < 0L || got > want) {
                     throw new IllegalStateException(
                             "容器 extract 返回越界值：" + got + "（请求 " + want + "）");
                 }
-                long inserted = own.insert(arrived, false);
-                if (inserted < arrived) {
-                    storage.insert(arrived - inserted, false);
+                if (got <= 0L) {
+                    continue;
                 }
-                lost += loss;
+                long loss = lossOf(got, plan.lossBasisPoints);
+                long arrived = got - loss;
+                long inserted = own.insert(arrived, false);
+                if (inserted < 0L || inserted > arrived) {
+                    throw new IllegalStateException(
+                            "节点缓冲 insert 返回越界值：" + inserted + "（请求 " + arrived + "）");
+                }
+                long refunded = 0L;
+                long unaccepted = arrived - inserted;
+                if (unaccepted > 0L) {
+                    refunded = storage.insert(unaccepted, false);
+                    if (refunded < 0L || refunded > unaccepted) {
+                        throw new IllegalStateException(
+                                "容器退款 insert 返回越界值：" + refunded + "（请求 " + unaccepted + "）");
+                    }
+                }
+                lost += loss + (unaccepted - refunded);
                 if (limit != UNLIMITED) {
                     remaining -= inserted;
                 }
@@ -2409,7 +2430,11 @@ public final class Topology {
             try {
                 filterSpec = readFilter(entry.child(KEY_FILTER));
             } catch (RuntimeException exception) {
-                // 过滤规则坏掉不能把整个节点/存档拖死；回落到类型默认过滤器。
+                // 过滤规则坏掉不能把整个节点/存档拖死；回落到空过滤器，
+                // 但必须留下可追踪证据：过滤规则丢失会改变连接/传输语义。
+                java.util.logging.Logger.getLogger("Topolib").log(
+                        java.util.logging.Level.WARNING,
+                        "读取节点过滤器失败，已回落到空过滤器：node=" + pos, exception);
                 filterSpec = NodeFilterSpec.EMPTY;
             }
             states.put(pos, new NodeState(pos, type, nodeSettings, owner, filterSpec));

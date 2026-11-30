@@ -58,6 +58,7 @@ public final class TopolibServer {
 
         final Topology topology;
         final DataStore store;
+        boolean loadFailed;
         int ticksSinceSave;
         int ticksSinceScan;
 
@@ -97,15 +98,19 @@ public final class TopolibServer {
                 DeclarativeConnectPolicy.INSTANCE,
                 new ServerWorldAccess(server, COMPOSITE_RESOLVER),
                 TopolibApi.engineSettingsOrDefault());
+        boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
         } catch (RuntimeException exception) {
+            failed = true;
             // 读档失败不能把服务器拖垮，也不能覆盖玩家的原文件：
-            // 这里只记录，让本次会话从空拓扑开始，下一次保存前由人工介入。
+            // 这里只记录，本次会话禁止自动保存，直到重启并成功读档。
             org.apache.logging.log4j.LogManager.getLogger().error(
-                    "读取拓扑存档失败，本次会话从空状态开始（原文件未被覆盖）", exception);
+                    "读取拓扑存档失败，本次会话从空状态开始，已禁止自动保存（原文件未被覆盖）", exception);
         }
-        STATES.put(server, new ServerState(topology, store));
+        ServerState state = new ServerState(topology, store);
+        state.loadFailed = failed;
+        STATES.put(server, state);
     }
 
     static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -129,7 +134,7 @@ public final class TopolibServer {
         }
 
         state.ticksSinceSave++;
-        if (state.ticksSinceSave >= TopolibConfig.saveIntervalTicks()) {
+        if (!state.loadFailed && state.ticksSinceSave >= TopolibConfig.saveIntervalTicks()) {
             state.ticksSinceSave = 0;
             state.topology.saveTo(state.store, SAVE_NAME);
         }
@@ -141,7 +146,9 @@ public final class TopolibServer {
             return;
         }
         try {
-            state.topology.saveTo(state.store, SAVE_NAME);
+            if (!state.loadFailed) {
+                state.topology.saveTo(state.store, SAVE_NAME);
+            }
         } catch (RuntimeException exception) {
             org.apache.logging.log4j.LogManager.getLogger().error("关闭时保存拓扑失败", exception);
         }

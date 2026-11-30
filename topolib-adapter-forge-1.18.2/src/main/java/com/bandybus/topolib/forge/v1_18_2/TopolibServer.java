@@ -42,6 +42,7 @@ public final class TopolibServer {
     private static final class State {
         final Topology topology;
         final DataStore store;
+        boolean loadFailed;
         int scanTicks;
         int saveTicks;
 
@@ -91,7 +92,7 @@ public final class TopolibServer {
         }
         
         state.saveTicks++;
-        if (state.saveTicks >= SAVE_INTERVAL) {
+        if (!state.loadFailed && state.saveTicks >= SAVE_INTERVAL) {
             state.saveTicks = 0;
             state.topology.saveTo(state.store, SAVE_NAME);
         }
@@ -110,13 +111,17 @@ public final class TopolibServer {
                 DeclarativeConnectPolicy.INSTANCE,
                 new ServerWorldAccess118(server, COMPOSITE),
                 TopolibApi.settings());
+        boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
         } catch (RuntimeException exception) {
+            failed = true;
             org.apache.logging.log4j.LogManager.getLogger().error(
-                    "读取拓扑存档失败，本次从空状态开始", exception);
+                    "读取拓扑存档失败，本次从空状态开始，已禁止自动保存（原文件未被覆盖）", exception);
         }
-        STATES.put(server, new State(topology, store));
+        State state = new State(topology, store);
+        state.loadFailed = failed;
+        STATES.put(server, state);
     }
 
     public static void onRegisterCommands(RegisterCommandsEvent event) {

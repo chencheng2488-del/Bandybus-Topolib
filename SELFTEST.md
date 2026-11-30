@@ -106,6 +106,28 @@ screenshot_saved
 
 ![1.20.1 Fabric 过滤回包](docs/gui-filter-1.20.1-fabric.png)
 
+### 坏存档保护
+
+2026-11-30 在 Fabric 1.20.1 的 `run/world/data/bandybus_topolib_topology_v1.dat`
+写入非法 NBT 后启动服务端：
+
+```text
+检测到损坏的拓扑存档，已禁止读写以保护原文件
+java.util.zip.ZipException: Not in GZIP format
+[SELFTESTFABRIC] failures=1
+```
+
+这是**预期失败**：坏档必须在自测中报错，而不是假装成功。
+关键验证是启动前后文件哈希一致：
+
+```text
+BEFORE=CB4AA8B0...
+AFTER=CB4AA8B0...
+UNCHANGED=True
+```
+
+恢复原文件后，普通 selftest 重新回到 `failures=0`。
+
 ## 1.16.5 Forge
 
 ```text

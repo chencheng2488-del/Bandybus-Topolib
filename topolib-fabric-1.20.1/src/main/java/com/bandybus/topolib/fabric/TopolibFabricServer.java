@@ -38,6 +38,7 @@ public final class TopolibFabricServer {
     private static final class State {
         final Topology topology;
         final DataStore store;
+        boolean loadFailed;
         int scanTicks;
         int saveTicks;
 
@@ -72,12 +73,17 @@ public final class TopolibFabricServer {
                 DeclarativeConnectPolicy.INSTANCE,
                 new ServerWorldAccess(server, COMPOSITE),
                 TopolibFabricApi.settings());
+        boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
         } catch (RuntimeException exception) {
-            TopolibFabricMod.LOGGER.error("读取拓扑存档失败，本次从空状态开始", exception);
+            failed = true;
+            TopolibFabricMod.LOGGER.error(
+                    "读取拓扑存档失败，本次从空状态开始，已禁止自动保存（原文件未被覆盖）", exception);
         }
-        STATES.put(server, new State(topology, store));
+        State state = new State(topology, store);
+        state.loadFailed = failed;
+        STATES.put(server, state);
         TopolibFabricMod.LOGGER.info("Topolib Fabric topology ready, nodes={}", topology.nodeCount());
     }
 
@@ -93,7 +99,7 @@ public final class TopolibFabricServer {
             state.topology.scan();
         }
         state.saveTicks++;
-        if (state.saveTicks >= SAVE_INTERVAL) {
+        if (!state.loadFailed && state.saveTicks >= SAVE_INTERVAL) {
             state.saveTicks = 0;
             state.topology.saveTo(state.store, SAVE_NAME);
         }
@@ -103,7 +109,9 @@ public final class TopolibFabricServer {
         State state = STATES.remove(server);
         if (state != null) {
             try {
-                state.topology.saveTo(state.store, SAVE_NAME);
+                if (!state.loadFailed) {
+                    state.topology.saveTo(state.store, SAVE_NAME);
+                }
             } catch (RuntimeException exception) {
                 TopolibFabricMod.LOGGER.error("关闭时保存拓扑失败", exception);
             }

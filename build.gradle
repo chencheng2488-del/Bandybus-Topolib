@@ -49,7 +49,7 @@ tasks.register('verifyCorePurity') {
     description = '检查核心模块不含 Minecraft / 加载器 / 第三方依赖，适配层不含加载器'
 
     def minecraftFree = ['topolib-graph', 'topolib-api', 'topolib-core']
-    def loaderFree = ['topolib-mc-1.20.1']
+    def loaderFree = ['topolib-mc-1.20.1', 'topolib-mc-1.21.1']
     def offenders = []
 
     doLast {
@@ -65,7 +65,20 @@ tasks.register('verifyCorePurity') {
                 }
                 file.eachLine { line, number ->
                     def trimmed = line.trim()
+                    def code = line
+                    int comment = code.indexOf('//')
+                    if (comment >= 0) {
+                        code = code.substring(0, comment)
+                    }
                     if (!trimmed.startsWith('import ')) {
+                        // import 行已单独检查；这里补全限定名/字符串外的直接引用，
+                        // 避免只在 import 里守、正文里漏。
+                        if (code.contains('net.minecraftforge.') || code.contains('net.neoforged.')
+                                || code.contains('net.fabricmc.')) {
+                            offenders << "${name}/${file.name}:${number}  ${trimmed}  （正文引用加载器包）"
+                        } else if (!allowsMinecraft && code.contains('net.minecraft.')) {
+                            offenders << "${name}/${file.name}:${number}  ${trimmed}  （核心层正文引用 Minecraft）"
+                        }
                         return
                     }
                     def target = trimmed.substring('import '.length()).replace(';', '').trim()

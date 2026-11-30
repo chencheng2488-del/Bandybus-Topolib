@@ -56,6 +56,7 @@ public final class Forge1122Mod {
     private int ticksSinceSave;
     private int ticksAlive;
     private boolean selftestDone;
+    private boolean loadFailed;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -83,12 +84,14 @@ public final class Forge1122Mod {
         topology = new Topology(Forge1122Api.nodeTypes(),
                 DeclarativeConnectPolicy.INSTANCE, world,
                 Forge1122Api.engineSettingsOrDefault());
+        loadFailed = false;
         try {
             if (topology.loadFrom(savedData, Forge1122SavedData.DEFAULT_NAME)) {
                 logger.info("Topolib 1.12.2 loaded {} nodes", topology.nodeCount());
             }
         } catch (RuntimeException exception) {
-            logger.error("Topolib 1.12.2 load failed; starting empty", exception);
+            loadFailed = true;
+            logger.error("Topolib 1.12.2 load failed; starting empty and disabling saves", exception);
         }
         event.registerServerCommand(new Forge1122Command(this));
     }
@@ -128,7 +131,7 @@ public final class Forge1122Mod {
     }
 
     private void save() {
-        if (topology == null || savedData == null) {
+        if (topology == null || savedData == null || loadFailed) {
             return;
         }
         topology.saveTo(savedData, Forge1122SavedData.DEFAULT_NAME);

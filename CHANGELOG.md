@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased — 代码审查修正
+
+### Fixed
+
+- **P0 存档保护**：Forge 1.12.2/1.16.5/1.18.2/1.19.2/1.20.1、NeoForge 1.21.1、Fabric
+  1.20.1/1.21.1 在读档失败后禁止自动保存和关闭保存，避免空/半载入拓扑覆盖原文件。
+- **P0 NBT 损坏保护**：`TopolibSavedData` / `Forge1122SavedData` 在交给原版
+  `computeIfAbsent` / `getOrLoadData` 之前先只读校验 NBT 根；损坏文件不再被原版回退成空实例后覆盖。
+  已用 Fabric 1.20.1 实测：损坏档案启动后哈希不变，普通档案 selftest 仍为 0 失败。
+- **P1 守恒**：`Topology.collect()` 以实际 `extract` 量入账，不再用模拟量；
+  容器拒绝/退款不足的部分计入损耗，并校验 `extract` / `insert` 返回边界。
+- **P2 设置丢字段**：`TopologySettings` 的 `withDefaultTransferRate`、`withNetworkCapacity`、
+  `withMaxNodesPerNetwork`、`withMaxNodesPerPlayer`、`withAllowCreativeStorage`、
+  `withEnabled`、`withDefaultEdgeAttrs` 均保留 `uniqueStrongSource`。
+- **P1 扫描**：`scan()` 内自动连边走 batch，一次扫描只做一次结构性协调；
+  自动边回收仍单独协调一次。
+
+### Changed
+
+- `verifyCorePurity` 同时检查正文中的全限定 Minecraft/加载器引用，并覆盖 `topolib-mc-1.21.1`。
+- README 兼容矩阵更新为当前真实适配状态，不再把规划写成已实现。
+
+### Tests
+
+- 新增 `LyingStorageConservationTest`：模拟抽取 10、实际只给 5 的容器不能再凭空多出 5。
+- 新增 `TopologySettingsReviewTest`：`uniqueStrongSource` 经过其它 `withX` 不丢失。
+
 ## 0.2.0-beta.0 — 2026-11-29
 
 公共 API 冻结版本。

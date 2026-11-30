@@ -146,32 +146,32 @@ public final class TopologySettings {
 
     public TopologySettings withDefaultTransferRate(int value) {
         return new TopologySettings(value, networkCapacity, maxNodesPerNetwork,
-                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs);
+                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withNetworkCapacity(long value) {
         return new TopologySettings(defaultTransferRate, value, maxNodesPerNetwork,
-                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs);
+                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withMaxNodesPerNetwork(int value) {
         return new TopologySettings(defaultTransferRate, networkCapacity, value,
-                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs);
+                maxNodesPerPlayer, allowCreativeStorage, enabled, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withMaxNodesPerPlayer(int value) {
         return new TopologySettings(defaultTransferRate, networkCapacity, maxNodesPerNetwork,
-                value, allowCreativeStorage, enabled, defaultEdgeAttrs);
+                value, allowCreativeStorage, enabled, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withAllowCreativeStorage(boolean value) {
         return new TopologySettings(defaultTransferRate, networkCapacity, maxNodesPerNetwork,
-                maxNodesPerPlayer, value, enabled, defaultEdgeAttrs);
+                maxNodesPerPlayer, value, enabled, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withEnabled(boolean value) {
         return new TopologySettings(defaultTransferRate, networkCapacity, maxNodesPerNetwork,
-                maxNodesPerPlayer, allowCreativeStorage, value, defaultEdgeAttrs);
+                maxNodesPerPlayer, allowCreativeStorage, value, defaultEdgeAttrs, uniqueStrongSource);
     }
 
     public TopologySettings withDefaultEdgeAttrs(EdgeAttrs value) {

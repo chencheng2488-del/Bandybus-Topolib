@@ -4,9 +4,15 @@ import com.bandybus.topolib.api.DataView;
 import com.bandybus.topolib.core.DataStore;
 import com.bandybus.topolib.mc.convert.NbtDataView;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.storage.DimensionSavedDataManager;
+import net.minecraft.world.storage.FolderName;
 import net.minecraft.world.storage.WorldSavedData;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /** 1.16.5 的 DataStore：挂在主世界 WorldSavedData 上。 */
 public final class TopolibSavedData extends WorldSavedData {
@@ -53,6 +59,17 @@ public final class TopolibSavedData extends WorldSavedData {
             throw new NullPointerException("name 不能为 null");
         }
         ServerWorld overworld = anyWorld.getServer().overworld();
+        Path file = overworld.getServer().getWorldPath(FolderName.ROOT)
+                .resolve("data").resolve(name + ".dat");
+        if (Files.exists(file)) {
+            try (InputStream in = Files.newInputStream(file)) {
+                CompressedStreamTools.readCompressed(in);
+            } catch (Exception exception) {
+                org.apache.logging.log4j.LogManager.getLogger().error(
+                        "检测到损坏的拓扑存档，已禁止读写以保护原文件：" + file, exception);
+                return new SavedDataStore(null, name, exception);
+            }
+        }
         DimensionSavedDataManager manager = overworld.getDataStorage();
         TopolibSavedData data = manager.get(() -> new TopolibSavedData(name), name);
         if (data == null) {
@@ -67,21 +84,36 @@ public final class TopolibSavedData extends WorldSavedData {
 
         private final TopolibSavedData data;
         private final String name;
+        private final Throwable corrupt;
 
         SavedDataStore(TopolibSavedData data, String name) {
+            this(data, name, null);
+        }
+
+        SavedDataStore(TopolibSavedData data, String name, Throwable corrupt) {
             this.data = data;
             this.name = name;
+            this.corrupt = corrupt;
+        }
+
+        private void requireUsable() {
+            if (corrupt != null) {
+                throw new IllegalStateException(
+                        "拓扑存档已损坏，拒绝读写以保护原文件：" + name, corrupt);
+            }
         }
 
         @Override
         public DataView load(String requested) {
             requireSameName(requested);
+            requireUsable();
             return new NbtDataView(data.payload().copy());
         }
 
         @Override
         public void save(String requested, DataView view) {
             requireSameName(requested);
+            requireUsable();
             if (!(view instanceof NbtDataView)) {
                 throw new IllegalArgumentException("只接受 NbtDataView，实际是 "
                         + view.getClass().getName());
@@ -91,6 +123,7 @@ public final class TopolibSavedData extends WorldSavedData {
 
         @Override
         public void markChanged() {
+            requireUsable();
             data.setDirty();
         }
 

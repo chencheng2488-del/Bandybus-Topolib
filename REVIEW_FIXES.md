@@ -1,0 +1,35 @@
+# 代码审查修正状态
+
+基线：`CODE_REVIEW_2026-11-30.md`（审查提交 `9318b29`）
+
+## 已修正
+
+| 项 | 状态 | 证据 |
+|---|---|---|
+| P0 读档失败后仍保存 | 已修 | 7 个服务端入口加 `loadFailed`；Forge 1.12.2/1.16.5/1.18.2/1.19.2/1.20.1、NeoForge 1.21.1、Fabric 1.20.1/1.21.1 |
+| P0 损坏 NBT 被原版回退后覆盖 | 已修 | `TopolibSavedData` / `Forge1122SavedData` 预校验；Fabric 1.20.1 损坏档实测哈希不变 |
+| P1 collect 用模拟量入账 | 已修 | `Topology.collect()` 改用实际 `extract`；`LyingStorageConservationTest` |
+| P2 `withX` 丢失 `uniqueStrongSource` | 已修 | `TopologySettingsReviewTest` |
+| P1 scan 每条边全量 reconcile | 已缓解 | `scan()` 使用 batch；自动边回收单独协调；`ScanTest` 全过 |
+| P3 静默坏过滤器 | 已修 | 读过滤器异常记录 WARNING + 节点位置 |
+| P3 核心纯度只查 import | 已修 | 正文全限定名检查；覆盖 `topolib-mc-1.21.1` |
+| P2 README 矩阵漂移 | 已修 | README 改为当前真实状态 |
+
+## 未完成/明确保留
+
+| 项 | 原因 |
+|---|---|
+| P1 `Topology` 3k 行拆分 | 审查自己也建议“先修 P0，再按门面模式拆”；本轮不做大爆炸重写，避免破坏已冻结 API。 |
+| `settle()` 每 tick 全量排序/扫描 | 仅修了 `scan()` 的批量协调；`settle()` 的结构优化需要独立基准与回归。 |
+| 1.16.5 真实客户端 GUI 验收 | 需要实际点击进世界；代码/服务端自测已过，客户端实机仍未验收。 |
+| 1.7.10 / 1.6.4 / 26.x | 未开始，不在当前支持承诺内。 |
+
+## 验证命令
+
+```text
+./gradlew :topolib-core:test :topolib-graph:test :topolib-api:test --rerun-tasks
+./gradlew :topolib-forge-1.20.1:compileJava :topolib-neoforge-1.21.1:compileJava \
+  :topolib-fabric-1.20.1:compileJava :topolib-fabric-1.21.1:compileJava verifyCorePurity
+```
+
+旧适配器分别在自己的独立 Gradle 工程中 `build`；1.12.2 使用 `--offline`。
