@@ -296,11 +296,12 @@ Maven Central 暂不启用；Gradle 发布配置只作为未来准备。
 ### 第一批
 
 ```text
-1.16.5 Forge
-1.20.1 Fabric
+1.16.5 Forge  ✅ 服务端/存档/发现/命令/链接器/自测
+1.20.1 Fabric ✅ 服务端/存档/发现/命令/链接器/payload/GUI/自测
 ```
 
 目的：验证 Java 8 Forge 新 API，以及 mc 层跨 Forge/Fabric 复用。
+1.16.5 的 GUI/网络仍未迁移；Fabric 1.20.1 已通过真实客户端回包验证。
 
 ### 第二批
 
