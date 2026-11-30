@@ -79,8 +79,38 @@ jobs:
       - name: Build Forge 1.12.2 adapter
         run: ./gradlew --no-daemon build
 
-  fabric-1-20-1:
+  forge-1-16-5:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: topolib-adapter-forge-1.16.5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Ensure wrapper is executable
+        run: chmod +x gradlew
+      - name: Build Forge 1.16.5 adapter
+        run: ./gradlew --no-daemon build
+      - name: Run Forge 1.16.5 server selftest
+        env:
+          TOPOLIB_SELFTEST: 'true'
+          GRADLE_OPTS: '-Dnet.minecraftforge.gradle.test_certs=false'
+        run: |
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          set +e
+          ./gradlew --no-daemon runServer > forge1165-selftest.log 2>&1
+          code=$?
+          cat forge1165-selftest.log
+          echo "gradle_exit=$code"
+          grep -q '\[SELFTEST1165\] failures=0' forge1165-selftest.log
+          grep -q '\[SELFTEST1165\] DONE' forge1165-selftest.log
+
+  fabric-1-20-1:    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
