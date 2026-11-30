@@ -110,6 +110,37 @@ jobs:
           grep -q '\[SELFTEST1165\] failures=0' forge1165-selftest.log
           grep -q '\[SELFTEST1165\] DONE' forge1165-selftest.log
 
+  forge-1-19-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: topolib-adapter-forge-1.19.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Ensure wrapper is executable
+        run: chmod +x gradlew
+      - name: Build Forge 1.19.2 adapter
+        run: ./gradlew --no-daemon build
+      - name: Run Forge 1.19.2 server selftest
+        env:
+          TOPOLIB_SELFTEST: 'true'
+        run: |
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          set +e
+          ./gradlew --no-daemon runServer > forge1192-selftest.log 2>&1
+          code=$?
+          cat forge1192-selftest.log
+          echo "gradle_exit=$code"
+          grep -q '\[SELFTEST1192\] failures=0' forge1192-selftest.log
+          grep -q '\[SELFTEST1192\] DONE' forge1192-selftest.log
+
   fabric-1-20-1:
     runs-on: ubuntu-latest
     timeout-minutes: 40

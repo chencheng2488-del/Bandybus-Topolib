@@ -1,0 +1,50 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+version = '0.2.0-beta.0'
+group = 'com.bandybus.topolib'
+base { archivesName = 'BandyBus_Topolib_1.19.2-Forge' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net' }
+    mavenLocal()
+}
+
+legacyForge {
+    enable {
+        forgeVersion = '1.19.2-43.5.2'
+    }
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+        }
+    }
+    mods {
+        "bandybus_topolib" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs += [
+                    '../topolib-mc-1.20.1/src/main/java',
+                    '../topolib-core/src/main/java',
+                    '../topolib-api/src/main/java',
+                    '../topolib-graph/src/main/java'
+            ]
+            exclude 'com/bandybus/topolib/mc/world/ServerWorldAccess.java'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

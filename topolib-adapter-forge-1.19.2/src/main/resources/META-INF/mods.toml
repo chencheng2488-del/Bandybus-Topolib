@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "[43,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "bandybus_topolib"
+version = "0.2.0-beta.0"
+displayName = "BandyBus's Topolib"
+description = '''
+Node topology engine for Minecraft 1.19.2 Forge.
+'''
+
+[[dependencies.bandybus_topolib]]
+    modId = "forge"
+    mandatory = true
+    versionRange = "[43,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.bandybus_topolib]]
+    modId = "minecraft"
+    mandatory = true
+    versionRange = "[1.19.2,1.19.3)"
+    ordering = "NONE"
+    side = "BOTH"

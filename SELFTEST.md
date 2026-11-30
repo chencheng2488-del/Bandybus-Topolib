@@ -126,6 +126,26 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1165] DONE
 ```
 
+## 1.19.2 Forge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew runServer
+```
+
+实测 2026-11-30：
+
+```text
+[SELFTEST1192] register_source   [OK]
+[SELFTEST1192] register_sink     [OK]
+[SELFTEST1192] connect           [OK]
+[SELFTEST1192] sink_buffer=100   [OK]
+[SELFTEST1192] source_empty=0    [OK]
+[SELFTEST1192] reload            [OK]
+[SELFTEST1192] nodes_after_reload=2 [OK]
+[SELFTEST1192] failures=0
+[SELFTEST1192] DONE
+```
+
 ## 1.20.1 Fabric
 
 ```text
