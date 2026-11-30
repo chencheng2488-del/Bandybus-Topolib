@@ -126,6 +126,11 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1165] DONE
 ```
 
+## 1.16.5 payload / GUI
+
+SimpleChannel 的 RequestState / State / SetFilter / OpenGui 已注册；服务端自测仍为 failures=0。
+客户端 Screen 已编译，真实客户端点击/回包仍待验收。
+
 ## 1.18.2 Forge
 
 ```text
