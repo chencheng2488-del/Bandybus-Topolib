@@ -33,3 +33,12 @@
 ```
 
 旧适配器分别在自己的独立 Gradle 工程中 `build`；1.12.2 使用 `--offline`。
+
+## 最终验证
+
+- CI `46408380944`：9 个 job 全部通过（core、1.12.2、1.16.5、1.18.2、1.19.2、1.20.1 Forge、
+  1.21.1 NeoForge、1.20.1 Fabric、1.21.1 Fabric）。
+- 本地 `:topolib-core:test :topolib-graph:test :topolib-api:test --rerun-tasks`：通过。
+- 1.16.5 服务端自测：`SELFTEST1165 failures=0`。
+- Fabric 1.20.1 坏档：文件哈希启动前后不变；恢复原档后 `SELFTESTFABRIC failures=0`。
+
