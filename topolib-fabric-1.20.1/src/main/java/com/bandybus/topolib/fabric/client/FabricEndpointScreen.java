@@ -1,0 +1,124 @@
+package com.bandybus.topolib.fabric.client;
+
+import com.bandybus.topolib.fabric.net.FabricPayloads;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+
+/** Fabric 1.20.1 基础节点界面。 */
+public final class FabricEndpointScreen extends Screen {
+
+    private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
+    private final BlockPos pos;
+    private final EditBox[] boxes = new EditBox[8];
+
+    public FabricEndpointScreen(BlockPos pos) {
+        super(Component.literal("Topolib"));
+        this.pos = pos;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        int left = width / 2 - 170;
+        int top = height / 2 - 105;
+        for (int i = 0; i < boxes.length; i++) {
+            EditBox box = new EditBox(font, left + 70 + (i % 2) * 150,
+                    top + 50 + (i / 2) * 24, 120, 16, Component.empty());
+            box.setMaxLength(2048);
+            boxes[i] = box;
+            addRenderableWidget(box);
+        }
+        addRenderableWidget(Button.builder(Component.literal("应用过滤"), button -> apply())
+                .bounds(left + 220, top + 170, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
+                .bounds(left + 100, top + 170, 100, 20).build());
+        try {
+            ClientPlayNetworking.send(new FabricPayloads.RequestState(pos));
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        FabricPayloads.State state = FabricClientHooks.state();
+        if (state == null || !pos.equals(state.pos())) {
+            return;
+        }
+        String[] values = valuesOf(state.filter());
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i] != null && !boxes[i].isFocused() && !boxes[i].getValue().equals(values[i])) {
+                boxes[i].setValue(values[i]);
+                boxes[i].setCursorPosition(0);
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        int left = width / 2 - 170;
+        int top = height / 2 - 105;
+        graphics.fill(left - 8, top - 8, left + 348, top + 220, 0xE0101010);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        FabricPayloads.State state = FabricClientHooks.state();
+        graphics.drawString(font, state == null ? "Topolib" : state.typeId(),
+                left + 8, top + 4, 0xFFFFFFFF, false);
+        if (state != null) {
+            graphics.drawString(font, "网络: " + state.network(), left + 8, top + 18, 0xFFAAAAAA, false);
+            graphics.drawString(font, "缓冲: " + state.buffer() + " / " + state.capacity()
+                    + "   连接: " + state.links(), left + 8, top + 30, 0xFFAAAAAA, false);
+        }
+        graphics.drawString(font, "允许", left + 70, top + 42, 0xFFCCCCCC, false);
+        graphics.drawString(font, "禁止", left + 220, top + 42, 0xFFCCCCCC, false);
+        for (int row = 0; row < LABELS.length; row++) {
+            graphics.drawString(font, LABELS[row], left + 8, top + 54 + row * 24, 0xFFCCCCCC, false);
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        for (EditBox box : boxes) {
+            if (box != null && box.isFocused() && box.keyPressed(keyCode, scanCode, modifiers)) {
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        for (EditBox box : boxes) {
+            if (box != null && box.isFocused() && box.charTyped(codePoint, modifiers)) {
+                return true;
+            }
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private void apply() {
+        ClientPlayNetworking.send(new FabricPayloads.SetFilter(pos, new FabricPayloads.FilterData(
+                boxes[0].getValue(), boxes[1].getValue(),
+                boxes[2].getValue(), boxes[3].getValue(),
+                boxes[4].getValue(), boxes[5].getValue(),
+                boxes[6].getValue(), boxes[7].getValue())));
+    }
+
+    private static String[] valuesOf(FabricPayloads.FilterData filter) {
+        return new String[]{filter.allowTypes(), filter.denyTypes(),
+                filter.allowResources(), filter.denyResources(),
+                filter.allowDimensions(), filter.denyDimensions(),
+                filter.allowOwners(), filter.denyOwners()};
+    }
+}

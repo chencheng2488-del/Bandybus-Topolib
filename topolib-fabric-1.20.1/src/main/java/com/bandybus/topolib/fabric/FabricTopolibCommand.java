@@ -35,6 +35,7 @@ public final class FabricTopolibCommand {
     private static int test(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         BlockPos pos = FabricTestNodes.create(player);
+        com.bandybus.topolib.fabric.net.FabricNetwork.sendOpenGui(player, pos);
         source.sendSuccess(() -> Component.literal("test node at " + pos.getX()
                 + " " + pos.getY() + " " + pos.getZ()), false);
         return 1;
