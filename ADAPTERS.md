@@ -1,7 +1,7 @@
 # Topolib 多版本适配器架构
 
 > 目标：一套版本无关的核心，按 **Minecraft 版本 × 加载器** 产出多个适配器 Jar。
-> 当前完成 Forge 1.20.1、Fabric 1.20.1、Forge 1.12.2；1.21.1 NeoForge 已进入骨架阶段。
+> 当前完成 Forge 1.20.1、Fabric 1.20.1、Forge 1.16.5、Forge 1.12.2、NeoForge 1.21.1；1.19.2 只有未验证的本地骨架。
 > 公共 API 已冻结在 `v0.2.0-beta.0`；新增版本只能做适配器，不改稳定 API。
 
 ---
@@ -127,9 +127,8 @@ topolib-adapter-forge-1.12.2/
 | 1.16.5 | Forge 36.2.42 | P1 | 服务端/存档/发现/命令/自测/链接器已接入；GUI/网络待迁移 |
 | 1.12.2 | Forge 14.23.5.2860 | P0 | 服务端/API/链接器/GUI/命令/Botania 真实容器消费者已验证；未替换 Botania 原传输网络 |
 | 1.21.1 | NeoForge 21.1.268 | P1 | 服务端/存档/容器/发现/命令/自测/payload/GUI/链接器已接入；真实 /topolib test + SetFilter 回包已验证，链接器逻辑 linked=true；真实鼠标/消费者待验收 |
-| 1.16.5 | Forge | P2 | 未开始 |
+| 1.19.2 | Forge | P2 | 本地骨架，未提交、构建未验证 |
 | 1.18.2 | Forge | P2 | 未开始 |
-| 1.19.2 | Forge | P2 | 未开始 |
 | 1.7.10 | Forge | P3 | 未开始 |
 | 1.6.4 | Forge | P3 | 未开始 |
 | 26.x | NeoForge/新加载器 | P3 | 未开始 |
