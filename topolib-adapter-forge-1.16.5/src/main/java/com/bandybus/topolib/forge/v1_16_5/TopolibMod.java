@@ -10,6 +10,7 @@ public final class TopolibMod {
     public static final String MOD_ID = "bandybus_topolib";
 
     public TopolibMod() {
+        TopolibItems.register();
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
