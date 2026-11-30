@@ -89,6 +89,7 @@ public final class TopolibServer {
             state.scanTicks = 0;
             state.topology.scan();
         }
+        NodeDiscovery.tick();
         state.saveTicks++;
         if (state.saveTicks >= SAVE_INTERVAL) {
             state.saveTicks = 0;

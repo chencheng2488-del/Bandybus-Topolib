@@ -13,5 +13,7 @@ public final class TopolibMod {
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
-    }
-}
+        MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onChunkLoad);
+        MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onBlockBreak);
+        MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onPlace);
+    }}
