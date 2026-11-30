@@ -68,7 +68,9 @@ public final class TopolibSavedData extends SavedData {
         ServerLevel overworld = anyLevel.getServer().overworld();
         TopolibSavedData data = overworld.getDataStorage()
                 .computeIfAbsent(new SavedData.Factory<TopolibSavedData>(
-                        TopolibSavedData::new, TopolibSavedData::load), name);
+                        TopolibSavedData::new,
+                        (tag, provider) -> TopolibSavedData.load(tag, provider),
+                        net.minecraft.util.datafix.DataFixTypes.LEVEL), name);
         return new SavedDataStore(data, name);
     }
 

@@ -186,6 +186,26 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.20.1:runServer
 [SELFTESTFABRIC] DONE
 ```
 
+## 1.21.1 Fabric
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.21.1:runServer
+```
+
+实测 2026-11-30：
+
+```text
+[SELFTESTFABRIC] register_source   [OK]
+[SELFTESTFABRIC] register_sink     [OK]
+[SELFTESTFABRIC] connect           [OK]
+[SELFTESTFABRIC] sink_buffer=100   [OK]
+[SELFTESTFABRIC] source_empty=0    [OK]
+[SELFTESTFABRIC] reload            [OK]
+[SELFTESTFABRIC] nodes_after_reload=2 [OK]
+[SELFTESTFABRIC] failures=0
+[SELFTESTFABRIC] DONE
+```
+
 ## 1.21.1 NeoForge
 
 ```text

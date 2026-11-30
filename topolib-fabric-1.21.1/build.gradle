@@ -1,0 +1,54 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = '0.2.0-beta.0'
+group = 'com.bandybus.topolib'
+base { archivesName = 'BandyBus_Topolib_1.21.1-Fabric' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.18+1.21.1'
+}
+
+sourceSets {
+    main {
+        java.srcDirs += [
+                '../topolib-mc-1.21.1/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+    }
+}
+
+tasks.named('remapJar') {
+    archiveFileName = "BandyBus_Topolib_1.21.1-Fabric-${project.version}.jar"
+}
+
+loom {
+    runs {
+        server {
+            server()
+            property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+        }
+        client {
+            client()
+            property 'topolib.gui1211fabric', System.getenv('TOPOLIB_GUI1211') ?: 'false'
+            def quick = System.getenv('TOPOLIB_QUICKPLAY')
+            property 'topolib.quickplay', quick ? 'true' : 'false'
+            if (quick) programArgs('--quickPlaySingleplayer', quick)
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
