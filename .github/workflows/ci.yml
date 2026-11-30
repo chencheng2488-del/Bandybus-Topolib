@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Core tests and purity
         run: ./gradlew --no-daemon test verifyCorePurity
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Forge 1.20.1 adapter
         run: ./gradlew --no-daemon :topolib-forge-1.20.1:build :topolib-test-1.20.1:compileJava
@@ -206,7 +206,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Fabric 1.20.1 adapter
         run: ./gradlew --no-daemon :topolib-fabric-1.20.1:build
