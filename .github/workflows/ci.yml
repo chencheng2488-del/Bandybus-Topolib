@@ -110,7 +110,8 @@ jobs:
           grep -q '\[SELFTEST1165\] failures=0' forge1165-selftest.log
           grep -q '\[SELFTEST1165\] DONE' forge1165-selftest.log
 
-  fabric-1-20-1:    runs-on: ubuntu-latest
+  fabric-1-20-1:
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
