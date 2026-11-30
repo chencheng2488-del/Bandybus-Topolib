@@ -206,6 +206,26 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.21.1:runServer
 [SELFTESTFABRIC] DONE
 ```
 
+### 客户端 GUI / 网络
+
+```text
+TOPOLIB_GUI1211=true ./gradlew :topolib-fabric-1.21.1:runClient --args="--quickPlaySingleplayer testworld"
+```
+
+实测 2026-11-30：
+
+```text
+Starting integrated minecraft server version 1.21.1
+Player360 joined the game
+command_sent
+filter_sent
+state=... typeId=bandybus_topolib_test:source, network=3, buffer=0, capacity=10000, links=1,
+          denyTypes=bandybus_topolib_test:sink
+screenshot_saved
+```
+
+![1.21.1 Fabric 过滤回包](docs/gui-filter-1.21.1-fabric.png)
+
 ## 1.21.1 NeoForge
 
 ```text
