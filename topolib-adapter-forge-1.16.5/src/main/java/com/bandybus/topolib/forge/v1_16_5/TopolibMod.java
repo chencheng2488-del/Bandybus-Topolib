@@ -11,6 +11,7 @@ public final class TopolibMod {
 
     public TopolibMod() {
         TopolibItems.register();
+        TopolibNetwork.register();
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
