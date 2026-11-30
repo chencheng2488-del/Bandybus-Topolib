@@ -1,0 +1,54 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = '0.2.0-beta.0'
+group = 'com.bandybus.topolib'
+
+base {
+    archivesName = "BandyBus_Topolib_1.20.1-Fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    // 与 Forge 1.20.1 共用 Mojmap，mc 实现层才可能复用。
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.12+1.20.1'
+}
+
+// 骨架阶段直接编译共享源码；发布前改成独立 artifact。
+sourceSets {
+    main {
+        java.srcDirs += [
+                '../topolib-mc-1.20.1/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+    }
+}
+
+tasks.named('remapJar') {
+    archiveFileName = "BandyBus_Topolib_1.20.1-Fabric-${project.version}.jar"
+}
+
+loom {
+    runs {
+        server {
+            server()
+            property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

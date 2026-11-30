@@ -89,6 +89,26 @@ cd topolib-adapter-forge-1.12.2
 - `storageAt` 返回真实容器，容量来自 `TilePool`；
 - 没有把 Botania 公共 API 不支持的 extract 伪造成成功。
 
+## 1.20.1 Fabric
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.20.1:runServer
+```
+
+实测 2026-11-30：
+
+```text
+[SELFTESTFABRIC] register_source   [OK]
+[SELFTESTFABRIC] register_sink     [OK]
+[SELFTESTFABRIC] connect           [OK]
+[SELFTESTFABRIC] sink_buffer=100   [OK]
+[SELFTESTFABRIC] source_empty=0    [OK]
+[SELFTESTFABRIC] reload            [OK]
+[SELFTESTFABRIC] nodes_after_reload=2 [OK]
+[SELFTESTFABRIC] failures=0
+[SELFTESTFABRIC] DONE
+```
+
 ## 1.21.1 NeoForge
 
 ```text
