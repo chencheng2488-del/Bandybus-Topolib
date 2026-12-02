@@ -34,6 +34,7 @@ public final class FabricNetwork {
             ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
                 BlockPos pos = FabricTestNodes.create(handler.player);
                 sendOpenGui(handler.player, pos);
+                System.out.println("[Topolib] linker_test=" + FabricTestNodes.verifyLinker(handler.player, pos));
             }));
         }
         ServerPlayNetworking.registerGlobalReceiver(CHANNEL,

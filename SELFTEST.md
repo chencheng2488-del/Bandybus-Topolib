@@ -267,6 +267,8 @@ screenshot_saved
 
 ![1.18.2 Fabric 过滤回包](docs/gui-filter-1.18.2-fabric.png)
 
+服务端 `FabricLinkerItem.useOn` 链路已验证（`[Topolib] linker_test=true`）；真实鼠标/消费者链路尚未验收。
+
 ## 1.19.2 Fabric
 
 ```text
@@ -308,7 +310,7 @@ state=State[pos=BlockPos{x=5, y=66, z=35},
 screenshot_saved
 ```
 
-GUI 已显示节点状态与禁止类型。链接器物品代码已接入，但真实消费者/鼠标链路尚未验收。
+GUI 已显示节点状态与禁止类型。服务端 FabricLinkerItem.useOn 链路已验证（[Topolib] linker_test=true）；真实鼠标/消费者链路尚未验收。
 
 ![1.19.2 Fabric 过滤回包](docs/gui-filter-1.19.2-fabric.png)
 

@@ -4,6 +4,7 @@ import com.bandybus.topolib.api.LinkRule;
 import com.bandybus.topolib.api.LocalizedText;
 import com.bandybus.topolib.api.NodeRole;
 import com.bandybus.topolib.api.NodeSettings;
+import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.ResourceStorage;
@@ -11,6 +12,10 @@ import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.core.Topology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.Direction;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -41,6 +46,27 @@ public final class FabricTestNodes {
         topology.connect(TopolibFabricServer.posOf(player.getLevel(), source),
                 TopolibFabricServer.posOf(player.getLevel(), sink));
         return source;
+    }
+
+    /** 服务端 useOn 链路验证：不经过真实鼠标，但走同一个 Item.useOn 入口。 */
+    public static boolean verifyLinker(ServerPlayer player, BlockPos source) {
+        BlockPos sink = source.offset(2, 0, 0);
+        FabricLinkerItem linker = (FabricLinkerItem) FabricItems.LINKER;
+        Topology topology = TopolibFabricServer.topology(player.getLevel().getServer());
+        NodePos a = TopolibFabricServer.posOf(player.getLevel(), source);
+        NodePos b = TopolibFabricServer.posOf(player.getLevel(), sink);
+        if (topology.isDirectlyLinked(a, b)) {
+            topology.disconnect(a, b);
+        }
+        useOn(player, linker, source);
+        useOn(player, linker, sink);
+        return topology.isDirectlyLinked(a, b);
+    }
+
+    private static void useOn(ServerPlayer player, FabricLinkerItem linker, BlockPos pos) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+                player, InteractionHand.MAIN_HAND, hit));
     }
 
     private static void ensureTypes() {
