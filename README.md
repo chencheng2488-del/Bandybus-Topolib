@@ -109,7 +109,7 @@ Forge 1.12.2 有真实 Botania 容器消费者；Forge 1.16.5/1.18.2/1.19.2 与 
 | 1.7.10 / 1.6.4 / 26.x | 未开始 |
 | 多资源网络 | 未实现（一网一资源） |
 
-接入手册：[USAGE.md](USAGE.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)。
+接入手册：[USAGE.md](USAGE.md)；版本清单：[VERSION_MATRIX.md](VERSION_MATRIX.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)。
 
 ---
 
@@ -169,7 +169,7 @@ dependencies {
 | 1.20.1 | Fabric | ✅ 真实客户端回包已验证 |
 | 1.21.1 | NeoForge | ✅ 真实客户端回包已验证；消费者待接 |
 | 1.21.1 | Fabric | ✅ 真实客户端回包已验证 |
-| 1.19.2 | Fabric | 🟡 服务端/存档/发现/命令/自测通过；GUI/网络未迁移 |
+| 1.19.2 | Fabric | ✅ 服务端/存档/命令 + 真实客户端 GUI/网络回包 |
 | 1.18.2 | Fabric | 🟡 服务端/存档/发现/命令/自测通过；GUI/网络未迁移 |
 | 1.7.10 / 1.6.4 | Forge | ⬜ 未开始 |
 | 26.x | NeoForge/Fabric | ⬜ 待确认 |

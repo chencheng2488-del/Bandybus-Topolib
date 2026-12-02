@@ -25,6 +25,7 @@ public final class TopolibFabricMod implements ModInitializer {
         });
         FabricNodeDiscovery.register();
         FabricItems.register();
+        com.bandybus.topolib.fabric.net.FabricNetwork.registerServer();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 FabricTopolibCommand.register(dispatcher));
     }
