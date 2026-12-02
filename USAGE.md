@@ -1,6 +1,6 @@
 # Topolib 使用指南（消费者模组开发者）
 
-> 适用：Minecraft **1.20.1 + Forge 47.x**，Topolib `0.2.0-beta.0`。
+> 适用：Minecraft **1.20.1 + Forge 47.x**，Topolib `0.2.0-beta.1`。
 > 多版本、NeoForge、Fabric 的接入方式见 [ADAPTERS.md](ADAPTERS.md) 与 [PORTING.md](PORTING.md)。
 > 设计与算法选型见 [DESIGN.md](DESIGN.md)。
 
@@ -95,14 +95,14 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.0'
+    implementation 'com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.1'
 }
 ```
 
 也可以把 Release 附件手动放进 `libs/`：
 
 ```groovy
-implementation files('libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.0.jar')
+implementation files('libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.1.jar')
 ```
 
 `mods.toml` 声明软依赖：
@@ -111,7 +111,7 @@ implementation files('libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.0.jar')
 [[dependencies.yourmodid]]
     modId = "bandybus_topolib"
     mandatory = false
-    versionRange = "[0.2.0-beta.0,)"
+    versionRange = "[0.2.0-beta.1,)"
     ordering = "AFTER"
     side = "BOTH"
 ```
@@ -472,13 +472,13 @@ NodeRegistration.of(...).screen(spec).register();
 |---|---|
 | 节点本地缓冲 | ✅ 结算已使用（严格模型） |
 | 网络本体计分 / 孤立节点无网络 | ✅ 已实现 |
-| 每节点过滤器 | ✅ 落档 + 过滤页（0.2.0-beta.0；实机视觉待验收） |
+| 每节点过滤器 | ✅ 落档 + 过滤页；1.16/1.20/1.21 真实客户端已验收 |
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
 | `PACKET` 传输模式 | 未实现 |
 | 事件 API（节点增删/连接/网络/结算） | ✅ 已实现，见 [EVENTS.md](EVENTS.md) |
 | 多资源网络（一网多资源） | 未实现（一网一资源） |
-| Maven 发布 / jarJar / 多加载器 | 1.20.1 走 JitPack；1.12.2 走 Release 附件；1.21.1 已构建未发布 |
+| Maven 发布 / jarJar / 多加载器 | 1.20.1 走 JitPack；1.12.2 走 Release 附件；1.21.1 已随 v0.2.0-beta.1 发布 |
 | 图 GUI / 性能基准 | 图 GUI 未做；基准见 [BENCHMARKS.md](BENCHMARKS.md) |
 
 ---
@@ -515,7 +515,7 @@ topolib-forge-1.20.1   Java 17：Forge 注册、链接器、界面、网络、�
 
 - `test`：核心与 API 的单元测试；
 - `verifyCorePurity`：保证 graph/api/core 没有 Minecraft 代码、mc 层没有加载器代码；
-- 产物：`topolib-forge-1.20.1/build/libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.0.jar`。
+- 产物：`topolib-forge-1.20.1/build/libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.1.jar`。
 
 ---
 
