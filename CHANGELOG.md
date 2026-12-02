@@ -19,6 +19,10 @@
 
 ### Changed
 
+- Topology 门面拆分：持久化 → TopologyPersistence（661 行）、结算 → TopologySettlement（961 行）、扫描 → TopologyScanner（184 行）；Topology 3079 → 1699 行，公开 API 52 条不变。
+- settle() 排序/网络成员扫描优化：排序按版本缓存、一次遍历建成员表、无未归网节点时跳过全图并查集。
+
+
 - `verifyCorePurity` 同时检查正文中的全限定 Minecraft/加载器引用，并覆盖 `topolib-mc-1.21.1`。
 - README 兼容矩阵更新为当前真实适配状态，不再把规划写成已实现。
 

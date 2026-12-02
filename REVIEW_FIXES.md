@@ -14,14 +14,15 @@
 | P3 静默坏过滤器 | 已修 | 读过滤器异常记录 WARNING + 节点位置 |
 | P3 核心纯度只查 import | 已修 | 正文全限定名检查；覆盖 `topolib-mc-1.21.1` |
 | P2 README 矩阵漂移 | 已修 | README 改为当前真实状态 |
+| P2 `build.yml`/`ci.yml` 重复 | 已修 | `build.yml` 改为仅 `workflow_dispatch`，push/PR 唯一回归入口是 `ci.yml` |
+| P1 `Topology` 职责过大 | 已修 | 持久化 → `TopologyPersistence`（661 行）；结算 → `TopologySettlement`（961 行）；扫描 → `TopologyScanner`（184 行）；Topology 3079 → 1699 行，公开 API 52 条不变 |
+| P1 `settle()` 每 tick 全量排序/扫描 | 已修 | 排序结果按版本缓存；一次遍历构建网络成员表；无未归网节点时跳过全图并查集 |
 
 ## 未完成/明确保留
 
 | 项 | 原因 |
 |---|---|
-| P1 `Topology` 3k 行拆分 | 审查自己也建议“先修 P0，再按门面模式拆”；本轮不做大爆炸重写，避免破坏已冻结 API。 |
-| `settle()` 每 tick 全量排序/扫描 | 仅修了 `scan()` 的批量协调；`settle()` 的结构优化需要独立基准与回归。 |
-
+| `settle()` 专项 benchmark | 行为/守恒测试全过，排序缓存逻辑已落地；还没有拆分前后同机基准数字，不能声称“快了多少倍” |
 | 1.7.10 / 1.6.4 / 26.x | 未开始，不在当前支持承诺内。 |
 
 ## 验证命令

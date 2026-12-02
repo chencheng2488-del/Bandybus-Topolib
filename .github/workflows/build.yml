@@ -1,10 +1,8 @@
 name: build
 
+# 只保留手动入口：push/PR 的回归由 ci.yml 唯一负责，避免两套 workflow 漂移。
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   test:
