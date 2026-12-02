@@ -102,6 +102,7 @@ jobs:
         run: |
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
+          printf 'online-mode=false\nlevel-name=world\nserver-port=25565\n' > run/server.properties
           set +e
           ./gradlew --no-daemon runServer > forge1165-selftest.log 2>&1
           code=$?
