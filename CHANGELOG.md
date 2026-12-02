@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 代码审查修正
+## 0.2.0-beta.1 — 2026-12-02
 
 ### Fixed
 

@@ -92,7 +92,7 @@
 
 ## 开发状态
 
-**0.2.0-beta.0，实验阶段。** 核心、Forge 1.20.1、Fabric 1.20.1 和 NeoForge 1.21.1 已可用；
+**0.2.0-beta.1，实验阶段。** 核心、Forge 1.20.1、Fabric 1.20.1 和 NeoForge 1.21.1 已可用；
 Forge 1.12.2 有真实 Botania 容器消费者；Forge 1.16.5/1.18.2/1.19.2 与 Fabric 1.21.1 已有服务端线。
 结算使用**严格节点本地缓冲 + 边**模型（容器是外部端点，网络缓冲只用于无线）。
 
@@ -124,7 +124,7 @@ repositories {
 
 dependencies {
     // 仅编译可见；运行期由玩家安装 topolib-forge jar
-    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.0"
+    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.1"
 }
 ```
 
@@ -197,6 +197,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.0, public API frozen (2026-11-29).** Core, Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.1, Forge 1.19.2, Forge 1.18.2, Forge 1.16.5, Forge 1.12.2 and NeoForge 1.21.1 adapters exist. The first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see [ADAPTERS.md](ADAPTERS.md) for the current matrix). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
+**Status: 0.2.0-beta.1, public API frozen (2026-11-29).** Core, Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.1, Forge 1.19.2, Forge 1.18.2, Forge 1.16.5, Forge 1.12.2 and NeoForge 1.21.1 adapters exist. The first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see [ADAPTERS.md](ADAPTERS.md) for the current matrix). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
 
 Licensed under Apache License 2.0.
