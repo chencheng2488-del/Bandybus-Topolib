@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/chencheng2488-del/Bandybus-Topolib/issues"
 
 [[mods]]
 modId = "bandybus_topolib"
-version = "0.2.0-beta.1"
+version = "0.2.0-beta.2"
 displayName = "BandyBus's Topolib"
 description = '''
 Node topology engine for Minecraft 1.21.1 NeoForge.

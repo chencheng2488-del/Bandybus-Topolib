@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "bandybus_topolib",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "name": "BandyBus's Topolib",
   "description": "Node topology engine for Minecraft Fabric.",
   "authors": ["BandyBus"],

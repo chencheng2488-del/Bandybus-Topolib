@@ -248,7 +248,7 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.18.2:runServer
 产物：
 
 ```text
-BandyBus_Topolib_1.18.2-Fabric-0.2.0-beta.1.jar
+BandyBus_Topolib_1.18.2-Fabric-0.2.0-beta.2.jar
 215074 bytes
 ```
 
@@ -277,7 +277,7 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.19.2:runServer
 产物：
 
 ```text
-BandyBus_Topolib_1.19.2-Fabric-0.2.0-beta.1.jar
+BandyBus_Topolib_1.19.2-Fabric-0.2.0-beta.2.jar
 215640 bytes
 ```
 
