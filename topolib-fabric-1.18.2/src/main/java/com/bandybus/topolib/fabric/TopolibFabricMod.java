@@ -1,0 +1,31 @@
+package com.bandybus.topolib.fabric;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/** Fabric 1.20.1 入口。 */
+public final class TopolibFabricMod implements ModInitializer {
+
+    public static final String MOD_ID = "bandybus_topolib";
+    public static final Logger LOGGER = LogManager.getLogger("TopolibFabric");
+
+    @Override
+    public void onInitialize() {
+        LOGGER.info("Topolib Fabric 1.18.2 init");
+        ServerLifecycleEvents.SERVER_STARTED.register(TopolibFabricServer::onServerStarted);
+        ServerLifecycleEvents.SERVER_STOPPING.register(TopolibFabricServer::onServerStopping);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            TopolibFabricServer.onServerTick(server);
+            FabricNodeDiscovery.tick();
+            FabricSelfTest.onTick(server);
+        });
+        FabricNodeDiscovery.register();
+        FabricItems.register();
+        CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) ->
+                FabricTopolibCommand.register(dispatcher));
+    }
+}

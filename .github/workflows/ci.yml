@@ -198,6 +198,33 @@ jobs:
           grep -q '\[SELFTESTFABRIC\] failures=0' fabric1211-selftest.log
           grep -q '\[SELFTESTFABRIC\] DONE' fabric1211-selftest.log
 
+  fabric-1-18-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Fabric 1.18.2 adapter
+        run: ./gradlew --no-daemon :topolib-fabric-1.18.2:build
+      - name: Run Fabric 1.18.2 server selftest
+        env:
+          TOPOLIB_SELFTEST: 'true'
+        run: |
+          mkdir -p topolib-fabric-1.18.2/run
+          printf 'eula=true\n' > topolib-fabric-1.18.2/run/eula.txt
+          printf 'online-mode=false\nlevel-name=world\nserver-port=25567\n' > topolib-fabric-1.18.2/run/server.properties
+          set +e
+          ./gradlew --no-daemon :topolib-fabric-1.18.2:runServer > fabric1182-selftest.log 2>&1
+          code=$?
+          cat fabric1182-selftest.log
+          echo "gradle_exit=$code"
+          grep -q '\[SELFTESTFABRIC\] failures=0' fabric1182-selftest.log
+          grep -q '\[SELFTESTFABRIC\] DONE' fabric1182-selftest.log
+
   fabric-1-19-2:
     runs-on: ubuntu-latest
     timeout-minutes: 40

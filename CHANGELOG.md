@@ -42,6 +42,7 @@
 ### Added
 
 - Fabric 1.19.2 服务端适配器（服务端/存档/发现/命令/自测通过；GUI/网络未迁移）。
+- Fabric 1.18.2 服务端适配器（服务端/存档/发现/命令/自测通过；GUI/网络未迁移）。
 
 - 拓扑事件 API：
   - `NodeRegisteredEvent` / `NodeUnregisteredEvent`

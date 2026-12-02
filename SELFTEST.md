@@ -225,6 +225,35 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1192] DONE
 ```
 
+## 1.18.2 Fabric
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.18.2:runServer
+```
+
+实测 2026-12-02（服务端线，首次加入矩阵）：
+
+```text
+[SELFTESTFABRIC] register_source   [OK]
+[SELFTESTFABRIC] register_sink     [OK]
+[SELFTESTFABRIC] connect           [OK]
+[SELFTESTFABRIC] sink_buffer=100   [OK]
+[SELFTESTFABRIC] source_empty=0    [OK]
+[SELFTESTFABRIC] reload            [OK]
+[SELFTESTFABRIC] nodes_after_reload=2 [OK]
+[SELFTESTFABRIC] failures=0
+[SELFTESTFABRIC] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.18.2-Fabric-0.2.0-beta.1.jar
+215074 bytes
+```
+
+GUI/网络/链接器尚未迁移；这是服务端适配器。
+
 ## 1.19.2 Fabric
 
 ```text

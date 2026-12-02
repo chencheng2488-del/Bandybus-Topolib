@@ -1,0 +1,57 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = '0.2.0-beta.1'
+group = 'com.bandybus.topolib'
+
+base {
+    archivesName = "BandyBus_Topolib_1.18.2-Fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.18.2'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.14.21'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.77.0+1.18.2'
+}
+
+// 服务端骨架阶段直接编译共享源码；1.19.2 不支持 1.20 的 ServerWorldAccess。
+sourceSets {
+    main {
+        java.srcDirs += [
+                '../topolib-mc-1.20.1/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+        java {
+            exclude 'com/bandybus/topolib/mc/world/ServerWorldAccess.java'
+            exclude 'com/bandybus/topolib/mc/convert/Converters.java'
+        }
+    }
+}
+
+tasks.named('remapJar') {
+    archiveFileName = "BandyBus_Topolib_1.18.2-Fabric-${project.version}.jar"
+}
+
+loom {
+    runs {
+        server {
+            server()
+            property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
