@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1.14.4 | Fabric | — | 不计划 |
 | 1.16.5 | Fabric | ☐ | 未开始 |
-| 1.18.2 | Fabric | 🟡 | 服务端/存档/发现/命令/自测；GUI/网络/链接器未迁移 |
+| 1.18.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器代码已接入，真实消费者未验收 |
 | 1.19.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器代码已接入，真实消费者未验收 |
 | 1.20.1 | Fabric | ✅ | 真实客户端 `/topolib test` + SetFilter 回包 |
 | 1.21.1 | Fabric | ✅ | 真实客户端 `/topolib test` + SetFilter 回包 |

@@ -248,11 +248,24 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-fabric-1.18.2:runServer
 产物：
 
 ```text
-BandyBus_Topolib_1.18.2-Fabric-0.2.0-beta.2.jar
-215074 bytes
+BandyBus_Topolib_1.18.2-Fabric-0.2.0-beta.3.jar
 ```
 
-GUI/网络/链接器尚未迁移；这是服务端适配器。
+### 真实客户端 GUI / 网络
+
+2026-12-02 使用独立 1.18.2 Fabric 服务器 + 客户端自动连接：
+
+```text
+Connecting to 127.0.0.1, 25567
+connect_started
+filter_sent
+state=State[pos=BlockPos{x=5, y=83, z=-1},
+  typeId=bandybus_topolib_test:source, network=1, buffer=0, capacity=10000,
+  links=1, filter=FilterData[allowTypes=, denyTypes=bandybus_topolib_test:sink, ...]]
+screenshot_saved
+```
+
+![1.18.2 Fabric 过滤回包](docs/gui-filter-1.18.2-fabric.png)
 
 ## 1.19.2 Fabric
 

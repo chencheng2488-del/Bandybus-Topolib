@@ -3,7 +3,7 @@
 > 状态基线：2026-12-02
 
 > 已发布：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1、Fabric 1.20.1 / 1.21.1、
-> NeoForge 1.21.1（0.2.0-beta.2）。
+> NeoForge 1.21.1（0.2.0-beta.3）。
 > 本文回答：新增一个 `MC 版本 × 加载器` 时，建什么模块、改什么、怎么验收、怎么发布。
 > 公共契约见 [API.md](API.md)，当前进度见 [ADAPTERS.md](ADAPTERS.md)，自测见 [SELFTEST.md](SELFTEST.md)。
 
@@ -19,7 +19,7 @@
 | 1.7.10 | ⬜ 未开始 | — | — |
 | 1.12.2 | ✅ 已实现 | — | — |
 | 1.16.5 | ✅ 已实现 | — | ⬜ 未实现 |
-| 1.18.2 | 🟡 服务端线 | — | 🟡 服务端线 |
+| 1.18.2 | 🟡 服务端线 | — | ✅ 已实现 |
 | 1.19.2 | 🟡 服务端线 | — | ✅ 已实现 |
 | 1.20.1 | ✅ 已实现 | 可选 | ✅ 已实现 |
 | 1.21.1 | ⬜ 未实现 | ✅ 已实现 | ✅ 已实现 |
@@ -292,7 +292,7 @@ BandyBus_Topolib_<MC>-Fabric-<Version>.jar
 | 1.20.1 / 1.21.1 Fabric | GitHub Release 附件 |
 | 1.21.1 NeoForge | GitHub Release 附件 |
 
-Release：`v0.2.0-beta.2`。Maven Central 暂不启用；Gradle 发布配置只作为未来准备。
+Release：`v0.2.0-beta.3`。Maven Central 暂不启用；Gradle 发布配置只作为未来准备。
 
 ---
 
@@ -320,6 +320,7 @@ Release：`v0.2.0-beta.2`。Maven Central 暂不启用；Gradle 发布配置只�
 
 ```text
 1.16.5 Fabric ⬜
+1.18.2 Fabric ✅ 真实客户端回包已验证
 1.19.2 Fabric ✅ 真实客户端回包已验证
 1.21.1 Fabric ✅ 真实客户端回包已验证
 ```
