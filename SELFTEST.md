@@ -205,6 +205,8 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1182] DONE
 ```
 
+2026-12-02：接入节点发现（区块/放置/拆除）与链接器物品，`compileJava` + 本自测通过；GUI/网络/真实客户端链接尚未迁移。
+
 ## 1.19.2 Forge
 
 ```text
@@ -224,6 +226,8 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1192] failures=0
 [SELFTEST1192] DONE
 ```
+
+2026-12-02：接入节点发现与链接器物品，`compileJava` + 本自测通过；GUI/网络/真实客户端链接尚未迁移。
 
 ## 1.18.2 Fabric
 
