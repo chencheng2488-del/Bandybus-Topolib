@@ -135,7 +135,7 @@ topolib-adapter-forge-1.12.2/
 | 1.18.2 | Fabric 0.14.21 + Fabric API 0.77.0 | P2 | ✅ 服务端/存档/发现/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器服务端 useOn 链路已验证；真实鼠标/消费者未验收 |
 | 1.19.2 | Forge 43.5.2 | P1 | ✅ 服务端/存档/命令/自测 + 真实客户端 GUI/网络；链接器鼠标未验收 |
 | 1.19.2 | Fabric 0.14.24 + Fabric API 0.76.1 | P2 | ✅ 服务端/存档/发现/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器服务端 useOn 链路已验证；真实鼠标/消费者未验收 |
-| 1.7.10 | Forge | P3 | 未开始 |
+| 1.7.10 | Forge | P3 | 🟡 RetroFuturaGradle 构建；服务端/存档/自测；表现层未迁移 |
 | 1.6.4 | Forge | P3 | 未开始 |
 | 26.x | NeoForge/新加载器 | P3 | 未开始 |
 

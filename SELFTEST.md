@@ -55,6 +55,33 @@
 
 截图只能证明版面/控件存在；输入、点击、保存后重启仍需玩家验收。
 
+## 1.7.10 Forge（服务端线）
+
+```text
+TOPOLIB_SELFTEST=true .\gradlew.bat runServer
+```
+
+实测 2026-12-02，RetroFuturaGradle 2.0.6 + Gradle 9.8.2 + JDK 8 工具链：
+
+```text
+[SELFTEST1710] server_started
+[SELFTEST1710] register_source   [OK]
+[SELFTEST1710] register_sink     [OK]
+[SELFTEST1710] connect           [OK]
+[SELFTEST1710] nodes=2           [OK]
+[SELFTEST1710] failures=0
+[SELFTEST1710] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.7.10-Forge-0.2.0-beta.3.jar
+196092 bytes
+```
+
+发现/GUI/网络/链接器尚未迁移；这是服务端线，不是完整表现层。
+
 ## 1.12.2 适配器
 
 ```text

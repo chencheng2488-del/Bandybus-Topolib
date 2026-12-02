@@ -1,0 +1,39 @@
+plugins {
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
+}
+
+version = '0.2.0-beta.3'
+group = 'com.bandybus.topolib'
+base { archivesName = 'BandyBus_Topolib_1.7.10-Forge' }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+
+minecraft {
+    mcVersion = '1.7.10'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '12'
+    useForgeEmbeddedMappings = false
+}
+
+
+
+sourceSets {
+    main {
+        java {
+            srcDirs += [
+                    '../topolib-api/src/main/java',
+                    '../topolib-graph/src/main/java',
+                    '../topolib-core/src/main/java'
+            ]
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named("runServer") {
+    jvmArgs "-Dtopolib.selftest=true"
+}
