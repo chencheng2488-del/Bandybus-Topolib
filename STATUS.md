@@ -1,34 +1,37 @@
-# 当前状态 / 暂停记录
+# 当前状态
 
-> 暂停时间：2026-12-02 13:40 +08:00
-> 原因：用量峰时前主动暂停，等待下一窗口。
+> 更新时间：2026-12-02 19:10 +08:00
 
 ## 当前可交付状态
 
-- 最新提交：`3e489e2`
-- Release：`v0.2.0-beta.1`（pre-release，8 个适配器 jar + SHA256SUMS）
-  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v0.2.0-beta.1
-- 最近 CI：`46817270005` 9/9 通过；本次归档/文档提交会再触发一次 CI，尚未等结果。
-- 公开 API：52 条未变；Topology 已拆分 Persistence/Settlement/Scanner。
-- 基准：`BENCHMARKS.md` 已更新为 beta.1 数据：
-  - chain 10k `settle p95 = 14 ms`（历史归档为 68 ms，JDK 不同，非严格 A/B）
+- 最新提交：`8d6fbc9`（`release: 0.2.0-beta.2`）
+- Release：`v0.2.0-beta.2`（pre-release，10 个适配器 jar + SHA256SUMS）
+  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v0.2.0-beta.2
+- 新增：Fabric 1.18.2 / 1.19.2 服务端适配器
+- 公开 API：52 条未变；Topology 已拆分 Persistence/Settlement/Scanner
+- 基准：`BENCHMARKS.md`（beta.1 数据；Topology 拆分后 chain 10k settle p95 14 ms）
 
-## 本次 20 分钟窗口完成
+## 版本矩阵
 
-- `CODE_REVIEW_2026-11-30.md` 归档到 `docs/archive/`
-- 旧 `BENCHMARKS.md` 归档为 `docs/archive/BENCHMARKS-2026-11-29.md`
-- 未跟踪的 `ECOSYSTEM_PRIMER.md` / `GLOSSARY.md` 草稿归档
-- 新增 `docs/archive/README.md` 说明归档原因与当前入口
-- 新增当前 beta.1 基准并更新 `REVIEW_FIXES.md` 基线链接
+| MC | Forge | Fabric | NeoForge |
+|---|---|---|---|
+| 1.12.2 | ✅ | — | — |
+| 1.16.5 | ✅（真实客户端已验证） | ⬜ | — |
+| 1.18.2 | 🟡 服务端线 | 🟡 服务端线 | — |
+| 1.19.2 | 🟡 服务端线 | 🟡 服务端线 | — |
+| 1.20.1 | ✅ | ✅ | 可选 |
+| 1.21.1 | ⬜ | ✅ | ✅ |
+| 1.6.4 / 1.7.10 / 26.x | ⬜ | ⬜ | ⬜ |
 
-## 恢复后优先级
+## 待办
 
-1. 确认本次文档提交的 CI 结果。
-2. 决定是否把归档草稿重新整理进入正式文档，或保持归档。
-3. 继续版本矩阵：优先 Fabric 1.16.5 或 1.18.2/1.19.2（当前 Forge 1.18/1.19 只有服务端线）。
-4. 如需严格性能结论，补多次运行/同 JDK 的 settle A/B 基准。
+1. 等 `forge-1-16-5` CI job 结果；本地 beta.2 selftest 已 `failures=0`，CI 该 job 目前长时间运行。
+2. Fabric 1.18.2 / 1.19.2 补 GUI/网络/链接器；当前只有服务端线。
+3. Fabric 1.16.5 尚未实现。
+4. 1.7.10 / 1.6.4 / 26.x 未开始。
+5. 如需严格性能结论，补同 JDK 的 settle A/B 基准。
 
-## 暂停约束
+## 文档
 
-- 不再跑构建、不查 CI、不继续写代码，直到用户恢复。
-- 工作区应保持干净；`docs/archive` 的历史文档不保证示例版本/状态与当前一致。
+- 当前入口：`README.md`、`ADAPTERS.md`、`SELFTEST.md`、`DESIGN.md`、`PORTING.md`、`BENCHMARKS.md`
+- 历史材料：`docs/archive/`（旧审查、旧基准、草稿）
