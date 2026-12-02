@@ -18,7 +18,7 @@
 
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
-| 1.6.4 | Forge | ☐ | 未开始 |
+| 1.6.4 | Forge | ☐ | 未开始；RFG 2.0.6 不支持 1.6.4，需 ForgeGradle 1.2 旧工具链 |
 | 1.7.10 | Forge | 🟡 | RetroFuturaGradle 构建；服务端/存档/命令/自测通过；发现/GUI/网络/链接器未迁移 |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用 |
 | 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包 |
