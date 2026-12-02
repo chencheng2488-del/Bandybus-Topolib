@@ -22,6 +22,11 @@ legacyForge {
             server()
             programArgument '--nogui'
             systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+            systemProperty 'topolib.autotest1182', System.getenv('TOPOLIB_AUTOTEST1182') ?: 'false'
+        }
+        client {
+            client()
+            systemProperty 'topolib.gui1182', System.getenv('TOPOLIB_GUI1182') ?: 'false'
         }
     }
     mods {

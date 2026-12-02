@@ -205,7 +205,18 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1182] DONE
 ```
 
-2026-12-02：接入节点发现（区块/放置/拆除）与链接器物品，`compileJava` + 本自测通过；GUI/网络/真实客户端链接尚未迁移。
+2026-12-02：接入节点发现、链接器、GUI/网络；独立服务器 + 客户端自动连接通过：
+
+```text
+connect_started
+filter_sent
+state=State[... denyTypes=bandybus_topolib_test:sink ...]
+screenshot_saved
+```
+
+![1.18.2 Forge 过滤回包](docs/gui-filter-1.18.2-forge.png)
+
+链接器真实鼠标/消费者链路尚未验收。
 
 ## 1.19.2 Forge
 
@@ -227,7 +238,18 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1192] DONE
 ```
 
-2026-12-02：接入节点发现与链接器物品，`compileJava` + 本自测通过；GUI/网络/真实客户端链接尚未迁移。
+2026-12-02：接入节点发现、链接器、GUI/网络；独立服务器 + 客户端自动连接通过：
+
+```text
+connect_started
+filter_sent
+state=State[... denyTypes=bandybus_topolib_test:sink ...]
+screenshot_saved
+```
+
+![1.19.2 Forge 过滤回包](docs/gui-filter-1.19.2-forge.png)
+
+链接器真实鼠标/消费者链路尚未验收。
 
 ## 1.18.2 Fabric
 

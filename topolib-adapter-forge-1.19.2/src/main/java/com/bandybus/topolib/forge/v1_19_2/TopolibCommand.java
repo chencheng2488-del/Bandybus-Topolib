@@ -35,6 +35,7 @@ public final class TopolibCommand {
     private static int test(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         BlockPos pos = TopolibTestNodes.create(player);
+        com.bandybus.topolib.forge.v1_19_2.net.TopolibNetwork119.sendOpen(player, pos);
         source.sendSuccess(Component.literal("test node at " + pos.getX()
                 + " " + pos.getY() + " " + pos.getZ()), false);
         return 1;

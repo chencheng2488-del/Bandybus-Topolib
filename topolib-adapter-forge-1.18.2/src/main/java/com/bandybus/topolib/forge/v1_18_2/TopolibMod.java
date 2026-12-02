@@ -13,8 +13,21 @@ public final class TopolibMod {
         net.minecraftforge.eventbus.api.IEventBus modBus =
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         com.bandybus.topolib.forge.v1_18_2.item.TopolibItems.register(modBus);
+        com.bandybus.topolib.forge.v1_18_2.net.TopolibNetwork118.register();
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.v1_18_2.discovery.NodeDiscovery.class);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
-    }}
+        MinecraftForge.EVENT_BUS.addListener(TopolibMod::onPlayerLogin);
+    }
+
+    private static void onPlayerLogin(
+            net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!Boolean.getBoolean("topolib.autotest1182")
+                || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            return;
+        }
+        net.minecraft.core.BlockPos pos = TopolibTestNodes.create(player);
+        com.bandybus.topolib.forge.v1_18_2.net.TopolibNetwork118.sendOpen(player, pos);
+    }
+}
