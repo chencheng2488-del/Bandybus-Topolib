@@ -37,9 +37,14 @@
 
 ## 最终验证
 
-- CI `46408380944`：9 个 job 全部通过（core、1.12.2、1.16.5、1.18.2、1.19.2、1.20.1 Forge、
-  1.21.1 NeoForge、1.20.1 Fabric、1.21.1 Fabric）。
-- 本地 `:topolib-core:test :topolib-graph:test :topolib-api:test --rerun-tasks`：通过。
+- CI `46816300740`（0.2.0-beta.1）：9 个 job 全部通过（core、1.12.2、1.16.5、1.18.2、1.19.2、
+  1.20.1 Forge、1.21.1 NeoForge、1.20.1 Fabric、1.21.1 Fabric）。
+- 本地 `:topolib-core:test --rerun-tasks`：167 tests / 0 fail。
+- MC 层：1.20.1 / 1.21.1 各 25 tests / 0 fail（`--offline`）。
+- `verifyCorePurity` 通过；Forge/NeoForge/Fabric 根项目适配器 build 通过；
+  1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 独立工程 build 通过。
 - 1.16.5 服务端自测：`SELFTEST1165 failures=0`。
+- 1.16.5 真实客户端在 Topology 拆分后复测：server connect、`/topolib test`、`SetFilter`、
+  `denyTypes` 回包、截图全部通过。
 - Fabric 1.20.1 坏档：文件哈希启动前后不变；恢复原档后 `SELFTESTFABRIC failures=0`。
 

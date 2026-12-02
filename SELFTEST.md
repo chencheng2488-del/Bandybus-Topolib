@@ -167,6 +167,19 @@ GUI 已实际显示 `禁止类型 = bandybus_topolib_test:sink`。
 
 ![1.16.5 Forge 过滤回包](docs/gui-filter-1.16.5-forge.png)
 
+2026-12-02 `0.2.0-beta.1`（Topology 拆分后）在相同独立服务器上复测：
+
+```text
+command_sent
+[CHAT] test node at 229 64 138
+filter_sent
+state=bandybus_topolib_test:source filter.deny=bandybus_topolib_test:sink
+screenshot_saved
+```
+
+说明拆分后真实客户端链路未回归。
+
+
 ## 1.16.5 payload / GUI
 
 SimpleChannel 的 RequestState / State / SetFilter / OpenGui 已注册；服务端自测仍为 failures=0。
