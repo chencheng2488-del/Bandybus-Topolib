@@ -144,7 +144,7 @@ public final class TopolibNetwork {
         final int links;
         final FilterData filter;
 
-        State(BlockPos pos, String typeId, long network, long buffer,
+        public State(BlockPos pos, String typeId, long network, long buffer,
               long capacity, int links, FilterData filter) {
             this.pos = pos;
             this.typeId = typeId;

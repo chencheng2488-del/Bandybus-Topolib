@@ -62,6 +62,7 @@ public final class TopolibScreen extends Screen {
         font.draw(pose, "Topolib: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ(),
                 left, top, 0xFFFFFF);
         TopolibNetwork.State state = TopolibClient.state();
+        syncFields(state);
         if (state != null) {
             font.draw(pose, "网络: " + state.network() + "   缓冲: "
                     + state.buffer() + "/" + state.capacity() + "   连接: " + state.links(),
@@ -70,6 +71,18 @@ public final class TopolibScreen extends Screen {
         font.draw(pose, "允许类型", left, top + 24, 0xCCCCCC);
         font.draw(pose, "禁止类型", left, top + 48, 0xCCCCCC);
         super.render(pose, mouseX, mouseY, partialTick);
+    }
+
+    private void syncFields(TopolibNetwork.State state) {
+        if (state == null || !pos.equals(state.pos())) {
+            return;
+        }
+        if (!fields[0].isFocused()) {
+            fields[0].setValue(state.filter().allowTypes());
+        }
+        if (!fields[1].isFocused()) {
+            fields[1].setValue(state.filter().denyTypes());
+        }
     }
 
     @Override

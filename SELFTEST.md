@@ -148,6 +148,25 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 [SELFTEST1165] DONE
 ```
 
+### 真实客户端 GUI / 网络
+
+2026-12-02 使用独立 1.16.5 专用服务器 + 客户端自动连接：
+
+```text
+Server: Done (6.655s)! For help, type "help"
+Client: Connecting to 127.0.0.1, 25565
+Connected to a modded server.
+command_sent
+[CHAT] test node at 229 64 138
+filter_sent
+state=bandybus_topolib_test:source filter.deny=bandybus_topolib_test:sink buffer=0/10000
+screenshot_saved
+```
+
+GUI 已实际显示 `禁止类型 = bandybus_topolib_test:sink`。
+
+![1.16.5 Forge 过滤回包](docs/gui-filter-1.16.5-forge.png)
+
 ## 1.16.5 payload / GUI
 
 SimpleChannel 的 RequestState / State / SetFilter / OpenGui 已注册；服务端自测仍为 failures=0。

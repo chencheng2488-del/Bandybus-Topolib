@@ -22,6 +22,10 @@
 - `verifyCorePurity` 同时检查正文中的全限定 Minecraft/加载器引用，并覆盖 `topolib-mc-1.21.1`。
 - README 兼容矩阵更新为当前真实适配状态，不再把规划写成已实现。
 
+### Verification
+
+- Forge 1.16.5 真实客户端：独立服务器连接、/topolib test、SetFilter、带 denyTypes 的 State 回包与 GUI 截图全部通过。
+
 ### Tests
 
 - 新增 `LyingStorageConservationTest`：模拟抽取 10、实际只给 5 的容器不能再凭空多出 5。

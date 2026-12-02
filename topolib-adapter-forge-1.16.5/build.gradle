@@ -48,6 +48,15 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.42'
 }
 
+minecraft {
+    runs {
+        client {
+            property 'topolib.gui1165', System.getenv('TOPOLIB_GUI1165') ?: 'false'
+            property 'topolib.gui1165.network', System.getenv('TOPOLIB_GUI1165_NETWORK') ?: 'false'
+        }
+    }
+}
+
 sourceSets {
     main {
         java {
