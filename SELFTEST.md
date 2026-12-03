@@ -543,6 +543,36 @@ BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
 
 服务端骨架；命令/发现/GUI/网络尚未迁移。1.20.6 的元数据需要 `META-INF/neoforge.mods.toml`。
 
+## 1.21.4 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.21.4:runServer
+```
+
+NeoForge `21.4.161`，Minecraft 1.21.4，Java 21。实测 2026-12-03：
+
+```text
+[SELFTESTNEO1214] register_source   [OK]
+[SELFTESTNEO1214] register_sink     [OK]
+[SELFTESTNEO1214] connect           [OK]
+[SELFTESTNEO1214] sink_buffer=100   [OK]
+[SELFTESTNEO1214] nodes_after_settle=2 [OK]
+[SELFTESTNEO1214] reload            [OK]
+[SELFTESTNEO1214] nodes_after_reload=2 [OK]
+[SELFTESTNEO1214] command_stats=1   [OK]
+[SELFTESTNEO1214] failures=0
+[SELFTESTNEO1214] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.21.4-NeoForge-0.2.0-beta.3.jar
+202428 bytes
+```
+
+服务端骨架；发现/GUI/网络尚未迁移。
+
 ## 1.21.1 NeoForge
 
 ```text
