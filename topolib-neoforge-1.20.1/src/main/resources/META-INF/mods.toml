@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="Apache-2.0"
+issueTrackerURL="https://github.com/chencheng2488-del/BandyBus-Topolib/issues"
+
+[[mods]]
+modId="bandybus_topolib"
+version="${file.jarVersion}"
+displayName="BandyBus's Topolib"
+authors="BandyBus"
+description='''
+通用节点拓扑引擎。本模组不添加任何玩法内容，只为其他模组提供网络基础设施：
+节点与连接、连通性维护、资源结算、过滤与诊断。
+'''
+
+[[dependencies.bandybus_topolib]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.bandybus_topolib]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"

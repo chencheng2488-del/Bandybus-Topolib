@@ -1,0 +1,114 @@
+// topolib-forge-1.20.1 —— 1.20.1 Forge 加载器层：模组入口、服务端生命周期、命令。
+//
+// 这一层只做加载器相关的事：注册、事件订阅、命令。所有业务逻辑都在下面三层。
+
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+repositories {
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    enable {
+        neoForgeVersion = project.minecraft_version + '-' + project.neo_version
+    }
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+    mods {
+        bandybus_topolib {
+            sourceSet(sourceSets.main)
+        }
+    }
+    runs {
+        server {
+            server()
+            systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+        }
+        client {
+            client()
+        }
+    }
+}
+
+dependencies {
+    api project(':topolib-mc-1.20.1')
+}
+
+sourceSets {
+    main {
+        java.srcDirs += [
+                '../topolib-mc-1.20.1/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+    }
+}
+
+// Forge 的模块层只认带 mods.toml 的 jar，其余 jar 里的类在运行时不可见，
+// 实机表现为 NoClassDefFoundError: com/bandybus/topolib/mc/world/StorageResolver。
+// jarJar 对 Gradle 项目依赖不生效（产物里 0 个嵌套 jar），所以把底层各模块的 class
+// 直接并进这个 mod jar：玩家只需要装一个 jar。
+//
+// 注意：产物名带版本号（topolib-forge-1.20.1-0.1.0.jar）。早期无版本名时 build/libs 里会残留
+// 一个旧的 topolib-forge-1.20.1.jar，run 可能拿到错的产物 —— 排查时先看时间戳。
+tasks.named('jar', Jar) {
+    archiveFileName = "BandyBus_Topolib_1.20.1-NeoForge-${project.version}.jar"
+    from(project(':topolib-mc-1.20.1').sourceSets.main.output)
+    from(project(':topolib-core').sourceSets.main.output)
+    from(project(':topolib-api').sourceSets.main.output)
+    from(project(':topolib-graph').sourceSets.main.output)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// LegacyForge 的 reobfJar 是最终发布物，必须一起改名；只改 jar 会在 reobf 后被覆盖。
+tasks.matching { it.name == 'reobfJar' }.configureEach {
+    archiveFileName = "BandyBus_Topolib_1.20.1-NeoForge-${project.version}.jar"
+}
+
+// ---------------------------------------------------------------------------
+// 发布：mavenLocal（本地验证）与 JitPack（按 tag 构建，公开分发）
+//
+// topolib-forge-1.20.1 的 jar 已经把 graph/api/core/mc 的 class 并进去了，所以发布物
+// 只带这一个 jar，不把 project 依赖写进 POM——消费者不需要再拉内部模块。
+apply plugin: 'maven-publish'
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.bandybus.topolib'
+            artifactId = 'topolib-forge-1.20.1'
+            version = project.version
+            artifact tasks.named('jar')
+
+            pom {
+                name = 'Topolib Forge'
+                description = 'Node topology engine for Minecraft Forge mods.'
+                url = 'https://github.com/chencheng2488-del/Bandybus-Topolib'
+                licenses {
+                    license {
+                        name = 'Apache License 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'chencheng2488-del'
+                        name = 'BandyBus'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/chencheng2488-del/Bandybus-Topolib.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/chencheng2488-del/Bandybus-Topolib.git'
+                    url = 'https://github.com/chencheng2488-del/Bandybus-Topolib'
+                }
+            }
+        }
+    }
+}

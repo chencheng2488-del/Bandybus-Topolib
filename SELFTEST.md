@@ -454,6 +454,35 @@ screenshot_saved
 
 ![1.21.1 Fabric 过滤回包](docs/gui-filter-1.21.1-fabric.png)
 
+## 1.20.1 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.20.1:runServer
+```
+
+复用 Forge 1.20.1 适配层，NeoForge `47.1.106`。实测 2026-12-03：
+
+```text
+[SELFTESTNEO1201] register_source   [OK]
+[SELFTESTNEO1201] register_sink     [OK]
+[SELFTESTNEO1201] connect           [OK]
+[SELFTESTNEO1201] sink_buffer=100   [OK]
+[SELFTESTNEO1201] nodes_after_settle=2 [OK]
+[SELFTESTNEO1201] reload            [OK]
+[SELFTESTNEO1201] nodes_after_reload=2 [OK]
+[SELFTESTNEO1201] failures=0
+[SELFTESTNEO1201] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.20.1-NeoForge-0.2.0-beta.3.jar
+286183 bytes
+```
+
+客户端 GUI 尚未自动验收。
+
 ## 1.21.1 NeoForge
 
 ```text
