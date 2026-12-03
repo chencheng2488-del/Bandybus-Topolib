@@ -499,6 +499,7 @@ NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
 [SELFTESTNEO1204] nodes_after_settle=2 [OK]
 [SELFTESTNEO1204] reload            [OK]
 [SELFTESTNEO1204] nodes_after_reload=2 [OK]
+[SELFTESTNEO1204] command_stats=1    [OK]
 [SELFTESTNEO1204] failures=0
 [SELFTESTNEO1204] DONE
 ```
@@ -507,7 +508,7 @@ NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
 
 ```text
 BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
-198356 bytes
+201368 bytes
 ```
 
 这是服务端骨架；命令/发现/GUI/网络尚未迁移。
@@ -528,6 +529,7 @@ NeoForge `20.6.144`，Minecraft 1.20.6，Java 21。实测 2026-12-03：
 [SELFTESTNEO1206] nodes_after_settle=2 [OK]
 [SELFTESTNEO1206] reload            [OK]
 [SELFTESTNEO1206] nodes_after_reload=2 [OK]
+[SELFTESTNEO1206] command_stats=1    [OK]
 [SELFTESTNEO1206] failures=0
 [SELFTESTNEO1206] DONE
 ```
@@ -536,7 +538,7 @@ NeoForge `20.6.144`，Minecraft 1.20.6，Java 21。实测 2026-12-03：
 
 ```text
 BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
-199770 bytes
+202812 bytes
 ```
 
 服务端骨架；命令/发现/GUI/网络尚未迁移。1.20.6 的元数据需要 `META-INF/neoforge.mods.toml`。

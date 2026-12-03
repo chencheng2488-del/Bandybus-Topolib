@@ -35,7 +35,7 @@ build/libs/BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
   - `SavedData.save(CompoundTag, HolderLookup.Provider)`
   - `SavedData.Factory` 的 `(CompoundTag, Provider)` 反序列化
   - `ServerTickEvent.Post`
-- 配置固定值；命令、发现、GUI、网络未迁移
+- 配置固定值；`/topolib stats`、`/topolib validate` 只读命令已接入；发现、GUI、网络未迁移
 
 ## 注意
 

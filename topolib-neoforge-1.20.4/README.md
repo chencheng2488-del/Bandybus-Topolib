@@ -36,7 +36,7 @@ build/libs/BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
   - `NbtIo.readCompressed(InputStream, NbtAccounter)`
   - `SavedData.Factory`
 - 配置暂为固定值；尚未接 NeoForge config
-- 命令、发现、GUI、网络未迁移
+- `/topolib stats`、`/topolib validate` 只读命令已接入；发现、GUI、网络未迁移
 
 ## 注意
 

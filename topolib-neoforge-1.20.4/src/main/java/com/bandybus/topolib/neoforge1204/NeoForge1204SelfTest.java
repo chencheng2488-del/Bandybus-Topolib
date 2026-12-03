@@ -84,6 +84,14 @@ public final class NeoForge1204SelfTest {
         topology.saveTo(store, TopolibServer.SAVE_NAME);
         failures += check("reload", topology.loadFrom(store, TopolibServer.SAVE_NAME));
         failures += check("nodes_after_reload=" + topology.nodeCount(), topology.nodeCount() >= 2);
+        int commandResult;
+        try {
+            commandResult = level.getServer().getCommands().getDispatcher().execute(
+                    "topolib stats", level.getServer().createCommandSourceStack());
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            commandResult = 0;
+        }
+        failures += check("command_stats=" + commandResult, commandResult > 0);
         return failures;
     }
 
