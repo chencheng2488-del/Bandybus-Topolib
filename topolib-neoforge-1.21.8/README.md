@@ -36,7 +36,7 @@ build/libs/BandyBus_Topolib_1.21.8-NeoForge-0.2.0-beta.3.jar
   - `CompoundTag` getter 改为 Optional，新增 `getCompoundOrEmpty` / `getListOrEmpty`
   - NBT 数值类型改为 record 的 `value()`
 - 配置固定值
-- 发现代码已接入；真实放置验收、GUI、网络未迁移
+- 发现（合成放置事件）自测通过；真实玩家/GUI/网络未迁移
 
 ## 注意
 

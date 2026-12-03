@@ -13,6 +13,11 @@ import com.bandybus.topolib.core.DataStore;
 import com.bandybus.topolib.core.Topology;
 import com.bandybus.topolib.mc.storage.TopolibSavedData;
 import net.minecraft.core.BlockPos;
+import com.bandybus.topolib.neoforge1206.discovery.NodeBindings;
+import com.bandybus.topolib.neoforge1206.discovery.NodeDiscovery;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -27,6 +32,7 @@ public final class NeoForge1206SelfTest {
     private static final String PREFIX = "[SELFTESTNEO1206] ";
     private static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
     private static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
+    private static final TypeId UI_TYPE = TypeId.of("bandybus_topolib_test", "discovery");
     private static final ResourceKey KEY = ResourceKey.of("bandybus_topolib_test", "unit");
     private static final Map<BlockPos, TestStorage> STORAGES = new HashMap<>();
     private static int ticks;
@@ -91,6 +97,17 @@ public final class NeoForge1206SelfTest {
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
             commandResult = 0;
         }
+        if (TopolibApi.nodeTypes().get(UI_TYPE) == null) {
+            TopolibApi.registerNodeType(NodeType.builder(UI_TYPE, LocalizedText.literal("discovery test"))
+                    .roles(NodeRole.ACCEPT).build());
+        }
+        NodeBindings.bindBlock(Blocks.CHEST, UI_TYPE);
+        BlockPos chestPos = base.offset(4, 0, 1);
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        NodeDiscovery.onBlockPlace(new BlockEvent.EntityPlaceEvent(
+                BlockSnapshot.create(level.dimension(), level, chestPos),
+                Blocks.STONE.defaultBlockState(), null));
+        failures += check("discovery_place", topology.isRegistered(TopolibServer.posOf(level, chestPos)));
         failures += check("command_stats=" + commandResult, commandResult > 0);
         return failures;
     }
