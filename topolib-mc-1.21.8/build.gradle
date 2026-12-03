@@ -1,0 +1,41 @@
+// topolib-mc-1.20.1 —— Minecraft 适配层：类型转换、世界访问、存档实现。
+//
+// 这是第一个接触 Minecraft 的模块。它不依赖任何加载器（Forge / Fabric），
+// 所以同一份代码可以被不同加载器共用；加载器相关的代码在 topolib-forge-1.20.1 等模块里。
+
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+}
+
+// Minecraft 1.20.1 运行在 Java 17 上，适配层跟随它，而不是核心三层的 Java 8。
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    enable {
+        forgeVersion = project.minecraft_version + '-' + project.forge_version
+    }
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+}
+
+dependencies {
+    api project(':topolib-core')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+// legacyforge 把 Minecraft 放在 compileOnly 上，测试类路径默认不会继承它。
+// 适配层的测试要直接构造 CompoundTag / Component，所以显式把主源码的类路径接过去。
+sourceSets {
+    test {
+        compileClasspath += main.compileClasspath
+        runtimeClasspath += main.runtimeClasspath
+    }
+}
