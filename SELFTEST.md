@@ -633,6 +633,36 @@ BandyBus_Topolib_1.21.11-NeoForge-0.2.0-beta.3.jar
 
 服务端骨架；`ResourceLocation` 已改为 `Identifier`，`SavedData` 使用 Codec；发现/GUI/网络尚未迁移。
 
+## 26.1.2 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.1.2:runServer
+```
+
+NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-03：
+
+```text
+[SELFTESTNEO2612] register_source   [OK]
+[SELFTESTNEO2612] register_sink     [OK]
+[SELFTESTNEO2612] connect           [OK]
+[SELFTESTNEO2612] sink_buffer=100   [OK]
+[SELFTESTNEO2612] nodes_after_settle=2 [OK]
+[SELFTESTNEO2612] reload            [OK]
+[SELFTESTNEO2612] nodes_after_reload=2 [OK]
+[SELFTESTNEO2612] command_stats=1   [OK]
+[SELFTESTNEO2612] failures=0
+[SELFTESTNEO2612] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
+203325 bytes
+```
+
+服务端骨架；`SavedDataType` 的 id 改成 `Identifier`；发现/GUI/网络尚未迁移。
+
 ## 1.21.1 NeoForge
 
 ```text
