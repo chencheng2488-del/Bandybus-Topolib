@@ -663,6 +663,55 @@ BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
 
 服务端骨架；`SavedDataType` 的 id 改成 `Identifier`；发现/GUI/网络尚未迁移。
 
+## 26.2 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.2:runServer
+```
+
+NeoForge `26.2.0.95`，Minecraft 26.2，Java 25：
+
+```text
+[SELFTESTNEO262] register_source   [OK]
+[SELFTESTNEO262] register_sink     [OK]
+[SELFTESTNEO262] connect           [OK]
+[SELFTESTNEO262] sink_buffer=100   [OK]
+[SELFTESTNEO262] nodes_after_settle=2 [OK]
+[SELFTESTNEO262] reload            [OK]
+[SELFTESTNEO262] nodes_after_reload=2 [OK]
+[SELFTESTNEO262] command_stats=1   [OK]
+[SELFTESTNEO262] failures=0
+```
+
+## 26.3 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.3:runServer
+```
+
+NeoForge `26.3.0.119`，Minecraft 26.3，Java 25：
+
+```text
+[SELFTESTNEO263] register_source   [OK]
+[SELFTESTNEO263] register_sink     [OK]
+[SELFTESTNEO263] connect           [OK]
+[SELFTESTNEO263] sink_buffer=100   [OK]
+[SELFTESTNEO263] nodes_after_settle=2 [OK]
+[SELFTESTNEO263] reload            [OK]
+[SELFTESTNEO263] nodes_after_reload=2 [OK]
+[SELFTESTNEO263] command_stats=1   [OK]
+[SELFTESTNEO263] failures=0
+```
+
+产物：
+
+```text
+BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   203282 bytes
+BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar   203282 bytes
+```
+
+两个版本都是服务端骨架；发现/GUI/网络尚未迁移。
+
 ## 1.21.1 NeoForge
 
 ```text

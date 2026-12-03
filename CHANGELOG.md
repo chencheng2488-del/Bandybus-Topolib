@@ -51,6 +51,7 @@
 - NeoForge 1.21.8 服务端骨架：Codec SavedData；加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移。
 - NeoForge 1.21.11 服务端骨架：Identifier 命名、Codec SavedData、命令 stats；加载/存档/重载自测通过；发现/GUI/网络未迁移。
 - NeoForge 26.1.2 服务端骨架：Identifier SavedDataType、命令 stats；加载/存档/重载自测通过；发现/GUI/网络未迁移。
+- NeoForge 26.2/26.3 服务端骨架：加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移。
 - Forge 1.6.4：RFG 不支持，旧 ForgeGradle 1.2 工具链待修。
 - Fabric 1.19.2 适配器：服务端/存档/发现/命令/自测 + GUI/网络真实客户端回包；链接器真实消费者未验收。
 - Fabric 1.18.2 适配器：服务端/存档/发现/命令/自测 + GUI/网络真实客户端回包；链接器真实消费者未验收。
