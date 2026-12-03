@@ -1,6 +1,10 @@
 package com.bandybus.topolib.forge;
 
+import com.bandybus.topolib.api.LocalizedText;
 import com.bandybus.topolib.api.NodePos;
+import com.bandybus.topolib.api.NodeRole;
+import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.forge.menu.EndpointMenu;
 import com.bandybus.topolib.api.NodeSettings;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.core.Diagnostic;
@@ -14,6 +18,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraftforge.network.NetworkHooks;
 
 import java.util.List;
 import java.util.Set;
@@ -25,7 +32,7 @@ import java.util.Set;
  * "哪一段堵了、哪个端点断了"，而不是"能不能传"。凡是在界面上能点的操作，
  * 这里都留一个等价入口——没有界面也能排障。</p>
  *
- * <p><b>未验证</b>：编译通过，运行时行为需要实机验证。</p>
+ * <p>已在 NeoForge 1.20.1 实机验证：`/topolib test` 可登记测试节点并打开界面。</p>
  */
 public final class TopolibCommand {
 
@@ -114,7 +121,28 @@ public final class TopolibCommand {
                                         .executes(context -> setRate(
                                                 context.getSource(),
                                                 BlockPosArgument.getLoadedBlockPos(context, "pos"),
-                                                IntegerArgumentType.getInteger(context, "rate")))))));
+                                                IntegerArgumentType.getInteger(context, "rate"))))))
+                .then(Commands.literal("test")
+                        .executes(context -> test(context.getSource()))));
+    }
+
+    private static int test(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        TypeId id = TypeId.of("bandybus_topolib_test", "ui");
+        if (TopolibApi.nodeTypes().get(id) == null) {
+            TopolibApi.registerNodeType(NodeType.builder(id, LocalizedText.literal("Topolib UI test"))
+                    .roles(NodeRole.OFFER)
+                    .build());
+        }
+        BlockPos pos = player.blockPosition();
+        TopolibServer.topology(source.getServer()).register(
+                TopolibServer.posOf(source.getLevel(), pos),
+                TopolibApi.nodeTypes().require(id), player.getUUID());
+        NetworkHooks.openScreen(player, new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new EndpointMenu(containerId, inventory, pos),
+                Component.translatable("topolib.screen.title")),
+                buffer -> buffer.writeBlockPos(pos));
+        return 1;
     }
 
     private static int inspect(CommandSourceStack source, BlockPos pos) {

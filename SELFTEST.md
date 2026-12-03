@@ -478,10 +478,10 @@ TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.20.1:runServer
 
 ```text
 BandyBus_Topolib_1.20.1-NeoForge-0.2.0-beta.3.jar
-286183 bytes
+289473 bytes
 ```
 
-客户端 GUI 尚未自动验收。
+客户端 GUI 已自动验收（`TOPOLIB_QUICKPLAY=1 TOPOLIB_GUI1201=true`）：`/topolib test` 打开 `EndpointScreen`，截图 `docs/gui-filter-1.20.1-neoforge.png`。过滤回包尚未在该适配器验收。
 
 ## 1.21.1 NeoForge
 

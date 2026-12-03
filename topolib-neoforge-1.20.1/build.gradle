@@ -32,6 +32,13 @@ legacyForge {
         }
         client {
             client()
+            systemProperty 'topolib.gui1201', System.getenv('TOPOLIB_GUI1201') ?: 'false'
+            if (System.getenv('TOPOLIB_QUICKPLAY')) {
+                programArguments.addAll('--quickPlayMultiplayer', '127.0.0.1:25566')
+            }
+            if (System.getenv('TOPOLIB_GUI1201')) {
+                jvmArguments.addAll('-Dhttp.proxyHost=127.0.0.1', '-Dhttp.proxyPort=1', '-Dhttps.proxyHost=127.0.0.1', '-Dhttps.proxyPort=1', '-Dhttp.nonProxyHosts=127.0.0.1|localhost')
+            }
         }
     }
 }
