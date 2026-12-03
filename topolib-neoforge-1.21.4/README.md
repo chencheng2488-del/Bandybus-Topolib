@@ -33,7 +33,7 @@ build/libs/BandyBus_Topolib_1.21.4-NeoForge-0.2.0-beta.3.jar
 - NeoForge 生命周期、存档、重载、只读命令、自测
 - 复用 `mc-1.20.6` 的 SavedData/命令代码；1.21.4 编译通过
 - 配置固定值
-- 发现、GUI、网络未迁移
+- 发现代码已接入；真实放置验收、GUI、网络未迁移
 
 ## 注意
 

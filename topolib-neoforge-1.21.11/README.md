@@ -36,7 +36,7 @@ build/libs/BandyBus_Topolib_1.21.11-NeoForge-0.2.0-beta.3.jar
   - `ResourceKey.location()` → `identifier()`
   - `Level.getRespawnData()` 取出生点
 - 配置固定值
-- 发现、GUI、网络未迁移
+- 发现代码已接入；真实放置验收、GUI、网络未迁移
 
 ## 注意
 

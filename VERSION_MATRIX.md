@@ -44,11 +44,11 @@
 |---|---|---|---|
 | 1.20.1 | NeoForge | ✅ | 复用 Forge 1.20.1 层；服务端/存档/重载自测 + 真实客户端 GUI/命令打开；过滤回包/消费者未验收 |
 | 1.20.4 | NeoForge | 🟡 | NeoForge 20.4.253：加载/存档/重载/命令 stats + 发现代码；真实放置/GUI/网络未验收 |
-| 1.20.6 | NeoForge | 🟡 | NeoForge 20.6.144：加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移 |
+| 1.20.6 | NeoForge | 🟡 | NeoForge 20.6.144：加载/存档/重载/命令 + 发现代码；真实放置/GUI/网络未验收 |
 | 1.21.1 | NeoForge | ✅ | 服务端/存档/发现/命令/自测/payload/GUI/链接器；真实回包已验证，消费者待接 |
-| 1.21.4 | NeoForge | 🟡 | NeoForge 21.4.161 服务端骨架：加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移 |
-| 1.21.8 | NeoForge | 🟡 | NeoForge 21.8.57 服务端骨架：Codec SavedData、命令 stats、存档/重载自测通过；发现/GUI/网络未迁移 |
-| 1.21.11 | NeoForge | 🟡 | NeoForge 21.11.48 服务端骨架：Identifier 命名、Codec SavedData、命令 stats、自测通过；发现/GUI/网络未迁移 |
+| 1.21.4 | NeoForge | 🟡 | NeoForge 21.4.161：加载/存档/重载/命令 + 发现代码；真实放置/GUI/网络未验收 |
+| 1.21.8 | NeoForge | 🟡 | NeoForge 21.8.57：Codec SavedData、命令 + 发现代码；真实放置/GUI/网络未验收 |
+| 1.21.11 | NeoForge | 🟡 | NeoForge 21.11.48：Identifier、Codec SavedData、命令 + 发现代码；真实放置/GUI/网络未验收 |
 | 1.21.3+ / 26.x | NeoForge | ☐ | 版本、映射、数据组件需重新确认，不提前建目录 |
 
 ## 当前开发顺序
