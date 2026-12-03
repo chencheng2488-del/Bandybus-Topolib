@@ -46,12 +46,11 @@ public final class FabricLinkerItem extends Item {
             message(player, "这里不是已登记节点");
             return ActionResult.FAIL;
         }
-        UUID id = player.getUuid();
         if (player.isSneaking()) {
-            boolean had = SELECTIONS.remove(id) != null;
-            message(player, had ? "已取消选择" : "没有选择");
+            FabricNetwork.sendOpen(player, clicked);
             return ActionResult.SUCCESS;
         }
+        UUID id = player.getUuid();
         NodePos first = SELECTIONS.get(id);
         if (first == null) {
             SELECTIONS.put(id, pos);

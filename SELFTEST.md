@@ -278,7 +278,7 @@ screenshot_saved
 
 链接器真实鼠标/消费者链路尚未验收。
 
-## 1.16.5 Fabric（服务端线）
+## 1.16.5 Fabric
 
 ```text
 TOPOLIB_SELFTEST=true ./gradlew runServer
@@ -300,10 +300,10 @@ TOPOLIB_SELFTEST=true ./gradlew runServer
 
 ```text
 BandyBus_Topolib_1.16.5-Fabric-0.2.0-beta.3.jar
-202284 bytes
+228804 bytes
 ```
 
-发现/GUI/网络/链接器尚未迁移；这是服务端线。
+真实客户端已连接独立服务器，`/topolib test` 打开节点界面，写入过滤后回包 `deny=bandybus_topolib_test:ui`，截图 `docs/gui-filter-1.16.5-fabric.png`。链接器真实鼠标操作尚未验收。
 
 ## 1.18.2 Fabric
 

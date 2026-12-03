@@ -20,6 +20,7 @@ public final class TopolibFabricMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(TopolibFabricServer::onServerStopping);
         FabricNodeDiscovery.register();
         FabricItems.register();
+        FabricNetwork.registerServer();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TopolibFabricServer.onServerTick(server);
             FabricNodeDiscovery.tick();

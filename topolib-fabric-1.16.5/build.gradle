@@ -47,5 +47,9 @@ loom {
             server()
             property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
         }
+        client {
+            client()
+            property 'topolib.gui1165', System.getenv('TOPOLIB_GUI1165') ?: 'false'
+        }
     }
 }

@@ -1,8 +1,15 @@
 package com.bandybus.topolib.fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import com.bandybus.topolib.api.LocalizedText;
+import com.bandybus.topolib.api.NodeType;
+import com.bandybus.topolib.api.NodeRole;
+import com.bandybus.topolib.api.TypeId;
 import net.minecraft.text.LiteralText;
 
 /** Fabric 1.16.5 /topolib 诊断命令。 */
@@ -13,7 +20,42 @@ public final class FabricTopolibCommand {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("topolib")
-                .executes(context -> status(context.getSource())));
+                .executes(context -> status(context.getSource()))
+                .then(CommandManager.literal("test")
+                        .executes(context -> test(context.getSource()))));
+    }
+
+    private static int test(ServerCommandSource source) {
+        try {
+            return test0(source);
+        } catch (Throwable throwable) {
+            TopolibFabricMod.LOGGER.error("test command failed", throwable);
+            source.sendError(new LiteralText("test failed: " + throwable));
+            return 0;
+        }
+    }
+
+    private static int test0(ServerCommandSource source) {
+        ServerPlayerEntity player;
+        try {
+            player = source.getPlayer();
+        } catch (CommandSyntaxException exception) {
+            source.sendError(new LiteralText("需要玩家执行"));
+            return 0;
+        }
+        TypeId id = TypeId.of("bandybus_topolib_test", "ui");
+        if (TopolibFabricApi.nodeTypes().get(id) == null) {
+            TopolibFabricApi.registerNodeType(NodeType.builder(id, LocalizedText.literal("Topolib UI test"))
+                    .roles(NodeRole.OFFER)
+                    .build());
+        }
+        BlockPos pos = player.getBlockPos();
+        com.bandybus.topolib.api.NodePos node = TopolibFabricServer.posOf(player.getServerWorld(), pos);
+        TopolibFabricServer.topology(player.getServer()).register(node,
+                TopolibFabricApi.nodeTypes().require(id), player.getUuid());
+        FabricNetwork.sendOpen(player, pos);
+        source.sendFeedback(new LiteralText("test node: " + pos), false);
+        return 1;
     }
 
     private static int status(ServerCommandSource source) {
