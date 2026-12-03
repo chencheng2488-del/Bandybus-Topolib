@@ -499,7 +499,8 @@ NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
 [SELFTESTNEO1204] nodes_after_settle=2 [OK]
 [SELFTESTNEO1204] reload            [OK]
 [SELFTESTNEO1204] nodes_after_reload=2 [OK]
-[SELFTESTNEO1204] command_stats=1    [OK]
+[SELFTESTNEO1204] discovery_place  [OK]
+[SELFTESTNEO1204] command_stats=1   [OK]
 [SELFTESTNEO1204] failures=0
 [SELFTESTNEO1204] DONE
 ```
