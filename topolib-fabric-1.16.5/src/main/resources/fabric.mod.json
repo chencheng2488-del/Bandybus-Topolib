@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "bandybus_topolib",
+  "version": "0.2.0-beta.3",
+  "name": "BandyBus's Topolib",
+  "description": "Node topology engine for Minecraft Fabric 1.16.5.",
+  "authors": ["BandyBus"],
+  "license": "Apache-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.bandybus.topolib.fabric.TopolibFabricMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.24",
+    "minecraft": "~1.16.5",
+    "java": ">=8",
+    "fabric": "*"
+  }
+}

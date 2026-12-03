@@ -278,6 +278,33 @@ screenshot_saved
 
 链接器真实鼠标/消费者链路尚未验收。
 
+## 1.16.5 Fabric（服务端线）
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew runServer
+```
+
+实测 2026-12-03，Yarn `1.16.5+build.10`、Fabric Loader 0.14.24、Fabric API 0.42.0+1.16：
+
+```text
+[SELFTESTFABRIC1165] register_source   [OK]
+[SELFTESTFABRIC1165] register_sink     [OK]
+[SELFTESTFABRIC1165] connect           [OK]
+[SELFTESTFABRIC1165] sink_buffer=100   [OK]
+[SELFTESTFABRIC1165] nodes_after_settle=2 [OK]
+[SELFTESTFABRIC1165] failures=0
+[SELFTESTFABRIC1165] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.16.5-Fabric-0.2.0-beta.3.jar
+202284 bytes
+```
+
+发现/GUI/网络/链接器尚未迁移；这是服务端线。
+
 ## 1.18.2 Fabric
 
 ```text
