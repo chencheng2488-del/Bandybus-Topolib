@@ -1,10 +1,10 @@
 # BandyBus's Topolib
 
-![Topolib cover](docs/topolib-cover.png)
+![Topolib cover](docs/cover.png)
 
 > 通用节点拓扑引擎 · 一个**库模组**，不是一个内容模组
 
-**它不添加方块、物品、配方、生物或玩法。** 它为别的模组提供"网络"这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。
+**它不添加独立玩法内容。** 它为别的模组提供“网络”这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。部分适配器会注册一个调试用链接器；以对应版本的 `ADAPTERS.md` / `SELFTEST.md` 为准。
 
 > **要给自己的模组接这个库？先读 [USAGE.md](USAGE.md)。**
 > **公共 API 范围与冻结策略？看 [API.md](API.md)。**
@@ -31,19 +31,18 @@
 
 ## 玩家视角
 
-单独安装本模组时，玩家**看不到任何内容**。它的用途是被其他模组依赖。
+单独安装本模组通常**没有独立玩法**。它的用途是被其他模组依赖；部分适配器会额外提供调试用链接器和 `/topolib` 命令。
 
-但它并不是完全隐形的——消费者模组能启用它提供的这些可见能力：
+已实现版本可能提供这些可见能力：
 
 | 可见部分 | 说明 |
 |---|---|
-| **网络连线** | 显式连接一种颜色、自动扫描出的连接另一种颜色 |
-| **范围框** | 按真实的 reach / offset 绘制，不是画一个固定半径 |
-| **通用界面** | 状态 / 连接 / 过滤 / 设置页，消费者只提供底图与文案 |
-| **命令** | `/topolib inspect`、`network list`、`validate`、`stats` |
-| **诊断** | 孤立节点、断掉的端点、满缓冲、堵塞边、环路、等级不匹配 |
+| **节点界面** | 状态、网络、缓冲、连接和过滤设置 |
+| **链接器** | 右键节点 A，再右键节点 B，连接或断开 |
+| **命令** | `/topolib status`、`/topolib test` |
+| **诊断** | 节点数、网络数，以及各适配器已实现的检查项 |
 
-对公共服务器管理员尤其有用：它回答的是"我这堆网络哪里坏了、哪里堵了"，而不只是"能不能传"。
+界面、网络包和链接器的完整度按版本不同；以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 和 [SELFTEST.md](SELFTEST.md) 为准。
 
 ---
 
@@ -71,6 +70,29 @@
 
 ---
 
+## 节点与方块绑定
+
+注册 `NodeType` 只声明“世界上存在这种节点”，并不会自动把某个方块变成节点。还需要声明方块/方块实体到 `TypeId` 的绑定规则：
+
+```java
+NodeRegistration.of(MANA_JAR)
+        .resource(MANA)
+        .linkRule(LinkRule.inbound(MANA_CABLE))
+        .bindBlockEntity(ManaJarTile.class)
+        .register();
+```
+
+也支持：
+
+- `bindBlock(Block)`：没有方块实体的方块
+- `bindResolver(...)`：自定义判定，例如按注册名或接口匹配
+
+绑定后，发现层会在区块加载、方块放置、方块拆除时维护节点集合；方块本身不需要继承 Topolib 的类。跨模组绑定时要给可选模组做存在性判断，避免直接加载缺失的类。
+
+Forge 1.7.10 目前只有手动 `topology.register`，尚未迁移发现/绑定层。
+
+---
+
 ## 技术形状
 
 分成四层，**前三层不含一行 Minecraft 代码**：
@@ -94,57 +116,54 @@
 
 ## 开发状态
 
-**0.2.0-beta.3，实验阶段。** 核心、Forge 1.20.1、Fabric 1.20.1 和 NeoForge 1.21.1 已可用；
-Forge 1.12.2 有真实 Botania 容器消费者；Forge 1.16.5/1.18.2/1.19.2 与 Fabric 1.21.1 已有服务端线。
+**0.2.0-beta.3，beta 阶段。**
+
+- 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.21.1
+- 服务端线：Forge 1.7.10（存档、命令、自测；发现/GUI/网络/链接器未迁移）
+- 未完成：Forge 1.6.4、Forge 1.21.1、Fabric 1.16.5、其余 NeoForge LTS / 26.x
+- 多资源网络：未实现（一网一资源）
+
+Forge 1.18.2 / 1.19.2 已经补齐 GUI/网络并完成真实客户端回包；Forge 1.7.10 的 jar 尚未进入 GitHub Release。具体状态以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准。
+
 结算使用**严格节点本地缓冲 + 边**模型（容器是外部端点，网络缓冲只用于无线）。
 
 | 部分 | 状态 |
 |---|---|
 | 图内核 / 结算 / 扫描 / 诊断 / 持久化 | 已实现，核心测试覆盖 |
-| Forge 1.20.1 | 完整：注册、发现、存档、链接器、GUI、命令、配置、Ars 消费者 |
 | Forge 1.12.2 | 完整：独立工程、GUI/网络、Botania 真实容器消费者 |
-| Forge 1.16.5 | 完整代码；服务端自测 + 真实客户端 /topolib test / SetFilter 回包已验证 |
-| Forge 1.18.2 / 1.19.2 | 服务端/存档/命令/自测；发现/GUI/网络未迁移 |
+| Forge 1.16.5 | 完整代码 + 真实客户端回包 |
+| Forge 1.18.2 / 1.19.2 | 完整代码 + 真实客户端 GUI/SetFilter 回包 |
+| Forge 1.20.1 | 参考实现：注册、发现、存档、链接器、GUI、命令、配置、Ars 消费者 |
+| Fabric 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 | 完整线；真实客户端回包已验证 |
 | NeoForge 1.21.1 | 完整代码 + 真实客户端回包；消费者待接 |
-| Fabric 1.20.1 | 完整代码 + 真实客户端回包 |
-| Fabric 1.21.1 | 服务端/存档/发现/命令/链接器/payload/GUI；真实客户端回包已验证 |
-| 1.7.10 / 1.6.4 / 26.x | 未开始 |
+| Forge 1.7.10 | 服务端线：存档/命令/自测通过 |
+| Forge 1.6.4 / Forge 1.21.1 / Fabric 1.16.5 / NeoForge LTS | 未完成 |
 | 多资源网络 | 未实现（一网一资源） |
 
-接入手册：[USAGE.md](USAGE.md)；版本清单：[VERSION_MATRIX.md](VERSION_MATRIX.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)。
+接入手册：[USAGE.md](USAGE.md)；版本清单：[VERSION_MATRIX.md](VERSION_MATRIX.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)；百科介绍：[docs/MOD_INTRO_zh_CN.md](docs/MOD_INTRO_zh_CN.md)。
 
 ---
 
 ## 依赖方式（开发者）
 
-**JitPack**（按 tag 构建，公开可用）：
+目前**没有承诺稳定的 Maven / JitPack 坐标**。推荐按目标版本使用 GitHub Release 里的适配器 jar，或从源码构建。
 
-```groovy
-repositories {
-    maven { url = "https://jitpack.io" }
-}
+```text
+GitHub Release:
+https://github.com/chencheng2488-del/Bandybus-Topolib/releases
 
-dependencies {
-    // 仅编译可见；运行期由玩家安装 topolib-forge jar
-    compileOnly "com.github.chencheng2488-del:Bandybus-Topolib:v0.2.0-beta.3"
-}
+源码构建（以 Forge 1.20.1 为例）:
+./gradlew :topolib-forge-1.20.1:build
 ```
 
-**mavenLocal**（本地调试 / 自己打 jarJar 时）：
-
-```bash
-./gradlew :topolib-forge:publishToMavenLocal
-```
+开发期可以把对应版本的 jar 放入 `libs/`：
 
 ```groovy
 dependencies {
-    compileOnly "com.bandybus.topolib:topolib-forge:0.1.0"
+    // 仅编译可见；运行期由玩家/整合包安装 Topolib
+    compileOnly files("libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.3.jar")
 }
 ```
-
-> 目前只发布自包含的 `topolib-forge`：graph/api/core/mc 的 class 已经并进这个 jar，
-> 不需要单独依赖 `topolib-api`。alpha 阶段请让玩家直接安装 jar；
-> `jarJar` 的版本区间等 0.1.0 稳定发布后再启用。
 
 在 `mods.toml` 里声明为**软依赖**：
 
@@ -152,31 +171,28 @@ dependencies {
 [[dependencies.yourmodid]]
     modId = "bandybus_topolib"
     mandatory = false
-    versionRange = "[<version>,<next-major>)"
+    versionRange = "[0.2.0,0.3.0)"
     ordering = "AFTER"
     side = "BOTH"
 ```
+
+> 各版本适配器是自包含 jar：`graph/api/core/mc` 的 class 已经并进适配器 jar，不需要单独依赖 `topolib-api`。当前 release 资产可能落后于源码（尤其 1.7.10 和 Forge 1.18.2/1.19.2 的最新 GUI 补丁），以对应版本的构建结果为准。
 
 ---
 
 ## 兼容矩阵
 
-| Minecraft | 加载器 | 状态 |
-|---|---|---|
-| 1.12.2 | Forge | ✅ 可用；Botania 消费者已验证 |
-| 1.16.5 | Forge | ✅ 服务端/自测/真实客户端 GUI + SetFilter 回包已验证 |
-| 1.18.2 | Forge | 🟡 服务端/存档/命令/自测；表现层未做 |
-| 1.19.2 | Forge | 🟡 服务端/存档/命令/自测；表现层未做 |
-| 1.20.1 | Forge | ✅ 参考实现；Ars 消费者已验证 |
-| 1.20.1 | Fabric | ✅ 真实客户端回包已验证 |
-| 1.21.1 | NeoForge | ✅ 真实客户端回包已验证；消费者待接 |
-| 1.21.1 | Fabric | ✅ 真实客户端回包已验证 |
-| 1.19.2 | Fabric | ✅ 服务端/存档/命令 + 真实客户端 GUI/网络回包 |
-| 1.18.2 | Fabric | ✅ 服务端/存档/命令 + 真实客户端 GUI/网络回包 |
-| 1.7.10 / 1.6.4 | Forge | ⬜ 未开始 |
-| 26.x | NeoForge/Fabric | ⬜ 待确认 |
+| 加载器 | 已完整支持 | 部分支持 | 未完成 |
+|---|---|---|---|
+| Forge | 1.12.2、1.16.5、1.18.2、1.19.2、1.20.1 | 1.7.10（服务端线） | 1.6.4、1.21.1 |
+| Fabric | 1.18.2、1.19.2、1.20.1、1.21.1 | — | 1.16.5 |
+| NeoForge | 1.21.1 | — | 其余 LTS / 26.x |
 
-核心三层（graph / api / core）本身是 Java 8 字节码，可覆盖从 1.7.10 到最新版本；限制在**适配层**——每个 MC 世代需要一份 `topolib-mc`。上表只列当前实际存在的适配器，不代表远期能力承诺。
+- ✅「完整支持」：构建、服务端自测和真实客户端/网络验证通过；
+- 🟡「部分支持」：只有服务端线，GUI/网络/链接器未迁移；
+- 详细证据、已知缺口和逐版本状态见 [VERSION_MATRIX.md](VERSION_MATRIX.md)。
+
+核心三层（graph / api / core）本身是 Java 8 字节码；限制在**适配层**——每个 MC 世代需要一份 `topolib-mc`。上表只列当前实际存在的适配器，不代表远期能力承诺。
 
 ---
 
@@ -188,7 +204,7 @@ dependencies {
 
 ## English
 
-**BandyBus's Topolib** is a general-purpose node topology engine for Minecraft mods. It is a **library**, not a content mod — it adds no blocks, items, recipes or gameplay.
+**BandyBus's Topolib** is a general-purpose node topology engine for Minecraft mods. It is a **library**, not a content mod — it adds no independent gameplay (some adapters register a debug linker only).
 
 It provides what every "network" in a mod needs underneath: nodes and links, incremental connectivity, fair resource distribution, filtering, auto-discovery, a generic UI, and diagnostics that answer *"which part of my network is broken or saturated"* rather than just *"can it transfer"*.
 
@@ -201,6 +217,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Core, Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.1, Forge 1.19.2, Forge 1.18.2, Forge 1.16.5, Forge 1.12.2 and NeoForge 1.21.1 adapters exist. The first real consumer (an Ars Nouveau add-on) runs the full node → link → transfer → scan → save → GUI path. Per-node-buffer settlement is implemented (see [ADAPTERS.md](ADAPTERS.md) for the current matrix). See [USAGE.md](USAGE.md) for the integration guide, [API.md](API.md) for the frozen API, and [DESIGN.md](DESIGN.md) for the design.
+**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.21.1; Forge 1.7.10 is server-only; Forge 1.6.4 / 1.21.1, Fabric 1.16.5 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
 
 Licensed under Apache License 2.0.
