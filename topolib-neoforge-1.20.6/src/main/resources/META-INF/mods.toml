@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="bandybus_topolib"
+version="0.2.0-beta.3"
+displayName="BandyBus's Topolib"
+authors="BandyBus"
+description='''Node topology library for NeoForge 1.20.6.'''
+
+[[dependencies.bandybus_topolib]]
+modId="neoforge"
+type="required"
+versionRange="[20.6.144,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bandybus_topolib]]
+modId="minecraft"
+type="required"
+versionRange="[1.20.6,1.20.7)"
+ordering="NONE"
+side="BOTH"
