@@ -35,7 +35,7 @@ build/libs/BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
   - `SavedDataType` 的 id 从 String 改为 `Identifier`
   - 复用 1.21.11 的 NBT / Codec / Identifier 适配
 - 配置固定值
-- 发现、GUI、网络未迁移
+- 发现（合成放置）自测通过；真实玩家/GUI/网络未迁移
 
 ## 注意
 

@@ -650,6 +650,7 @@ NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-03：
 [SELFTESTNEO2612] nodes_after_settle=2 [OK]
 [SELFTESTNEO2612] reload            [OK]
 [SELFTESTNEO2612] nodes_after_reload=2 [OK]
+[SELFTESTNEO2612] discovery_place  [OK]
 [SELFTESTNEO2612] command_stats=1   [OK]
 [SELFTESTNEO2612] failures=0
 [SELFTESTNEO2612] DONE
@@ -659,10 +660,10 @@ NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-03：
 
 ```text
 BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
-203325 bytes
+210544 bytes
 ```
 
-服务端骨架；`SavedDataType` 的 id 改成 `Identifier`；发现/GUI/网络尚未迁移。
+服务端骨架；`SavedDataType` 的 id 改成 `Identifier`；发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
 
 ## 26.2 NeoForge
 
@@ -680,9 +681,18 @@ NeoForge `26.2.0.95`，Minecraft 26.2，Java 25：
 [SELFTESTNEO262] nodes_after_settle=2 [OK]
 [SELFTESTNEO262] reload            [OK]
 [SELFTESTNEO262] nodes_after_reload=2 [OK]
+[SELFTESTNEO262] discovery_place  [OK]
 [SELFTESTNEO262] command_stats=1   [OK]
 [SELFTESTNEO262] failures=0
 ```
+
+产物：
+
+```text
+BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   210490 bytes
+```
+
+发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
 
 ## 26.3 NeoForge
 
@@ -700,6 +710,7 @@ NeoForge `26.3.0.119`，Minecraft 26.3，Java 25：
 [SELFTESTNEO263] nodes_after_settle=2 [OK]
 [SELFTESTNEO263] reload            [OK]
 [SELFTESTNEO263] nodes_after_reload=2 [OK]
+[SELFTESTNEO263] discovery_place  [OK]
 [SELFTESTNEO263] command_stats=1   [OK]
 [SELFTESTNEO263] failures=0
 ```
@@ -707,11 +718,11 @@ NeoForge `26.3.0.119`，Minecraft 26.3，Java 25：
 产物：
 
 ```text
-BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   203282 bytes
-BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar   203282 bytes
+BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   210490 bytes
+BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar   210493 bytes
 ```
 
-两个版本都是服务端骨架；发现/GUI/网络尚未迁移。
+26.2/26.3 的发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
 
 ## 1.21.1 NeoForge
 

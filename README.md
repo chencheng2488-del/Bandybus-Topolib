@@ -141,9 +141,9 @@ Forge 1.18.2 / 1.19.2 已经补齐 GUI/网络并完成真实客户端回包；Fo
 | NeoForge 1.21.4 | 加载/存档/重载/命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | NeoForge 1.21.8 | Codec SavedData、命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | NeoForge 1.21.11 | Identifier + Codec SavedData、命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
-| NeoForge 26.1.2 | 服务端骨架：加载/存档/重载/命令 stats；发现/GUI/网络未迁移 |
-| NeoForge 26.2 | 服务端骨架：加载/存档/重载/命令 stats；发现/GUI/网络未迁移 |
-| NeoForge 26.3 | 服务端骨架：加载/存档/重载/命令 stats；发现/GUI/网络未迁移 |
+| NeoForge 26.1.2 | 命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
+| NeoForge 26.2 | 命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
+| NeoForge 26.3 | 命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | NeoForge 1.21.1 | 完整代码 + 真实客户端回包；消费者待接 |
 | Forge 1.7.10 | 服务端线：存档/命令/自测通过 |
 | Forge 1.6.4 / Forge 1.21.1 / NeoForge LTS | 未完成 |

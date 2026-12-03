@@ -33,4 +33,4 @@ build/libs/BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar
 - NeoForge 生命周期、Identifier SavedDataType、存档重载、只读命令、自测
 - 复用 `mc-26.1.2`
 - 配置固定值
-- 发现、GUI、网络未迁移
+- 发现（合成放置）自测通过；真实玩家/GUI/网络未迁移

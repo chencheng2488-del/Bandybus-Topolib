@@ -49,9 +49,9 @@
 | 1.21.4 | NeoForge | 🟡 | NeoForge 21.4.161：加载/存档/重载/命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | 1.21.8 | NeoForge | 🟡 | NeoForge 21.8.57：Codec SavedData、命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | 1.21.11 | NeoForge | 🟡 | NeoForge 21.11.48：Identifier、Codec SavedData、命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
-| 26.1.2 | NeoForge | 🟡 | NeoForge 26.1.2.115 服务端骨架：Identifier SavedDataType、命令 stats、存档/重载自测通过；发现/GUI/网络未迁移 |
-| 26.2 | NeoForge | 🟡 | NeoForge 26.2.0.95 服务端骨架：加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移 |
-| 26.3 | NeoForge | 🟡 | NeoForge 26.3.0.119 服务端骨架：加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移 |
+| 26.1.2 | NeoForge | 🟡 | NeoForge 26.1.2.115：Identifier SavedDataType、命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
+| 26.2 | NeoForge | 🟡 | NeoForge 26.2.0.95：命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
+| 26.3 | NeoForge | 🟡 | NeoForge 26.3.0.119：命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | 1.21.3+ / 26.x | NeoForge | ☐ | 版本、映射、数据组件需重新确认，不提前建目录 |
 
 ## 当前开发顺序
