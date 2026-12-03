@@ -483,6 +483,35 @@ BandyBus_Topolib_1.20.1-NeoForge-0.2.0-beta.3.jar
 
 客户端 GUI 已自动验收（`TOPOLIB_QUICKPLAY=1 TOPOLIB_GUI1201=true`）：`/topolib test` 打开 `EndpointScreen`，截图 `docs/gui-filter-1.20.1-neoforge.png`。过滤回包尚未在该适配器验收。
 
+## 1.20.4 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.20.4:runServer
+```
+
+NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
+
+```text
+[SELFTESTNEO1204] register_source   [OK]
+[SELFTESTNEO1204] register_sink     [OK]
+[SELFTESTNEO1204] connect           [OK]
+[SELFTESTNEO1204] sink_buffer=100   [OK]
+[SELFTESTNEO1204] nodes_after_settle=2 [OK]
+[SELFTESTNEO1204] reload            [OK]
+[SELFTESTNEO1204] nodes_after_reload=2 [OK]
+[SELFTESTNEO1204] failures=0
+[SELFTESTNEO1204] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
+198356 bytes
+```
+
+这是服务端骨架；命令/发现/GUI/网络尚未迁移。
+
 ## 1.21.1 NeoForge
 
 ```text

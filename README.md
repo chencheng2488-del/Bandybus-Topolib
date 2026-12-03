@@ -118,7 +118,7 @@ Forge 1.7.10 目前只有手动 `topology.register`，尚未迁移发现/绑定�
 
 **0.2.0-beta.3，beta 阶段。**
 
-- 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.21.1
+- 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.20.4 / 1.21.1
 - 服务端线：Forge 1.7.10（存档、命令、自测；发现/GUI/网络/链接器未迁移）
 - 未完成：Forge 1.6.4、Forge 1.21.1、其余 NeoForge LTS / 26.x
 - 多资源网络：未实现（一网一资源）
@@ -136,6 +136,7 @@ Forge 1.18.2 / 1.19.2 已经补齐 GUI/网络并完成真实客户端回包；Fo
 | Forge 1.20.1 | 参考实现：注册、发现、存档、链接器、GUI、命令、配置、Ars 消费者 |
 | Fabric 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 | 完整线；真实客户端回包已验证 |
 | NeoForge 1.20.1 | 复用 Forge 1.20.1 层；服务端/存档/重载自测 + 真实客户端 GUI/命令打开；过滤回包未验收 |
+| NeoForge 1.20.4 | 服务端骨架：加载/存档/重载/自测通过；命令/发现/GUI/网络未迁移 |
 | NeoForge 1.21.1 | 完整代码 + 真实客户端回包；消费者待接 |
 | Forge 1.7.10 | 服务端线：存档/命令/自测通过 |
 | Forge 1.6.4 / Forge 1.21.1 / NeoForge LTS | 未完成 |
@@ -187,7 +188,7 @@ dependencies {
 |---|---|---|---|
 | Forge | 1.12.2、1.16.5、1.18.2、1.19.2、1.20.1 | 1.7.10（服务端线） | 1.6.4、1.21.1 |
 | Fabric | 1.16.5、1.18.2、1.19.2、1.20.1、1.21.1 | — | — |
-| NeoForge | 1.20.1、1.21.1 | — | 其余 LTS / 26.x |
+| NeoForge | 1.20.1、1.20.4、1.21.1 | — | 1.20.6+ / 26.x |
 
 - ✅「完整支持」：构建、服务端自测和真实客户端/网络验证通过；
 - 🟡「部分支持」：只有服务端线，GUI/网络/链接器未迁移；
@@ -218,6 +219,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.21.1; Forge 1.7.10 is server-only; Forge 1.6.4 / 1.21.1 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
+**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.21.1; Forge 1.7.10 is server-only; Forge 1.6.4 / 1.21.1 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
 
 Licensed under Apache License 2.0.
