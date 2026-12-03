@@ -603,6 +603,36 @@ BandyBus_Topolib_1.21.8-NeoForge-0.2.0-beta.3.jar
 
 服务端骨架；`SavedData` 已改为 Codec + `SavedDataType`；发现/GUI/网络尚未迁移。
 
+## 1.21.11 NeoForge
+
+```text
+TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.21.11:runServer
+```
+
+NeoForge `21.11.48`，Minecraft 1.21.11，Java 21。实测 2026-12-03：
+
+```text
+[SELFTESTNEO12111] register_source   [OK]
+[SELFTESTNEO12111] register_sink     [OK]
+[SELFTESTNEO12111] connect           [OK]
+[SELFTESTNEO12111] sink_buffer=100   [OK]
+[SELFTESTNEO12111] nodes_after_settle=2 [OK]
+[SELFTESTNEO12111] reload            [OK]
+[SELFTESTNEO12111] nodes_after_reload=2 [OK]
+[SELFTESTNEO12111] command_stats=1   [OK]
+[SELFTESTNEO12111] failures=0
+[SELFTESTNEO12111] DONE
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.21.11-NeoForge-0.2.0-beta.3.jar
+203073 bytes
+```
+
+服务端骨架；`ResourceLocation` 已改为 `Identifier`，`SavedData` 使用 Codec；发现/GUI/网络尚未迁移。
+
 ## 1.21.1 NeoForge
 
 ```text
