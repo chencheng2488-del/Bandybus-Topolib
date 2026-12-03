@@ -18,8 +18,11 @@ public final class TopolibFabricMod implements ModInitializer {
         LOGGER.info("Topolib Fabric 1.16.5 init");
         ServerLifecycleEvents.SERVER_STARTED.register(TopolibFabricServer::onServerStarted);
         ServerLifecycleEvents.SERVER_STOPPING.register(TopolibFabricServer::onServerStopping);
+        FabricNodeDiscovery.register();
+        FabricItems.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TopolibFabricServer.onServerTick(server);
+            FabricNodeDiscovery.tick();
             FabricSelfTest.onTick(server);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) ->
