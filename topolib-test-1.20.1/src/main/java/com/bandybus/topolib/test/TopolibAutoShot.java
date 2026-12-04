@@ -92,6 +92,8 @@ public final class TopolibAutoShot {
                     minecraft.player.getInventory(),
                     Component.translatable("topolib.screen.title")));
             log("screen_opened=1");
+            playerCommand(minecraft, "topolib stackmode source");
+            log("stackmode_sent=source");
             stage = 2;
             return;
         }
@@ -140,6 +142,20 @@ public final class TopolibAutoShot {
         }
         server.execute(() -> server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack(), command));
+    }
+
+    private static void playerCommand(Minecraft minecraft, String command) {
+        MinecraftServer server = minecraft.getSingleplayerServer();
+        if (server == null || minecraft.player == null) {
+            log("no_player_command_source");
+            return;
+        }
+        server.execute(() -> {
+            if (!server.getPlayerList().getPlayers().isEmpty()) {
+                server.getCommands().performPrefixedCommand(
+                        server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), command);
+            }
+        });
     }
 
     private static String coords(BlockPos pos) {

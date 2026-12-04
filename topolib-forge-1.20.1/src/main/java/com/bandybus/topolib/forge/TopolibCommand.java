@@ -47,7 +47,6 @@ public final class TopolibCommand {
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> stats(context.getSource())))
                 .then(Commands.literal("stackmode")
-                        .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .executes(context -> stackMode(context.getSource(),
                                         com.mojang.brigadier.arguments.StringArgumentType.getString(context, "mode")))))
