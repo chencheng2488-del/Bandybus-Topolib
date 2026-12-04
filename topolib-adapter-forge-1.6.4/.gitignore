@@ -30,3 +30,6 @@ mcp-combined.srg
 commands.txt
 
 crash-reports/
+
+client-libs/
+client/

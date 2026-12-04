@@ -4,3 +4,4 @@ run/
 server/
 *.log
 forge-installer-*.jar
+client/
