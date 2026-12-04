@@ -37,6 +37,7 @@ public final class TopolibMod {
         com.bandybus.topolib.forge.menu.TopolibMenus.register(modBus);
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStarted);
         // 节点发现：区块加载 / 放置 / 拆除事件驱动，节点集合只由世界状态决定
+        com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.init();
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.discovery.NodeDiscovery.class);
         // 不再注册 onRightClickBlock：库里抢「空手右键」会盖掉附属自己的界面。
         // 实测接 Ars 时，魔源信标的界面被库的通用界面顶掉，玩家看到错误的网络编号
