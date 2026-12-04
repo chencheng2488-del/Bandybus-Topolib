@@ -1,0 +1,61 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java-library'
+
+version = '0.2.0-beta.3'
+group = 'com.bandybus.topolib'
+base { archivesName = 'BandyBus_Topolib_1.21.1-Forge' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: '1.21.1'
+    runs {
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            property 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+            arg '--nogui'
+            source sourceSets.main
+            mods {
+                bandybus_topolib { source sourceSets.main }
+            }
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.21.1-52.1.21'
+}
+
+sourceSets {
+    main {
+        java.srcDirs += [
+                'src/compat',
+                '../topolib-mc-1.20.6/src/main/java',
+                '../topolib-core/src/main/java',
+                '../topolib-api/src/main/java',
+                '../topolib-graph/src/main/java'
+        ]
+        java.exclude 'com/bandybus/topolib/mc/storage/TopolibSavedData.java'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('jar', Jar) {
+    archiveFileName = "BandyBus_Topolib_1.21.1-Forge-${project.version}.jar"
+}

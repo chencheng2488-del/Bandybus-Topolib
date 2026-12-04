@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="bandybus_topolib"
+version="0.2.0-beta.3"
+displayName="BandyBus's Topolib"
+authors="BandyBus"
+description='''Node topology library for Forge 1.21.1.'''
+
+[[dependencies.bandybus_topolib]]
+modId="forge"
+mandatory=true
+versionRange="[52.1.21,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bandybus_topolib]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

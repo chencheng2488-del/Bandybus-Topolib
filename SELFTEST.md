@@ -879,3 +879,29 @@ screenshot_skipped
 BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar
 243604 bytes
 ```
+
+## 1.21.1 Forge
+
+Forge `52.1.21`，Minecraft 1.21.1，Java 21。实测 2026-12-04：
+
+```text
+Forge mod loading, version 52.1.21, for MC 1.21.1
+Incorrect key ... bandybus_topolib-common.toml corrected
+Done (6.570s)! For help, type "help"
+[SELFTEST1211] server_started command_dispatched
+```
+
+独立安装服务器（非 Gradle runServer）：
+
+```text
+java @user_jvm_args.txt @libraries/net/minecraftforge/forge/1.21.1-52.1.21/win_args.txt --nogui
+```
+
+产物：
+
+```text
+BandyBus_Topolib_1.21.1-Forge-0.2.0-beta.3.jar
+212966 bytes
+```
+
+边界：这是服务端/命令/存档适配器；GUI、网络、链接器未接，不能标 ✅。
