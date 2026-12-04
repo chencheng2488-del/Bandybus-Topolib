@@ -18,7 +18,11 @@ public final class FabricTopolibCommand {
         dispatcher.register(Commands.literal("topolib")
                 .executes(context -> status(context.getSource()))
                 .then(Commands.literal("status").executes(context -> status(context.getSource())))
-                .then(Commands.literal("test").executes(context -> test(context.getSource()))));
+                .then(Commands.literal("test").executes(context -> test(context.getSource())))
+                .then(Commands.literal("stackmode")
+                        .then(Commands.literal("source").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SOURCE)))
+                        .then(Commands.literal("sink").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SINK)))
+                        .then(Commands.literal("both").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.BOTH)))));
     }
 
     private static int status(CommandSourceStack source) {
@@ -29,6 +33,20 @@ public final class FabricTopolibCommand {
         var topology = TopolibFabricServer.topology(source.getServer());
         source.sendSuccess(Component.literal("nodes=" + topology.nodeCount()
                 + " networks=" + topology.networks().size()), false);
+        return 1;
+    }
+
+    private static int stackmode(CommandSourceStack source, com.bandybus.topolib.api.StackDirection direction)
+            throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        var topology = TopolibFabricServer.topology(source.getServer());
+        var node = TopolibFabricServer.posOf(player.getLevel(), player.blockPosition());
+        if (!topology.isRegistered(node)) {
+            source.sendFailure(Component.literal("当前方块不是 Topolib 节点"));
+            return 0;
+        }
+        topology.setStackDirection(node, direction);
+        source.sendSuccess(Component.literal("stackmode=" + direction), false);
         return 1;
     }
 
