@@ -48,7 +48,7 @@
 | 1.21.1 | NeoForge | ✅ | 服务端/存档/发现/命令/自测/payload/GUI/链接器；真实回包已验证，消费者待接 |
 | 1.21.4 | NeoForge | ✅ | NeoForge 21.4.161：服务端、发现、链接器、GUI、payload 过滤回包；真实客户端验证通过 |
 | 1.21.8 | NeoForge | ✅ | NeoForge 21.8.57：服务端、发现、链接器、GUI、payload 过滤回包；真实客户端验证通过 |
-| 1.21.11 | NeoForge | 🟡 | NeoForge 21.11.48：Identifier、Codec SavedData、命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
+| 1.21.11 | NeoForge | ✅ | NeoForge 21.11.48：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility） |
 | 26.1.2 | NeoForge | 🟡 | NeoForge 26.1.2.115：Identifier SavedDataType、命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | 26.2 | NeoForge | 🟡 | NeoForge 26.2.0.95：命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | 26.3 | NeoForge | 🟡 | NeoForge 26.3.0.119：命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
