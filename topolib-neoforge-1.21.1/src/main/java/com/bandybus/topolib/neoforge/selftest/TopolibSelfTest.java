@@ -120,6 +120,22 @@ public final class TopolibSelfTest {
             com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
             failures += check("fluid_transport=" + r.moved(), r.moved() == 3L && fb.getFluidAmount() == 3);
         } catch (Throwable t) { log("fluid_error=" + t); failures++; }
+        boolean commandStackmode = false;
+        try {
+            net.minecraft.core.BlockPos cp = new net.minecraft.core.BlockPos(60, 100, 10);
+            level.setBlockAndUpdate(cp, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            var gtopo = com.bandybus.topolib.neoforge.TopolibServer.topology(level.getServer());
+            var cnode = com.bandybus.topolib.neoforge.TopolibServer.posOf(level, cp);
+            gtopo.register(cnode, com.bandybus.topolib.neoforge.TopolibApi.nodeTypes().require(com.bandybus.topolib.neoforge.discovery.ContainerDiscovery.CONTAINER), null);
+            var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "stackmode_test");
+            var fake = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, profile,
+                net.minecraft.server.level.ClientInformation.createDefault());
+            fake.setPos(cp.getX() + 0.5, cp.getY(), cp.getZ() + 0.5);
+            int result = level.getServer().getCommands().getDispatcher().execute("topolib stackmode source", fake.createCommandSourceStack().withSuppressedOutput());
+            commandStackmode = result > 0 && gtopo.stackDirectionAt(cnode) == com.bandybus.topolib.api.StackDirection.SOURCE;
+            log("command_stackmode=" + commandStackmode + " dir=" + gtopo.stackDirectionAt(cnode));
+        } catch (Throwable t) { log("command_stackmode_error=" + t); }
+        log("command_stackmode_ok=" + commandStackmode);
         return failures;
     }
 
