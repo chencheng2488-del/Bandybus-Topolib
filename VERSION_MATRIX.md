@@ -18,7 +18,7 @@
 
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
-| 1.6.4 | Forge | ☐ | 未开始；RFG 2.0.6 不支持 1.6.4，需 ForgeGradle 1.2 旧工具链 |
+| 1.6.4 | Forge | 🟡 | 最小工具链/入口已跑通（Java8 + Gradle2.14 + universal jar）；FML 加载/事件触发；core/命令/存档/网络未接 |
 | 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；鼠标链接未单独验收 |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用 |
 | 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包 |

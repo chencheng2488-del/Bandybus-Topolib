@@ -71,10 +71,18 @@ Forge 1.6.4    旧工具链
 Forge 1.21.1   编译通过但 runServer 不加载 classes；脚手架已删除
 ```
 
-## 3. 下一件事：Forge 1.6.4 工具链
+## 3. Forge 1.6.4 最小工具链已完成
 
-目标：先证明能编译一个最小 1.6.4 mod，再做最小适配器
-（服务端生命周期 + 命令 + 自测；不要求先做 GUI）。
+结果（2026-12-04）：Java8 + Gradle 2.14 + 官方 universal 安装器 + 手工 classpath，
+最小 `@Mod` 已编译、服务端已加载并触发 `FMLServerStartingEvent`，日志：
+
+```text
+Forge Mod Loader has identified 4 mods to load
+Forge Mod Loader has successfully loaded 4 mods
+[SELFTEST164] server_starting
+```
+
+仍未接 core/命令/存档/网络；这是“最小适配器”，不是完整 1.6.4 功能线。
 
 可用缓存：
 
@@ -134,4 +142,4 @@ Gradle 2.14:
 
 ## 6. 一句话
 
-**1.7.10 已穿完；只剩 1.6.4 工具链，先做出最小可编译/可运行适配器。**
+**1.7.10 已穿完；1.6.4 最小工具链/入口已跑通，功能线未接。**

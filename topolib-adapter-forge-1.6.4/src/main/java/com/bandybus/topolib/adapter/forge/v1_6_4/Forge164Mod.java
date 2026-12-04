@@ -1,0 +1,16 @@
+package com.bandybus.topolib.adapter.forge.v1_6_4;
+
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
+
+/** Forge 1.6.4 最小适配器入口。 */
+@Mod(modid = Forge164Mod.MOD_ID, name = "BandyBus's Topolib", version = "0.2.0-beta.3")
+public final class Forge164Mod {
+
+    public static final String MOD_ID = "bandybus_topolib";
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        System.out.println("[SELFTEST164] server_starting");
+    }
+}

@@ -1,0 +1,15 @@
+.gradle/
+build/
+server/
+libs/
+mods/
+config/
+logs/
+run/
+eula.txt
+server.properties
+world/
+forge-installer-1.6.4.jar
+minecraftforge-universal-*.jar
+minecraft_server.*.jar
+installer.log

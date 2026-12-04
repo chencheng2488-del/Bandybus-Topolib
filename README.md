@@ -146,7 +146,8 @@ Forge 1.18.2 / 1.19.2 / 1.7.10 已经补齐 GUI/网络并完成真实客户端�
 | NeoForge 26.3 | 命令 + 发现（合成放置）通过；真实玩家/GUI/网络未验收 |
 | NeoForge 1.21.1 | 完整代码 + 真实客户端回包；消费者待接 |
 | Forge 1.7.10 | 服务端、发现、链接器物品、GUI、网络、真实客户端过滤回包 |
-| Forge 1.6.4 / Forge 1.21.1 / NeoForge LTS | 未完成 |
+| Forge 1.6.4 | 最小工具链/入口已跑通；功能未接 |
+| Forge 1.21.1 / NeoForge LTS | 未完成 |
 | 多资源网络 | 未实现（一网一资源） |
 
 接入手册：[USAGE.md](USAGE.md)；版本清单：[VERSION_MATRIX.md](VERSION_MATRIX.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)；百科介绍：[docs/MOD_INTRO_zh_CN.md](docs/MOD_INTRO_zh_CN.md)。
@@ -193,7 +194,7 @@ dependencies {
 
 | 加载器 | 已完整支持 | 部分支持 | 未完成 |
 |---|---|---|---|
-| Forge | 1.12.2、1.16.5、1.18.2、1.19.2、1.20.1、1.7.10 | — | 1.6.4、1.21.1 |
+| Forge | 1.12.2、1.16.5、1.18.2、1.19.2、1.20.1、1.7.10 | 1.6.4（仅最小入口） | 1.21.1 |
 | Fabric | 1.16.5、1.18.2、1.19.2、1.20.1、1.21.1 | — | — |
 | NeoForge | 1.20.1、1.20.4、1.20.6、1.21.1、1.21.4、1.21.8、1.21.11、26.1.2、26.2、26.3 | — | — |
 
@@ -226,6 +227,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3; Forge 1.7.10 is complete; Forge 1.6.4 / 1.21.1 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
+**Status: 0.2.0-beta.3, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3; Forge 1.7.10 is complete; Forge 1.6.4 has a minimal runnable adapter; Forge 1.21.1 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
 
 Licensed under Apache License 2.0.

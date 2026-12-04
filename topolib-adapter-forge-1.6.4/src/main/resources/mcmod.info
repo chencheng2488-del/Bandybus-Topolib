@@ -1,0 +1,12 @@
+{
+  "modinfoversion": 1,
+  "modlist": [
+    {
+      "modid": "bandybus_topolib",
+      "name": "BandyBus's Topolib",
+      "description": "Node topology library for Forge 1.6.4.",
+      "version": "0.2.0-beta.3",
+      "mcversion": "1.6.4"
+    }
+  ]
+}
