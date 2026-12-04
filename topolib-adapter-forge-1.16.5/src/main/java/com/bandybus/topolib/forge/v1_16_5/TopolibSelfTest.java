@@ -90,6 +90,34 @@ public final class TopolibSelfTest {
         topology.saveTo(store, TopolibServer.SAVE_NAME);
         failures += check("reload", topology.loadFrom(store, TopolibServer.SAVE_NAME));
         failures += check("nodes_after_reload=" + topology.nodeCount(), topology.nodeCount() >= 2);
+        try {
+            net.minecraft.util.math.BlockPos a = new net.minecraft.util.math.BlockPos(10, 100, 10);
+            net.minecraft.util.math.BlockPos b = new net.minecraft.util.math.BlockPos(12, 100, 10);
+            level.setBlock(a, net.minecraft.block.Blocks.CHEST.defaultBlockState(), 3);
+            level.setBlock(b, net.minecraft.block.Blocks.CHEST.defaultBlockState(), 3);
+            net.minecraftforge.items.IItemHandler ha = level.getBlockEntity(a).getCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY).resolve().orElse(null);
+            net.minecraftforge.items.IItemHandler hb = level.getBlockEntity(b).getCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY).resolve().orElse(null);
+            for (int i = 0; i < ha.getSlots(); i++) ha.extractItem(i, Integer.MAX_VALUE, false);
+            for (int i = 0; i < hb.getSlots(); i++) hb.extractItem(i, Integer.MAX_VALUE, false);
+            ha.insertItem(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 3), false);
+            com.bandybus.topolib.api.NodePos na = TopolibServer.posOf(level, a);
+            com.bandybus.topolib.api.NodePos nb = TopolibServer.posOf(level, b);
+            com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(TopolibApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            com.bandybus.topolib.api.NodeType type = TopolibApi.nodeTypes().require(ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            ContainerDiscovery.bindStorage(local, na, level, a); ContainerDiscovery.bindStorage(local, nb, level, b);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
+            boolean ok = r.moved() == 3L && hb.getStackInSlot(0).getCount() == 3;
+            log("container_discovery=" + ok + " moved=" + r.moved());
+            if (!ok) failures++;
+        } catch (Throwable t) { log("container_error=" + t); failures++; }
         return failures;
     }
 
