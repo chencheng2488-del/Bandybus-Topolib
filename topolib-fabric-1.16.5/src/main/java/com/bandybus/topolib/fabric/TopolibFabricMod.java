@@ -18,6 +18,7 @@ public final class TopolibFabricMod implements ModInitializer {
         LOGGER.info("Topolib Fabric 1.16.5 init");
         ServerLifecycleEvents.SERVER_STARTED.register(TopolibFabricServer::onServerStarted);
         ServerLifecycleEvents.SERVER_STOPPING.register(TopolibFabricServer::onServerStopping);
+        com.bandybus.topolib.fabric.FabricContainerDiscovery.init();
         FabricNodeDiscovery.register();
         FabricItems.register();
         FabricNetwork.registerServer();

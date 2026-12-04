@@ -74,9 +74,11 @@ public final class FabricNodeDiscovery {
                     continue;
                 }
                 if (TopolibFabricApi.nodeTypes().get(type) != null) {
+                    com.bandybus.topolib.api.NodePos node = TopolibFabricServer.posOf(level, pos);
                     TopolibFabricServer.topology(level.getServer()).register(
-                            TopolibFabricServer.posOf(level, pos),
-                            TopolibFabricApi.nodeTypes().get(type), null);
+                            node, TopolibFabricApi.nodeTypes().get(type), null);
+                    FabricContainerDiscovery.bindStorage(
+                            TopolibFabricServer.topology(level.getServer()), node, level, pos);
                 }
             }
         }
