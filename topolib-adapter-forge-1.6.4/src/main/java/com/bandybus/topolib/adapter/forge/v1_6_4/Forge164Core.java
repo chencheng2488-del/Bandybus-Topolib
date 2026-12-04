@@ -44,6 +44,10 @@ public final class Forge164Core {
         return TYPES.require(SOURCE);
     }
 
+    public static NodeType sinkType() {
+        return TYPES.require(SINK);
+    }
+
     public static Topology newTopology() {
         return new Topology(TYPES, DeclarativeConnectPolicy.INSTANCE, new WorldAccess() {
             @Override

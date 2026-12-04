@@ -50,6 +50,34 @@ public final class Forge164Command implements ICommand {
             System.out.println("[SELFTEST164] scan " + message);
             return;
         }
+        if (args.length >= 7 && "link".equalsIgnoreCase(args[0])) {
+            Forge164Runtime.bind(sender.getEntityWorld());
+            try {
+                int x1 = Integer.parseInt(args[1]);
+                int y1 = Integer.parseInt(args[2]);
+                int z1 = Integer.parseInt(args[3]);
+                int x2 = Integer.parseInt(args[4]);
+                int y2 = Integer.parseInt(args[5]);
+                int z2 = Integer.parseInt(args[6]);
+                net.minecraft.world.World world = sender.getEntityWorld();
+                com.bandybus.topolib.api.NodePos a = Forge164Runtime.nodePos(world, x1, y1, z1);
+                com.bandybus.topolib.api.NodePos b = Forge164Runtime.nodePos(world, x2, y2, z2);
+                if (!Forge164Runtime.topology().isRegistered(a)) {
+                    Forge164Runtime.topology().register(a, Forge164Core.sourceType(), null);
+                }
+                if (!Forge164Runtime.topology().isRegistered(b)) {
+                    Forge164Runtime.topology().register(b, Forge164Core.sinkType(), null);
+                }
+                com.bandybus.topolib.api.ConnectResult result = Forge164Runtime.topology().connect(a, b);
+                Forge164Runtime.persist();
+                String message = "[topolib] link " + a + " -> " + b + " = " + result;
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+                System.out.println("[SELFTEST164] " + message);
+            } catch (NumberFormatException exception) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("用法: /topolib link x1 y1 z1 x2 y2 z2"));
+            }
+            return;
+        }
         if (args.length > 0 && "stats".equalsIgnoreCase(args[0])) {
             Forge164Runtime.bind(sender.getEntityWorld());
             String message = "[topolib] nodes=" + Forge164Runtime.topology().nodeCount()
