@@ -30,17 +30,28 @@ public final class StackTransport {
     }
 
     /** 0 = 无限；Long.MIN_VALUE = 不可达。 */
-    private static long pathCapacity(Topology topology, NodePos from, NodePos to) {
+    private static final class PathInfo {
+        final long capacity;
+        final int lossBasisPoints;
+        PathInfo(long capacity, int lossBasisPoints) {
+            this.capacity = capacity;
+            this.lossBasisPoints = lossBasisPoints;
+        }
+    }
+
+    private static PathInfo pathInfo(Topology topology, NodePos from, NodePos to) {
         ArrayDeque<NodePos> queue = new ArrayDeque<NodePos>();
         Map<NodePos, Long> best = new HashMap<NodePos, Long>();
+        Map<NodePos, Integer> loss = new HashMap<NodePos, Integer>();
         Set<NodePos> seen = new HashSet<NodePos>();
         queue.add(from);
         seen.add(from);
         best.put(from, Long.valueOf(0L));
+        loss.put(from, Integer.valueOf(0));
         while (!queue.isEmpty()) {
             NodePos current = queue.removeFirst();
             if (current.equals(to)) {
-                return best.get(current).longValue();
+                return new PathInfo(best.get(current).longValue(), loss.get(current).intValue());
             }
             for (Edge<NodePos> edge : topology.linksFrom(current)) {
                 if (!edge.attrs.enabled || seen.contains(edge.to)) {
@@ -54,10 +65,11 @@ public final class StackTransport {
                 long combined = parent == 0L ? edgeCap : (edgeCap == 0L ? parent : Math.min(parent, edgeCap));
                 seen.add(edge.to);
                 best.put(edge.to, Long.valueOf(combined));
+                loss.put(edge.to, Integer.valueOf(Math.min(10000, loss.get(current).intValue() + edge.attrs.lossBasisPoints)));
                 queue.addLast(edge.to);
             }
         }
-        return Long.MIN_VALUE;
+        return null;
     }
 
     public static TransferReport settle(Topology topology, Map<NodePos, StackStorage> storages) {
@@ -68,6 +80,7 @@ public final class StackTransport {
             throw new NullPointerException("storages 不能为 null");
         }
         long moved = 0L;
+        long lost = 0L;
         int sources = 0;
         int sinks = 0;
         Map<NetworkId, Long> perNetwork = new LinkedHashMap<NetworkId, Long>();
@@ -100,6 +113,7 @@ public final class StackTransport {
             sources += sourceNodes.size();
             sinks += sinkNodes.size();
             long networkMoved = 0L;
+            long networkLost = 0L;
             for (NodePos source : sourceNodes) {
                 StackStorage sourceStorage = storages.get(source);
                 for (ResourceStack stack : sourceStorage.contents()) {
@@ -114,36 +128,42 @@ public final class StackTransport {
                         if (sink.equals(source)) {
                             continue;
                         }
-                        long edgeCapacity = pathCapacity(topology, source, sink);
-                        if (edgeCapacity == Long.MIN_VALUE) {
+                        PathInfo path = pathInfo(topology, source, sink);
+                        if (path == null) {
                             continue;
                         }
-                        long allowed = edgeCapacity == 0L
-                                ? remaining : Math.min(remaining, edgeCapacity);
+                        long allowed = path.capacity == 0L
+                                ? remaining : Math.min(remaining, path.capacity);
+                        long net = path.lossBasisPoints == 0 ? allowed
+                                : allowed - (allowed * path.lossBasisPoints / 10000L);
+                        if (net <= 0L) {
+                            continue;
+                        }
                         StackStorage sinkStorage = storages.get(sink);
                         if (!topology.nodeFilterSpec(sink).toFilter().accepts(stack.key())) {
                             continue;
                         }
                         // 先让它枚举一次，注册 variant 对应的原型。
                         sinkStorage.contents();
-                        ResourceStack request = stack.withAmount(allowed);
+                        ResourceStack request = stack.withAmount(net);
                         long accepted = sinkStorage.insert(request, true);
-                        accepted = Math.min(accepted, allowed);
+                        accepted = Math.min(accepted, net);
                         if (accepted <= 0L) {
                             continue;
                         }
                         ResourceStack extracted = sourceStorage.extract(
-                                stack.key(), stack.variant(), accepted, false);
+                                stack.key(), stack.variant(), allowed, false);
                         if (extracted.amount() <= 0L) {
                             continue;
                         }
                         long inserted = sinkStorage.insert(
                                 stack.withAmount(extracted.amount()), false);
-                        long leftover = extracted.amount() - inserted;
+                        long leftover = inserted - net;
                         if (leftover > 0L) {
                             sourceStorage.insert(stack.withAmount(leftover), false);
                         }
                         networkMoved += inserted;
+                        networkLost += allowed - net;
                         remaining -= extracted.amount();
                         if (extracted.amount() <= 0L) {
                             break;
@@ -154,8 +174,9 @@ public final class StackTransport {
             if (networkMoved > 0L) {
                 perNetwork.put(network.id(), Long.valueOf(networkMoved));
                 moved += networkMoved;
+                lost += networkLost;
             }
         }
-        return new TransferReport(moved, 0L, 0L, sources, sinks, perNetwork);
+        return new TransferReport(moved, lost, 0L, sources, sinks, perNetwork);
     }
 }
