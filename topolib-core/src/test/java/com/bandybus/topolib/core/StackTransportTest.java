@@ -55,6 +55,28 @@ class StackTransportTest {
         assertEquals(4L, to.amount("b"));
     }
 
+    @Test
+    void respectsEdgeCapacity() {
+        NodePos source = TestSupport.pos(0);
+        NodePos sink = TestSupport.pos(1);
+        world.put(source, new TestSupport.TestStorage(key, 100L, 0L));
+        world.put(sink, new TestSupport.TestStorage(key, 100L, 0L));
+        topology.register(source, types.require(TestSupport.SOURCE_ID), null);
+        topology.register(sink, types.require(TestSupport.SINK_ID), null);
+        topology.connect(source, sink);
+        topology.setEdgeAttrs(source, sink, new com.bandybus.topolib.graph.EdgeAttrs(2L, 0L, 0, 0, 0, 0, false, true));
+        MemoryStackStorage from = new MemoryStackStorage(100L);
+        from.put(new ResourceStack(key, "a", 5L));
+        MemoryStackStorage to = new MemoryStackStorage(100L);
+        Map<NodePos, StackStorage> storages = new LinkedHashMap<NodePos, StackStorage>();
+        storages.put(source, from);
+        storages.put(sink, to);
+        TransferReport report = StackTransport.settle(topology, storages);
+        assertEquals(2L, report.moved());
+        assertEquals(3L, from.amount("a"));
+        assertEquals(2L, to.amount("a"));
+    }
+
     private final class MemoryStackStorage implements StackStorage {
         private final long capacity;
         private final Map<String, Long> amounts = new LinkedHashMap<String, Long>();

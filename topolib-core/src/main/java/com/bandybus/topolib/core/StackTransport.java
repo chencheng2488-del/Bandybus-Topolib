@@ -6,7 +6,12 @@ import com.bandybus.topolib.api.NodeRole;
 import com.bandybus.topolib.api.ResourceStack;
 import com.bandybus.topolib.api.StackStorage;
 
+import com.bandybus.topolib.graph.Edge;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +27,37 @@ import java.util.Map;
 public final class StackTransport {
 
     private StackTransport() {
+    }
+
+    /** 0 = 无限；Long.MIN_VALUE = 不可达。 */
+    private static long pathCapacity(Topology topology, NodePos from, NodePos to) {
+        ArrayDeque<NodePos> queue = new ArrayDeque<NodePos>();
+        Map<NodePos, Long> best = new HashMap<NodePos, Long>();
+        Set<NodePos> seen = new HashSet<NodePos>();
+        queue.add(from);
+        seen.add(from);
+        best.put(from, Long.valueOf(0L));
+        while (!queue.isEmpty()) {
+            NodePos current = queue.removeFirst();
+            if (current.equals(to)) {
+                return best.get(current).longValue();
+            }
+            for (Edge<NodePos> edge : topology.linksFrom(current)) {
+                if (!edge.attrs.enabled || seen.contains(edge.to)) {
+                    continue;
+                }
+                long edgeCap = edge.attrs.capacity;
+                if (edgeCap == 0L && edge.attrs.rateLimit > 0L) {
+                    edgeCap = Math.max(1L, edge.attrs.rateLimit / 20L);
+                }
+                long parent = best.get(current).longValue();
+                long combined = parent == 0L ? edgeCap : (edgeCap == 0L ? parent : Math.min(parent, edgeCap));
+                seen.add(edge.to);
+                best.put(edge.to, Long.valueOf(combined));
+                queue.addLast(edge.to);
+            }
+        }
+        return Long.MIN_VALUE;
     }
 
     public static TransferReport settle(Topology topology, Map<NodePos, StackStorage> storages) {
@@ -78,11 +114,21 @@ public final class StackTransport {
                         if (sink.equals(source)) {
                             continue;
                         }
+                        long edgeCapacity = pathCapacity(topology, source, sink);
+                        if (edgeCapacity == Long.MIN_VALUE) {
+                            continue;
+                        }
+                        long allowed = edgeCapacity == 0L
+                                ? remaining : Math.min(remaining, edgeCapacity);
                         StackStorage sinkStorage = storages.get(sink);
+                        if (!topology.nodeFilterSpec(sink).toFilter().accepts(stack.key())) {
+                            continue;
+                        }
                         // 先让它枚举一次，注册 variant 对应的原型。
                         sinkStorage.contents();
-                        ResourceStack request = stack.withAmount(remaining);
+                        ResourceStack request = stack.withAmount(allowed);
                         long accepted = sinkStorage.insert(request, true);
+                        accepted = Math.min(accepted, allowed);
                         if (accepted <= 0L) {
                             continue;
                         }
@@ -99,6 +145,9 @@ public final class StackTransport {
                         }
                         networkMoved += inserted;
                         remaining -= extracted.amount();
+                        if (extracted.amount() <= 0L) {
+                            break;
+                        }
                     }
                 }
             }
