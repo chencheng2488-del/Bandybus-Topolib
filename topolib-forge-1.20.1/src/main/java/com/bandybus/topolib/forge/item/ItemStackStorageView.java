@@ -26,6 +26,7 @@ public final class ItemStackStorageView implements StackStorage {
     private final IItemHandler handler;
     private final Function<ItemStack, ResourceKey> keyResolver;
     private final Map<String, ItemStack> prototypes = new LinkedHashMap<String, ItemStack>();
+    private final Map<String, ResourceKey> prototypeKeys = new LinkedHashMap<String, ResourceKey>();
     private final LocalizedText label;
 
     public ItemStackStorageView(IItemHandler handler) {
@@ -60,6 +61,7 @@ public final class ItemStackStorageView implements StackStorage {
             ResourceKey key = keyResolver.apply(stack);
             String variant = variantOf(stack);
             prototypes.put(variant, stack.copy());
+            prototypeKeys.put(variant, key);
             String id = key + "\u0000" + variant;
             ResourceStack previous = merged.get(id);
             merged.put(id, previous == null
@@ -75,7 +77,7 @@ public final class ItemStackStorageView implements StackStorage {
             return 0L;
         }
         ItemStack prototype = prototypes.get(stack.variant());
-        if (prototype == null) {
+        if (prototype == null || !stack.key().equals(prototypeKeys.get(stack.variant()))) {
             return 0L;
         }
         long remaining = stack.amount();

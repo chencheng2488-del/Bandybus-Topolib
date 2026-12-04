@@ -20,6 +20,7 @@ public final class FluidStackStorageView implements StackStorage {
 
     private final IFluidHandler handler;
     private final Map<String, FluidStack> prototypes = new LinkedHashMap<String, FluidStack>();
+    private final Map<String, ResourceKey> prototypeKeys = new LinkedHashMap<String, ResourceKey>();
     private final LocalizedText label;
 
     public FluidStackStorageView(IFluidHandler handler) {
@@ -45,6 +46,7 @@ public final class FluidStackStorageView implements StackStorage {
             ResourceKey key = keyOf(fluid);
             String variant = variantOf(fluid);
             prototypes.put(variant, fluid.copy());
+            prototypeKeys.put(variant, key);
             String id = key + "\u0000" + variant;
             ResourceStack previous = merged.get(id);
             merged.put(id, previous == null
@@ -60,7 +62,7 @@ public final class FluidStackStorageView implements StackStorage {
             return 0L;
         }
         FluidStack prototype = prototypes.get(stack.variant());
-        if (prototype == null) {
+        if (prototype == null || !stack.key().equals(prototypeKeys.get(stack.variant()))) {
             return 0L;
         }
         FluidStack toInsert = prototype.copy();

@@ -32,6 +32,7 @@ public final class TopolibMod {
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         // 配置要先注册：服务端启动时会读它
         TopolibConfig.register();
+        com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.init();
         com.bandybus.topolib.forge.net.TopolibNetwork.register();
         com.bandybus.topolib.forge.item.TopolibItems.register(modBus);
         com.bandybus.topolib.forge.menu.TopolibMenus.register(modBus);
