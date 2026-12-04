@@ -908,3 +908,20 @@ BandyBus_Topolib_1.21.1-Forge-0.2.0-beta.3.jar
 新增最小 GUI/网络骨架（Forge `SimpleChannel`，`/topolib gui`），服务端初始化无崩溃；真实客户端尚未验收。
 
 
+真实客户端（2026-12-04，独立 Forge 1.21.1 客户端 + 服务端 25575）：
+
+```text
+command_sent
+screen_open ping_sent
+DONE
+```
+
+服务端收到：
+
+```text
+[SELFTEST1211] gui_ping 0 64 0
+```
+
+没有截图；GUI 通过 OpenGui/Ping 回包验证。过滤界面和链接器仍未接。
+
+

@@ -43,6 +43,8 @@ public final class TopolibCommand {
                 .then(Commands.literal("validate")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> validate(context.getSource())))
+                .then(Commands.literal("gui")
+                        .executes(context -> gui(context.getSource())))
                 .then(Commands.literal("stats")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> stats(context.getSource())))
@@ -326,6 +328,17 @@ public final class TopolibCommand {
             }
         }
         return count;
+    }
+
+    private static int gui(CommandSourceStack source) {
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            net.minecraft.core.BlockPos at = player.blockPosition();
+            com.bandybus.topolib.forge.net.TopolibSimpleNetwork.openGui(player, at.getX(), at.getY(), at.getZ());
+            source.sendSuccess(() -> literal("[topolib] gui requested"), false);
+            return 1;
+        }
+        source.sendFailure(literal("gui 只能由玩家执行"));
+        return 0;
     }
 
     private static Component literal(String text) {

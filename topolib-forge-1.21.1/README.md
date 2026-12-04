@@ -19,6 +19,8 @@ saved data / topology load + save
 discovery source files copied but not runtime-verified
 ```
 
+Verified 2026-12-04: real client `/topolib gui` -> OpenGui -> GUI -> Ping (`gui_ping 0 64 0`).
+
 Not implemented / not verified:
 
 ```text
