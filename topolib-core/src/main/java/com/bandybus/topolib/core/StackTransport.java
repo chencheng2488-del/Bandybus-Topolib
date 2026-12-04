@@ -71,6 +71,9 @@ public final class StackTransport {
                 if (stack.amount() <= 0L) {
                     continue;
                 }
+                if (!topology.nodeFilterSpec(source).toFilter().accepts(stack.key())) {
+                    continue;
+                }
                 long remaining = stack.amount();
                 for (NodePos sink : sinks) {
                     if (remaining <= 0L) {
