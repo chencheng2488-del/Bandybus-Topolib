@@ -934,3 +934,16 @@ DONE
 截图：`docs/gui-1.21.1-forge.png`（真实客户端 Screen，Ping 回包已验证）。
 
 
+过滤：
+
+```text
+client: here_sent command_sent screen_open ping_sent filter_sent
+server: [SELFTEST1211] gui_ping 0 64 0
+        [SELFTEST1211] filter_set minecraft:overworld@-124,73,-294
+```
+
+![Forge 1.21.1 过滤界面](docs/gui-filter-1.21.1-forge.png)
+
+链接器物品已注册；真实鼠标连接未验收。
+
+

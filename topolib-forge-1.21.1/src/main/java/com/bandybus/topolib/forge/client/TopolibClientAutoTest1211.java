@@ -11,6 +11,7 @@ public final class TopolibClientAutoTest1211 {
 
     private static int ticks;
     private static boolean commandSent;
+    private static boolean guiSent;
     private static boolean pingSent;
     private static boolean screenshotSent;
 
@@ -31,6 +32,12 @@ public final class TopolibClientAutoTest1211 {
         }
         if (!commandSent) {
             commandSent = true;
+            minecraft.player.connection.sendCommand("topolib here");
+            LogManager.getLogger("TopolibGui1211").warn("here_sent");
+            return;
+        }
+        if (!guiSent) {
+            guiSent = true;
             minecraft.player.connection.sendCommand("topolib gui");
             LogManager.getLogger("TopolibGui1211").warn("command_sent");
             return;
@@ -42,7 +49,8 @@ public final class TopolibClientAutoTest1211 {
         if (!pingSent) {
             pingSent = true;
             TopolibSimpleNetwork.ping(0, 64, 0);
-            LogManager.getLogger("TopolibGui1211").warn("screen_open ping_sent");
+            TopolibSimpleNetwork.setFilter("sink", true);
+            LogManager.getLogger("TopolibGui1211").warn("screen_open ping_sent filter_sent");
         } else if (!screenshotSent) {
             screenshotSent = true;
             net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,

@@ -43,6 +43,8 @@ public final class TopolibCommand {
                 .then(Commands.literal("validate")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> validate(context.getSource())))
+                .then(Commands.literal("here")
+                        .executes(context -> here(context.getSource())))
                 .then(Commands.literal("gui")
                         .executes(context -> gui(context.getSource())))
                 .then(Commands.literal("stats")
@@ -328,6 +330,19 @@ public final class TopolibCommand {
             }
         }
         return count;
+    }
+
+    private static int here(CommandSourceStack source) {
+        if (!(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            source.sendFailure(literal("here 只能由玩家执行"));
+            return 0;
+        }
+        Topology topology = TopolibServer.topology(((net.minecraft.server.level.ServerLevel) player.level()).getServer());
+        com.bandybus.topolib.api.NodePos pos = TopolibServer.posOf(((net.minecraft.server.level.ServerLevel) player.level()), player.blockPosition());
+        boolean added = !topology.isRegistered(pos)
+                && topology.register(pos, TopolibApi.nodeTypes().require(TopolibMod.TEST_TYPE), null);
+        source.sendSuccess(() -> literal("[topolib] here " + pos + " added=" + added), false);
+        return 1;
     }
 
     private static int gui(CommandSourceStack source) {

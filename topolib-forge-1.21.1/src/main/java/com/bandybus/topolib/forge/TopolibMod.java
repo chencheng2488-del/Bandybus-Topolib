@@ -17,6 +17,16 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod(TopolibMod.MOD_ID)
 public final class TopolibMod {
+    public static final com.bandybus.topolib.api.TypeId TEST_TYPE =
+            com.bandybus.topolib.api.TypeId.of("bandybus_topolib_test", "source");
+    static {
+        com.bandybus.topolib.api.NodeTypes types = TopolibApi.nodeTypes();
+        if (types.get(TEST_TYPE) == null) {
+            TopolibApi.registerNodeType(com.bandybus.topolib.api.NodeType.builder(TEST_TYPE,
+                    com.bandybus.topolib.api.LocalizedText.literal("test node"))
+                    .roles(com.bandybus.topolib.api.NodeRole.OFFER).build());
+        }
+    }
 
     public static final String MOD_ID = "bandybus_topolib";
 
