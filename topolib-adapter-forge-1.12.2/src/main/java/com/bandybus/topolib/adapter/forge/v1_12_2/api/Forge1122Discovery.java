@@ -2,6 +2,7 @@ package com.bandybus.topolib.adapter.forge.v1_12_2.api;
 
 import com.bandybus.topolib.adapter.forge.v1_12_2.Forge1122Mod;
 import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.api.NodePos;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -54,9 +55,9 @@ public final class Forge1122Discovery {
             return;
         }
         if (Forge1122Api.nodeTypes().get(type) != null) {
-            Forge1122Mod.instance().topology().register(
-                    Forge1122NodeBindings.nodePos(world, pos),
-                    Forge1122Api.nodeTypes().get(type), null);
+            NodePos node = Forge1122NodeBindings.nodePos(world, pos);
+            Forge1122Mod.instance().topology().register(node, Forge1122Api.nodeTypes().get(type), null);
+            Forge1122ContainerDiscovery.bindStorage(Forge1122Mod.instance().topology(), node, world, pos);
         }
     }
 
