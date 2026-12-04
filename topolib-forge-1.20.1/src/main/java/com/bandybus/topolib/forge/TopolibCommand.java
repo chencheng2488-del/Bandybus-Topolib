@@ -46,6 +46,11 @@ public final class TopolibCommand {
                 .then(Commands.literal("stats")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> stats(context.getSource())))
+                .then(Commands.literal("stackmode")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(context -> stackMode(context.getSource(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(context, "mode")))))
                 .then(Commands.literal("network")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("list")
@@ -346,6 +351,28 @@ public final class TopolibCommand {
             }
         }
         return count;
+    }
+
+    private static int stackMode(CommandSourceStack source, String mode) {
+        if (!(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            source.sendFailure(literal("stackmode 只能由玩家执行"));
+            return 0;
+        }
+        com.bandybus.topolib.api.StackDirection direction;
+        try {
+            direction = com.bandybus.topolib.api.StackDirection.valueOf(mode.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            source.sendFailure(literal("mode 必须是 source/sink/both"));
+            return 0;
+        }
+        Topology topology = TopolibServer.topology(source.getServer());
+        NodePos pos = TopolibServer.posOf((net.minecraft.server.level.ServerLevel) player.level(), player.blockPosition());
+        if (!topology.setStackDirection(pos, direction)) {
+            source.sendFailure(literal("该位置没有已登记节点"));
+            return 0;
+        }
+        source.sendSuccess(() -> literal("stackmode=" + direction), false);
+        return 1;
     }
 
     private static Component literal(String text) {

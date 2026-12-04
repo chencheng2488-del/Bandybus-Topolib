@@ -333,6 +333,7 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
 
     private void renderMainPage(GuiGraphics graphics, TopolibNetwork.StateSnapshot snapshot,
                                 ScreenSkin skin) {
+        graphics.drawString(font, "Stack: src / sink / both", 10, 132, skin.colorSubtle(), false);
         graphics.drawString(font, Component.translatable("topolib.screen.rate"), 10, 38,
                 skin.colorSubtle(), false);
         graphics.drawString(font, Component.literal("/t"), 176, 38, skin.colorSubtle(), false);
@@ -542,6 +543,18 @@ public final class EndpointScreen extends AbstractContainerScreen<EndpointMenu> 
                 TopolibNetwork.StateSnapshot snapshot = snapshot();
                 if (snapshot != null) {
                     send("enabled", snapshot.enabled() ? 0 : 1);
+                }
+                return true;
+            }
+        }
+
+        if (page == 0 && y >= 128 && y <= 145) {
+            String mode = x >= 10 && x <= 45 ? "source"
+                    : x >= 50 && x <= 85 ? "sink"
+                    : x >= 90 && x <= 130 ? "both" : null;
+            if (mode != null) {
+                if (minecraft != null && minecraft.player != null) {
+                    minecraft.player.connection.sendCommand("topolib stackmode " + mode);
                 }
                 return true;
             }
