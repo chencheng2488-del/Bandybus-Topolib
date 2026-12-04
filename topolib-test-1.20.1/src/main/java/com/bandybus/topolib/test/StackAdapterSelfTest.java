@@ -115,6 +115,39 @@ final class StackAdapterSelfTest {
         } catch (Throwable throwable) {
             System.out.println("[STACKTEST] discovery_error " + throwable);
         }
-        System.out.println("[STACKTEST] item_ok=" + itemOk + " fluid_ok=" + fluidOk + " discovery_ok=" + discoveryOk);
+        boolean fluidDiscoveryOk = false;
+        try {
+            net.minecraft.core.BlockPos a = new net.minecraft.core.BlockPos(4, 100, 0);
+            net.minecraft.core.BlockPos b = new net.minecraft.core.BlockPos(6, 100, 0);
+            level.setBlock(a, TestMod.TANK_BLOCK.get().defaultBlockState(), 3);
+            level.setBlock(b, TestMod.TANK_BLOCK.get().defaultBlockState(), 3);
+            var src = level.getBlockEntity(a).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER).resolve().orElse(null);
+            var dst = level.getBlockEntity(b).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER).resolve().orElse(null);
+            if (src != null && dst != null) {
+                src.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 3),
+                        net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                var nodeA = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, a);
+                var nodeB = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, b);
+                var fluidTopology = new com.bandybus.topolib.core.Topology(com.bandybus.topolib.forge.TopolibApi.nodeTypes(),
+                        com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                            @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos pos) { return true; }
+                            @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos pos) { return null; }
+                        }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+                var type = com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.CONTAINER;
+                fluidTopology.register(nodeA, com.bandybus.topolib.forge.TopolibApi.nodeTypes().require(type), null);
+                fluidTopology.register(nodeB, com.bandybus.topolib.forge.TopolibApi.nodeTypes().require(type), null);
+                com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.bindStorage(fluidTopology, nodeA, level, a);
+                com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.bindStorage(fluidTopology, nodeB, level, b);
+                fluidTopology.setStackDirection(nodeA, com.bandybus.topolib.api.StackDirection.SOURCE);
+                fluidTopology.setStackDirection(nodeB, com.bandybus.topolib.api.StackDirection.SINK);
+                fluidTopology.connect(nodeA, nodeB);
+                com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(fluidTopology);
+                fluidDiscoveryOk = r.moved() == 3L && dst.getFluidInTank(0).getAmount() == 3;
+            }
+        } catch (Throwable throwable) {
+            System.out.println("[STACKTEST] fluid_discovery_error " + throwable);
+        }
+        System.out.println("[STACKTEST] item_ok=" + itemOk + " fluid_ok=" + fluidOk + " discovery_ok=" + discoveryOk
+                + " fluid_discovery_ok=" + fluidDiscoveryOk);
     }
 }

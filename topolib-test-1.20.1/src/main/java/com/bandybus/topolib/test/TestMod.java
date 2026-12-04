@@ -18,8 +18,20 @@ public final class TestMod {
 
     public static final String MOD_ID = "bandybus_topolib_test";
     private static boolean stackRan;
+    public static final net.minecraftforge.registries.DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS =
+            net.minecraftforge.registries.DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.BLOCKS, MOD_ID);
+    public static final net.minecraftforge.registries.DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+            net.minecraftforge.registries.DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
+    public static final net.minecraftforge.registries.RegistryObject<TestTankBlock> TANK_BLOCK =
+            BLOCKS.register("test_tank", TestTankBlock::new);
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<?>> TANK_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("test_tank", () -> net.minecraft.world.level.block.entity.BlockEntityType
+                    .Builder.of(TestTankBlock.TestTankBlockEntity::new, TANK_BLOCK.get()).build(null));
 
     public TestMod() {
+        net.minecraftforge.eventbus.api.IEventBus bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         TestNodes.registerAll();
         TopolibApi.addStorageResolver(new TestHarness());
 
