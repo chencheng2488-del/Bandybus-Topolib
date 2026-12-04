@@ -141,6 +141,40 @@ public final class NeoForgeSelfTest {
         } catch (Throwable t) {
             log("container_discovery_error=" + t); failures++;
         }
+        try {
+            net.minecraftforge.fluids.capability.templates.FluidTank fa =
+                    new net.minecraftforge.fluids.capability.templates.FluidTank(1000);
+            net.minecraftforge.fluids.capability.templates.FluidTank fb =
+                    new net.minecraftforge.fluids.capability.templates.FluidTank(1000);
+            fa.fill(new net.minecraftforge.fluids.FluidStack(
+                    net.minecraft.world.level.material.Fluids.WATER, 3),
+                    net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            com.bandybus.topolib.api.NodePos na = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(
+                    level, new net.minecraft.core.BlockPos(20, 100, 10));
+            com.bandybus.topolib.api.NodePos nb = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(
+                    level, new net.minecraft.core.BlockPos(22, 100, 10));
+            com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(
+                    com.bandybus.topolib.forge.TopolibApi.nodeTypes(),
+                    com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                    new com.bandybus.topolib.core.WorldAccess() {
+                        @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                        @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                    }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            var type = com.bandybus.topolib.forge.TopolibApi.nodeTypes().require(
+                    com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            local.setStackStorage(na, new com.bandybus.topolib.forge.fluid.FluidStackStorageView(fa));
+            local.setStackStorage(nb, new com.bandybus.topolib.forge.fluid.FluidStackStorageView(fb));
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
+            boolean ok = r.moved() == 3L && fb.getFluidAmount() == 3;
+            log("fluid_transport=" + ok + " moved=" + r.moved());
+            if (!ok) failures++;
+        } catch (Throwable t) {
+            log("fluid_transport_error=" + t); failures++;
+        }
         return failures;
     }
 
