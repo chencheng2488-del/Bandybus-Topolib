@@ -60,7 +60,9 @@ public final class NeoForge1218SelfTest {
         }
         log("failures=" + failures);
         log("DONE");
-        event.getServer().halt(false);
+        if (!Boolean.getBoolean("topolib.keepserver")) {
+            event.getServer().halt(false);
+        }
     }
 
     private static int run(ServerLevel level) {
@@ -108,6 +110,7 @@ public final class NeoForge1218SelfTest {
                 BlockSnapshot.create(level.dimension(), level, chestPos),
                 Blocks.STONE.defaultBlockState(), null));
         failures += check("discovery_place", topology.isRegistered(TopolibServer.posOf(level, chestPos)));
+        failures += check("linker_item", com.bandybus.topolib.neoforge1218.item.TopolibItems.LINKER.get() != null);
         failures += check("command_stats=" + commandResult, commandResult > 0);
         return failures;
     }

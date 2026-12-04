@@ -19,9 +19,22 @@ neoForge {
         }
     }
     runs {
+        client {
+            client()
+            systemProperty 'topolib.gui1218', System.getenv('TOPOLIB_GUI1218') ?: 'false'
+            def quick = System.getenv('TOPOLIB_QUICKPLAY')
+            systemProperty 'topolib.quickplay', quick ? 'true' : 'false'
+            if (quick) programArguments.addAll('--quickPlayMultiplayer', '127.0.0.1:25569')
+            if (System.getenv('TOPOLIB_GUI1218')) {
+                jvmArguments.addAll('-Dhttp.proxyHost=127.0.0.1', '-Dhttp.proxyPort=1',
+                        '-Dhttps.proxyHost=127.0.0.1', '-Dhttps.proxyPort=1',
+                        '-Dhttp.nonProxyHosts=127.0.0.1|localhost')
+            }
+        }
         server {
             server()
             systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
+            systemProperty 'topolib.keepserver', System.getenv('TOPOLIB_KEEPSERVER') ?: 'false'
         }
     }
 }

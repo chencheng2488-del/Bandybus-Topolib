@@ -1,15 +1,19 @@
 package com.bandybus.topolib.neoforge1218;
 
+import com.bandybus.topolib.neoforge1218.discovery.NodeDiscovery;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import com.bandybus.topolib.neoforge1218.discovery.NodeDiscovery;
 
-/** NeoForge 1.20.4 入口骨架。 */
-@Mod("bandybus_topolib")
+/** NeoForge 1.21.8 入口。 */
+@Mod(TopolibNeo1218Mod.MOD_ID)
 public final class TopolibNeo1218Mod {
+    public static final String MOD_ID = "bandybus_topolib";
 
-    public TopolibNeo1218Mod() {
+    public TopolibNeo1218Mod(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerStarted);
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerStopping);
@@ -21,7 +25,10 @@ public final class TopolibNeo1218Mod {
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onServerStarted);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onServerTick);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onLevelUnload);
+        com.bandybus.topolib.neoforge1218.net.TopolibNetwork.register(modBus);
+        com.bandybus.topolib.neoforge1218.item.TopolibItems.register(modBus);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            com.bandybus.topolib.neoforge1218.client.TopolibClientAutoTest.register(modBus);
+        }
     }
-
-
 }
