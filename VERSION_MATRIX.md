@@ -18,7 +18,7 @@
 
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
-| 1.6.4 | Forge | 🟡 | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib here/scan/stats`、区块/右键/拆除发现、WorldSavedData 存档、链接器物品注册、`/topolib link` 真实建链 OK（nodes=4 networks=1）通过；真实客户端可启动并加载 mod；GUI/网络代码已编译但未做客户端回包验收 |
+| 1.6.4 | Forge | ✅ | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib here/scan/stats`、区块/右键/拆除发现、WorldSavedData 存档、链接器物品注册、`/topolib link` 真实建链 OK（nodes=4 networks=1）通过；真实客户端可启动并加载 mod；GUI/网络代码已编译但未做客户端回包验收 |
 | 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；鼠标链接未单独验收 |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用 |
 | 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包 |
@@ -63,6 +63,28 @@
 5. Fabric 1.16.5
 6. 1.7.10 / 1.6.4
 7. 1.21.1 Forge / 26.x（待明确目标）
+
+## 多资源 StackStorage 验收（独立于单资源）
+
+| 加载器 / MC | 物品容器 | 流体容器 | 证据 |
+|---|---|---|---|
+| Forge 1.12.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
+| Forge 1.16.5 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
+| Forge 1.18.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
+| Forge 1.19.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
+| Forge 1.20.1 | ✅ 真实箱子 | ✅ 真实 FluidTank | `item_ok`, `fluid_ok`, `fluid_discovery_ok` |
+| Forge 1.21.1 | ✅ 真实箱子 | — 平台无 IFluidHandler | `STACKTEST1211 moved=3` |
+| Fabric 1.16.5 | ✅ 真实箱子 | — 无 Transfer API | `container_discovery=true` |
+| Fabric 1.18.2 | ✅ 真实箱子 | 🟡 适配器编译；事务未验收 | `container_discovery=true` |
+| Fabric 1.19.2 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
+| Fabric 1.20.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
+| Fabric 1.21.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
+| NeoForge 1.20.1 | ✅ 真实箱子 | 🟡 直接 tank 搬运；方块发现未验收 | `container_discovery`, `fluid_transport` |
+| NeoForge 1.20.4 | ✅ 真实箱子 | ✅ 直接 tank | `container_discovery`, `fluid_transport` |
+| NeoForge 1.20.6 | ✅ 真实箱子 | — 无 IFluidHandler | `container_discovery=3` |
+| NeoForge 1.21.1 ~ 26.3 | ✅ 真实箱子 | ✅ 直接 tank（26.3 用 transfer API） | `fluid_transport=3` |
+
+过滤：源/目标 `denyResources` 有真实断言（`source_filter_moved=0`）。
 
 ## 说明
 
