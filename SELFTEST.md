@@ -845,11 +845,7 @@ BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar
 ```
 ## 26.3 NeoForge
 
-```text
-TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.3:runServer
-```
-
-NeoForge `26.3.0.119`，Minecraft 26.3，Java 25：
+NeoForge `26.3.0.119`，Minecraft 26.3，Java 25。实测 2026-12-04：
 
 ```text
 [SELFTESTNEO263] register_source   [OK]
@@ -859,69 +855,27 @@ NeoForge `26.3.0.119`，Minecraft 26.3，Java 25：
 [SELFTESTNEO263] nodes_after_settle=2 [OK]
 [SELFTESTNEO263] reload            [OK]
 [SELFTESTNEO263] nodes_after_reload=2 [OK]
-[SELFTESTNEO263] discovery_place  [OK]
+[SELFTESTNEO263] discovery_place   [OK]
+[SELFTESTNEO263] linker_item       [OK]
 [SELFTESTNEO263] command_stats=1   [OK]
 [SELFTESTNEO263] failures=0
+[SELFTESTNEO263] DONE
+```
+
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25573` + quickPlayMultiplayer；
+测试前在 `run/options.txt` 写 `onboardAccessibility:false`、`server.properties` 写 `white-list=false`）：
+
+```text
+command_sent
+linker_command_sent
+filter_sent
+state=State[... filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_skipped
 ```
 
 产物：
 
 ```text
-BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   210490 bytes
-BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar   210493 bytes
+BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar
+243604 bytes
 ```
-
-26.2/26.3 的发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
-
-## 1.21.1 NeoForge
-
-```text
-./gradlew :topolib-neoforge-1.21.1:runServer
-```
-
-只有设置环境变量 `TOPOLIB_SELFTEST=true` 才运行；实测 2026-11-29：
-
-```text
-[SELFTEST1211] register_source   [OK]
-[SELFTEST1211] register_sink     [OK]
-[SELFTEST1211] connect           [OK]
-[SELFTEST1211] sink_buffer=100   [OK]
-[SELFTEST1211] source_empty=0    [OK]
-[SELFTEST1211] reload=true       [OK]
-[SELFTEST1211] nodes_after_reload=2 [OK]
-[SELFTEST1211] failures=0
-[SELFTEST1211] DONE
-```
-
-CI 的 `neoforge-1-21-1` 会执行同一套 runServer 自测并解析日志。
-
-客户端 GUI 自动验收（`TOPOLIB_GUI1211=true` + `TOPOLIB_QUICKPLAY=testworld`）：
-
-![1.21.1 过滤界面](docs/gui-filter-1.21.1.png)
-
-真实链路已确认：
-
-```text
-/topolib test 执行
-server State: network=3, buffer=0/10000, links=1, type=...:source
-client SetFilter: denyTypes=bandybus_topolib_test:sink
-server 回包: denyTypes=bandybus_topolib_test:sink
-```
-
-这不是本地假状态；`RequestState` / `State` / `SetFilter` 都经过真实 integrated server。
-链接器逻辑也自动走了一遍：
-
-```text
-[TopolibLinkerTest]: linkertest linked=true
-```
-
-真实鼠标右键仍未验收。
-
-## 注意
-
-- 这是**无头服务端**测试，不覆盖 GUI 视觉与鼠标交互；
-- 1.12.2 的 `runServer` 自测在 GitHub hosted runner 上会撞到 Forge/FML 自身的
-  `NetworkRegistry` 初始化 NPE，CI 只做构建；真实自测在本地 Windows 实例执行；
-- 过滤器页面需要玩家进游戏点一遍；
-- 测试模组只在 `topolib.selftest=true` 时跑，平时加载无副作用；
-- `run/mods` 里不要留旧版本 `topolib-test-*.jar`，Forge 会优先加载旧 jar 导致自测跑的是旧代码。

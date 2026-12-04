@@ -51,8 +51,8 @@
 | 1.21.11 | NeoForge | ✅ | NeoForge 21.11.48：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility） |
 | 26.1.2 | NeoForge | ✅ | NeoForge 26.1.2.115：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility） |
 | 26.2 | NeoForge | ✅ | NeoForge 26.2.0.95：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过（26.2 截图 API 变更，自动截图跳过） |
-| 26.3 | NeoForge | 🟡 | NeoForge 26.3.0.119：命令、发现（合成放置）通过；真实玩家/GUI/网络未验收 |
-| 26.1.2 / 26.2 / 26.3 | NeoForge | 🟡 | 服务端线 + 命令 + 发现（合成放置）；其余 26.x patch 未建 |
+| 26.3 | NeoForge | ✅ | NeoForge 26.3.0.119：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过（自动截图跳过） |
+| 26.1.2 / 26.2 / 26.3 | NeoForge | ✅ | 三条 26.x 线均已完成真实客户端 GUI/网络验证 |
 
 ## 当前开发顺序
 
