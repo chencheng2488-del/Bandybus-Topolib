@@ -115,10 +115,28 @@ public final class TopolibCommand {
                                                 context.getSource(),
                                                 BlockPosArgument.getLoadedBlockPos(context, "pos"),
                                                 IntegerArgumentType.getInteger(context, "rate"))))))
+                .then(Commands.literal("stackmode")
+                        .then(Commands.literal("source").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SOURCE)))
+                        .then(Commands.literal("sink").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SINK)))
+                        .then(Commands.literal("both").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.BOTH))))
                 .then(Commands.literal("test")
                         .executes(context -> test(context.getSource())))
                 .then(Commands.literal("linkertest")
                         .executes(context -> linkerTest(context.getSource()))));
+    }
+
+    private static int stackmode(CommandSourceStack source, com.bandybus.topolib.api.StackDirection direction)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer player = source.getPlayerOrException();
+        var topology = com.bandybus.topolib.neoforge.TopolibServer.topology(source.getServer());
+        var node = com.bandybus.topolib.neoforge.TopolibServer.posOf(player.serverLevel(), player.blockPosition());
+        if (!topology.isRegistered(node)) {
+            source.sendFailure(net.minecraft.network.chat.Component.literal("当前方块不是 Topolib 节点"));
+            return 0;
+        }
+        topology.setStackDirection(node, direction);
+        source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("stackmode=" + direction), true);
+        return 1;
     }
 
     private static int test(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
