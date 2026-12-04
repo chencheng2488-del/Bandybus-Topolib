@@ -25,7 +25,7 @@
 | 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器真实鼠标未验收 |
 | 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器真实鼠标未验收 |
 | 1.20.1 | Forge | ✅ | 参考实现；Ars 消费者；GUI/网络/链接器完整 |
-| 1.21.1 | Forge | 🟡 | Forge 52.1.21：独立服务端 + 真实客户端 `/topolib gui` -> OpenGui -> GUI -> Ping 回服务端通过（`gui_ping 0 64 0`）；链接器物品已注册；过滤界面/真实鼠标未验收 |
+| 1.21.1 | Forge | 🟡 | Forge 52.1.21：独立服务端 + 真实客户端 `/topolib gui` -> OpenGui -> GUI -> Ping 回服务端通过（`gui_ping 0 64 0`）；GUI 截图与 Ping 回包通过；GUI 截图与 Ping 回包通过；链接器物品已注册；过滤界面/真实鼠标未验收 |
 
 ## Fabric
 

@@ -928,3 +928,9 @@ DONE
 链接器物品 `bandybus_topolib:linker` 已注册并随服务端启动；真实鼠标连接未验收。
 
 
+截图：`docs/gui-1.21.1-forge.png`（真实客户端 Screen，Ping 回包已验证）。
+
+
+截图：`docs/gui-1.21.1-forge.png`（真实客户端 Screen，Ping 回包已验证）。
+
+

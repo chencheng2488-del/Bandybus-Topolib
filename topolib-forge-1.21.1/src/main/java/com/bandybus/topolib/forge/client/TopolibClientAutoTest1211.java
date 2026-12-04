@@ -12,6 +12,7 @@ public final class TopolibClientAutoTest1211 {
     private static int ticks;
     private static boolean commandSent;
     private static boolean pingSent;
+    private static boolean screenshotSent;
 
     private TopolibClientAutoTest1211() {
     }
@@ -42,6 +43,12 @@ public final class TopolibClientAutoTest1211 {
             pingSent = true;
             TopolibSimpleNetwork.ping(0, 64, 0);
             LogManager.getLogger("TopolibGui1211").warn("screen_open ping_sent");
+        } else if (!screenshotSent) {
+            screenshotSent = true;
+            net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,
+                    minecraft.getMainRenderTarget(), message -> LogManager.getLogger("TopolibGui1211")
+                            .warn("screenshot: {}", message.getString()));
+            LogManager.getLogger("TopolibGui1211").warn("screenshot_saved");
         } else if (ticks > 80) {
             LogManager.getLogger("TopolibGui1211").warn("DONE");
             minecraft.stop();
