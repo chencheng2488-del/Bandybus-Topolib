@@ -67,7 +67,7 @@ NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 未完成：
 
 ```text
-Forge 1.6.4    最小入口已跑通；core/命令/存档/网络未接
+Forge 1.6.4    最小入口 + core 自测已跑通；命令/存档/网络未接
 Forge 1.21.1   编译通过但 runServer 不加载 classes；脚手架已删除
 ```
 
@@ -80,9 +80,11 @@ Forge 1.21.1   编译通过但 runServer 不加载 classes；脚手架已删除
 Forge Mod Loader has identified 4 mods to load
 Forge Mod Loader has successfully loaded 4 mods
 [SELFTEST164] server_starting
+[SELFTEST164] source_ok=true sink_ok=true connect=OK linked=true
+[SELFTEST164] core_failures=0
 ```
 
-仍未接 core/命令/存档/网络；这是“最小适配器”，不是完整 1.6.4 功能线。
+core 注册/连接 selftest 已通过（`core_failures=0`）；命令/存档/网络仍未接，不是完整 1.6.4 功能线。
 
 可用缓存：
 

@@ -21,3 +21,6 @@ forge-installer-1.6.4.jar
 minecraftforge-universal-*.jar
 minecraft_server.*.jar
 installer.log
+*.zip
+*.log.*
+server.log.*

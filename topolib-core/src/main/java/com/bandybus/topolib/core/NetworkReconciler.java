@@ -5,6 +5,7 @@ import com.bandybus.topolib.api.NetworkId;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -185,7 +186,12 @@ final class NetworkReconciler {
                 sorted.add(copy);
             }
         }
-        Collections.sort(sorted, (a, b) -> a.get(0).compareTo(b.get(0)));
+        Collections.sort(sorted, new Comparator<List<NodePos>>() {
+            @Override
+            public int compare(List<NodePos> a, List<NodePos> b) {
+                return a.get(0).compareTo(b.get(0));
+            }
+        });
         return sorted;
     }
 

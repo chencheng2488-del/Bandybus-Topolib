@@ -25,6 +25,7 @@ Done (0.765s)!
 - 最小 `@Mod` 类能编译成 jar
 - Forge 1.6.4 服务端能识别并加载
 - `FMLServerStartingEvent` 能触发并打印自测日志
+- core/api/graph 状态机 selftest 通过：`core_failures=0`
 
 ## 为什么不用 ForgeGradle
 
