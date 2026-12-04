@@ -527,7 +527,7 @@ screenshot_saved
 
 ```text
 BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
-240585 bytes
+240831 bytes
 ```
 
 链接器物品已注册并通过 `linker_item` 自测；真实鼠标右键链路仍未单独验收。
