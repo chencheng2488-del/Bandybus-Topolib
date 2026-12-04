@@ -116,6 +116,9 @@ public final class NeoForge12111SelfTest {
         failures += check("discovery_place", topology.isRegistered(TopolibServer.posOf(level, chestPos)));
         failures += check("linker_item", com.bandybus.topolib.neoforge12111.item.TopolibItems.LINKER.get() != null);
         failures += check("command_stats=" + commandResult, commandResult > 0);
+        if (!ContainerDiscoverySelfTest.run(level)) {
+            failures++;
+        }
         return failures;
     }
 
