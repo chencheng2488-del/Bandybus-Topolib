@@ -129,9 +129,14 @@ public final class ContainerStackStorageView implements StackStorage {
         return ResourceKey.of(id.getNamespace(), id.getPath());
     }
 
-    /** 当前只对无组件变体做还原；带组件变体的物品不会被错误合并。 */
     private static String variantOf(ItemStack stack) {
-        return "";
+        net.minecraft.core.component.DataComponentPatch patch = stack.getComponentsPatch();
+        if (patch.isEmpty()) {
+            return "";
+        }
+        return net.minecraft.core.component.DataComponentPatch.CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, patch)
+                .result().map(Object::toString).orElse("");
     }
 
     private static ItemStack materialize(ResourceStack stack) {

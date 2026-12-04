@@ -36,6 +36,8 @@ final class ContainerDiscoverySelfTest {
             if (source == null || sink == null) {
                 return false;
             }
+            source.clearContent();
+            sink.clearContent();
             source.setItem(0, new ItemStack(Items.DIAMOND, 3));
             NodePos nodeA = NodeBindings.nodePos(level, a);
             NodePos nodeB = NodeBindings.nodePos(level, b);
