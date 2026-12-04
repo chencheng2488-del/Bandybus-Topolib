@@ -27,6 +27,17 @@ public final class Forge164Command implements ICommand {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
+        if (args.length > 0 && "gui".equalsIgnoreCase(args[0])) {
+            if (sender instanceof net.minecraft.entity.player.EntityPlayerMP) {
+                net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();
+                com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.openGui(
+                        (net.minecraft.entity.player.EntityPlayerMP) sender, at.posX, at.posY, at.posZ);
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("[topolib] gui requested"));
+            } else {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("gui 只能由玩家执行"));
+            }
+            return;
+        }
         if (args.length > 0 && "here".equalsIgnoreCase(args[0])) {
             Forge164Runtime.bind(sender.getEntityWorld());
             net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();

@@ -12,6 +12,7 @@ repositories { mavenCentral() }
 dependencies {
     compile files('mcp-forge-universal.jar')
     compile files('mcp-minecraft_server.jar')
+    compile files('mcp-minecraft_client.jar')
 }
 
 sourceSets {

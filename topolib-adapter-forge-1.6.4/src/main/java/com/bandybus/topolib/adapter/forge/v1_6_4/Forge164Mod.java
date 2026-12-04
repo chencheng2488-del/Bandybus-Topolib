@@ -13,6 +13,7 @@ public final class Forge164Mod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.init();
         GameRegistry.registerItem(new com.bandybus.topolib.adapter.forge.v1_6_4.item.Forge164LinkerItem(),
                 "bandybus_topolib_linker");
         System.out.println("[SELFTEST164] linker_registered");
