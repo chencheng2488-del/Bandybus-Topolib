@@ -24,6 +24,7 @@ public final class TestMod {
 
         MinecraftForge.EVENT_BUS.addListener(TestMod::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TestMod::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent event) -> StackAdapterSelfTest.run());
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
     }
 
