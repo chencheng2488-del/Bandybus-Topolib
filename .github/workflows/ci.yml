@@ -55,6 +55,8 @@ jobs:
       - name: Ensure wrapper is executable
         run: chmod +x gradlew
       - name: Build Forge 1.7.10 adapter
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
         run: ./gradlew --no-daemon build
 
   neoforge-1-21-1:
