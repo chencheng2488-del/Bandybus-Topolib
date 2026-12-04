@@ -131,6 +131,30 @@ public final class FabricSelfTest {
             log("fluid_transport=" + fluidOk + " moved=" + fr.moved());
         } catch (Throwable t) { log("fluid_error=" + t); }
         log("fluid_ok=" + fluidOk);
+        boolean tankTransport = false;
+        try {
+            var p1 = new net.minecraft.core.BlockPos(48, 100, 10); var p2 = new net.minecraft.core.BlockPos(50, 100, 10);
+            level.setBlockAndUpdate(p1, com.bandybus.topolib.fabric.testtank.FabricTestTank.BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(p2, com.bandybus.topolib.fabric.testtank.FabricTestTank.BLOCK.defaultBlockState());
+            var b1 = (com.bandybus.topolib.fabric.testtank.TestTankBlockEntity) level.getBlockEntity(p1);
+            var b2 = (com.bandybus.topolib.fabric.testtank.TestTankBlockEntity) level.getBlockEntity(p2);
+            new com.bandybus.topolib.fabric.fluid.FluidStackStorageView(b1.storage).insert(new com.bandybus.topolib.api.ResourceStack(com.bandybus.topolib.api.ResourceKey.of("minecraft", "water"), "", 3L), false);
+            var n1 = TopolibFabricServer.posOf(level, p1); var n2 = TopolibFabricServer.posOf(level, p2);
+            var tt = new com.bandybus.topolib.core.Topology(TopolibFabricApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            var ct = TopolibFabricApi.nodeTypes().require(FabricContainerDiscovery.CONTAINER);
+            tt.register(n1, ct, null); tt.register(n2, ct, null);
+            FabricContainerDiscovery.bindStorage(tt, n1, level, p1); FabricContainerDiscovery.bindStorage(tt, n2, level, p2);
+            tt.setStackDirection(n1, com.bandybus.topolib.api.StackDirection.SOURCE); tt.setStackDirection(n2, com.bandybus.topolib.api.StackDirection.SINK);
+            tt.connect(n1, n2);
+            var tr = com.bandybus.topolib.core.StackTransport.settle(tt);
+            tankTransport = tr.moved() == 3L && b2.storage.getAmount() == 3L;
+            log("tank_transport=" + tankTransport + " moved=" + tr.moved());
+        } catch (Throwable t) { log("tank_transport_error=" + t); }
+        log("tank_transport_ok=" + tankTransport);
         return failures;
     }
 
