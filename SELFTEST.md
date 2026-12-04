@@ -905,3 +905,6 @@ BandyBus_Topolib_1.21.1-Forge-0.2.0-beta.3.jar
 ```
 
 边界：这是服务端/命令/存档适配器；GUI、网络、链接器未接，不能标 ✅。
+新增最小 GUI/网络骨架（Forge `SimpleChannel`，`/topolib gui`），服务端初始化无崩溃；真实客户端尚未验收。
+
+

@@ -32,6 +32,7 @@ public final class TopolibMod {
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         // 配置要先注册：服务端启动时会读它
         TopolibConfig.register();
+        com.bandybus.topolib.forge.net.TopolibSimpleNetwork.init();
         MinecraftForge.EVENT_BUS.addListener(TopolibMod::onServerStarted);
         // 节点发现：区块加载 / 放置 / 拆除事件驱动，节点集合只由世界状态决定
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.discovery.NodeDiscovery.class);
