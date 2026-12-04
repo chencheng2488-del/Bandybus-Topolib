@@ -38,6 +38,7 @@ public final class Forge1122SelfTest {
             failures += topologyRoundTrip(topology, savedData);
             failures += worldAccessCheck(server, worldAccess);
             failures += transferScenario(server, topology, worldAccess);
+            failures += containerScenario(server);
         } catch (RuntimeException exception) {
             log("exception=" + exception);
             exception.printStackTrace();
@@ -45,6 +46,38 @@ public final class Forge1122SelfTest {
         }
         log("failures=" + failures);
         log("DONE");
+    }
+
+    private static int containerScenario(MinecraftServer server) {
+        int failures = 0;
+        try {
+            WorldServer world = server.getWorld(0);
+            BlockPos a = new BlockPos(10, 100, 10); BlockPos b = new BlockPos(12, 100, 10);
+            world.setBlockState(a, net.minecraft.init.Blocks.CHEST.getDefaultState(), 3);
+            world.setBlockState(b, net.minecraft.init.Blocks.CHEST.getDefaultState(), 3);
+            net.minecraftforge.items.IItemHandler ha = world.getTileEntity(a).getCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
+            net.minecraftforge.items.IItemHandler hb = world.getTileEntity(b).getCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
+            for (int i = 0; i < ha.getSlots(); i++) ha.extractItem(i, Integer.MAX_VALUE, false);
+            for (int i = 0; i < hb.getSlots(); i++) hb.extractItem(i, Integer.MAX_VALUE, false);
+            ha.insertItem(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.DIAMOND, 3), false);
+            NodePos na = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, a);
+            NodePos nb = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, b);
+            Topology local = new Topology(Forge1122Api.nodeTypes(), com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(NodePos p) { return true; }
+                    @Override public ResourceStorage storageAt(NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            NodeType type = Forge1122Api.nodeTypes().require(com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.bindStorage(local, na, world, a);
+            com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.bindStorage(local, nb, world, b);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport report = com.bandybus.topolib.core.StackTransport.settle(local);
+            failures += check("container_discovery", report.moved() == 3L && hb.getStackInSlot(0).getCount() == 3);
+        } catch (Throwable t) { log("container_error=" + t); failures++; }
+        return failures;
     }
 
     private static int nbtRoundTrip(Forge1122SavedData savedData) {
