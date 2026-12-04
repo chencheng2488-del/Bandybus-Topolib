@@ -60,7 +60,9 @@ public final class NeoForge1204SelfTest {
         }
         log("failures=" + failures);
         log("DONE");
-        event.getServer().halt(false);
+        if (!Boolean.getBoolean("topolib.keepserver")) {
+            event.getServer().halt(false);
+        }
     }
 
     private static int run(ServerLevel level) {
@@ -108,6 +110,7 @@ public final class NeoForge1204SelfTest {
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
             commandResult = 0;
         }
+        failures += check("linker_item", com.bandybus.topolib.neoforge1204.item.TopolibItems.LINKER.get() != null);
         failures += check("command_stats=" + commandResult, commandResult > 0);
         return failures;
     }

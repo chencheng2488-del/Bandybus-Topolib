@@ -489,7 +489,7 @@ BandyBus_Topolib_1.20.1-NeoForge-0.2.0-beta.3.jar
 TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.20.4:runServer
 ```
 
-NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
+NeoForge `20.4.253`，Minecraft 1.20.4。服务端实测 2026-12-04：
 
 ```text
 [SELFTESTNEO1204] register_source   [OK]
@@ -500,19 +500,37 @@ NeoForge `20.4.253`，Minecraft 1.20.4。实测 2026-12-03：
 [SELFTESTNEO1204] reload            [OK]
 [SELFTESTNEO1204] nodes_after_reload=2 [OK]
 [SELFTESTNEO1204] discovery_place  [OK]
+[SELFTESTNEO1204] linker_item      [OK]
 [SELFTESTNEO1204] command_stats=1   [OK]
 [SELFTESTNEO1204] failures=0
 [SELFTESTNEO1204] DONE
 ```
 
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25566` + quickPlayMultiplayer）：
+
+```text
+topolib.quickplay=true
+command_sent
+linker_command_sent
+filter_sent
+state=State[pos=..., typeId=bandybus_topolib_test:discovery,
+  network=-1, buffer=0, capacity=10000, links=0,
+  filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_saved
+```
+
+说明 `/topolib test` 打开界面、`RequestState` 回包、`SetFilter` 写回、`State` 再回包都通了。
+
+![NeoForge 1.20.4 真实客户端过滤回包](docs/gui-filter-1.20.4-neoforge.png)
+
 产物：
 
 ```text
 BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
-201368 bytes
+240585 bytes
 ```
 
-这是服务端骨架；命令/发现/GUI/网络尚未迁移。
+链接器物品已注册并通过 `linker_item` 自测；真实鼠标右键链路仍未单独验收。
 
 ## 1.20.6 NeoForge
 

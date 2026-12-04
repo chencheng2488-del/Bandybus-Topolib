@@ -45,6 +45,7 @@
 - Forge 1.7.10 服务端适配器（RetroFuturaGradle）：存档/命令/自测通过。
 - Fabric 1.16.5 适配器：Yarn 映射、存档/命令/自测、发现/链接器、GUI/网络；真实客户端过滤回包与截图通过。
 - NeoForge 1.20.1 适配器：复用 Forge 1.20.1 层；服务端/存档/重载自测 + 真实客户端 GUI/命令打开；过滤回包未验收。
+- NeoForge 1.20.4 GUI/网络/链接器：真实客户端过滤回包通过。
 - NeoForge 1.20.4 服务端骨架：NeoForge 20.4.253 加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移。
 - NeoForge 1.20.6 服务端骨架：NeoForge 20.6.144 加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移。
 - NeoForge 1.21.4 服务端骨架：NeoForge 21.4.161 加载/存档/重载/命令 stats 自测通过；发现/GUI/网络未迁移。
