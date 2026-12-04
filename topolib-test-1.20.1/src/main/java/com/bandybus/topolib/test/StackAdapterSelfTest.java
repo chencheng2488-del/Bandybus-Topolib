@@ -16,7 +16,7 @@ final class StackAdapterSelfTest {
     private StackAdapterSelfTest() {
     }
 
-    static void run() {
+    static void run(net.minecraft.server.level.ServerLevel level) {
         boolean itemOk = false;
         boolean fluidOk = false;
         try {
@@ -48,6 +48,73 @@ final class StackAdapterSelfTest {
         } catch (Throwable throwable) {
             System.out.println("[STACKTEST] fluid_error " + throwable);
         }
-        System.out.println("[STACKTEST] item_ok=" + itemOk + " fluid_ok=" + fluidOk);
+        boolean discoveryOk = false;
+        try {
+            net.minecraft.core.BlockPos sourcePos = new net.minecraft.core.BlockPos(0, 100, 0);
+            net.minecraft.core.BlockPos sinkPos = new net.minecraft.core.BlockPos(2, 100, 0);
+            level.setBlock(sourcePos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+            level.setBlock(sinkPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+            com.bandybus.topolib.api.TypeId type = com.bandybus.topolib.forge.discovery.NodeBindings.resolve(level, sourcePos);
+            com.bandybus.topolib.api.NodeTypes types = com.bandybus.topolib.forge.TopolibApi.nodeTypes();
+            com.bandybus.topolib.core.Topology topology = new com.bandybus.topolib.core.Topology(types,
+                    com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                    new com.bandybus.topolib.core.WorldAccess() {
+                        @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos pos) { return true; }
+                        @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos pos) { return null; }
+                    }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            com.bandybus.topolib.api.NodePos sourceNode = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, sourcePos);
+            com.bandybus.topolib.api.NodePos sinkNode = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, sinkPos);
+            boolean r1 = topology.register(sourceNode, types.require(type), null);
+            boolean r2 = topology.register(sinkNode, types.require(type), null);
+            System.out.println("[STACKTEST] register=" + r1 + "/" + r2
+                    + " networkAt=" + topology.networkAt(sourceNode)
+                    + " nodes=" + topology.nodes().size());
+            com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.bindStorage(topology, sourceNode, level, sourcePos);
+            com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.bindStorage(topology, sinkNode, level, sinkPos);
+            net.minecraftforge.items.IItemHandler sourceItems = level.getBlockEntity(sourcePos)
+                    .getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+            if (sourceItems != null) {
+                for (int slot = 0; slot < sourceItems.getSlots(); slot++) {
+                    sourceItems.extractItem(slot, Integer.MAX_VALUE, false);
+                }
+                net.minecraftforge.items.IItemHandler sinkClean = level.getBlockEntity(sinkPos)
+                        .getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+                if (sinkClean != null) {
+                    for (int slot = 0; slot < sinkClean.getSlots(); slot++) {
+                        sinkClean.extractItem(slot, Integer.MAX_VALUE, false);
+                    }
+                }
+                topology.setStackDirection(sourceNode, com.bandybus.topolib.api.StackDirection.SOURCE);
+                topology.setStackDirection(sinkNode, com.bandybus.topolib.api.StackDirection.SINK);
+                sourceItems.insertItem(0, new ItemStack(Items.DIAMOND, 3), false);
+                System.out.println("[STACKTEST] storage=" + topology.stackStorageAt(sourceNode)
+                        + " contents=" + (topology.stackStorageAt(sourceNode) == null ? "null"
+                        : topology.stackStorageAt(sourceNode).contents()));
+                com.bandybus.topolib.api.ConnectResult connected = topology.connect(sourceNode, sinkNode);
+                System.out.println("[STACKTEST] edgeTo=" + topology.linksFrom(sourceNode).get(0).to);
+                System.out.println("[STACKTEST] directInsert=" + topology.stackStorageAt(sinkNode).insert(
+                        new com.bandybus.topolib.api.ResourceStack(
+                                com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 1L), true));
+                System.out.println("[STACKTEST] registered=" + topology.isRegistered(sourceNode)
+                        + "/" + topology.isRegistered(sinkNode) + " nodes=" + topology.nodes().size()
+                        + " networkAt=" + topology.networkAt(sourceNode));
+                System.out.println("[STACKTEST] sinkStorage=" + topology.stackStorageAt(sinkNode)
+                        + " sinkContents=" + (topology.stackStorageAt(sinkNode) == null ? "null"
+                        : topology.stackStorageAt(sinkNode).contents())
+                        + " links=" + topology.linksFrom(sourceNode).size());
+                com.bandybus.topolib.core.TransferReport report = com.bandybus.topolib.core.StackTransport.settle(topology);
+                net.minecraftforge.items.IItemHandler sinkItems = level.getBlockEntity(sinkPos)
+                        .getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+                System.out.println("[STACKTEST] debug type=" + type + " connected=" + connected
+                        + " moved=" + report.moved()
+                        + " sinkCount=" + (sinkItems == null ? -1 : sinkItems.getStackInSlot(0).getCount()));
+                discoveryOk = type != null && connected == com.bandybus.topolib.api.ConnectResult.OK
+                        && report.moved() == 3L && sinkItems != null
+                        && sinkItems.getStackInSlot(0).getCount() == 3;
+            }
+        } catch (Throwable throwable) {
+            System.out.println("[STACKTEST] discovery_error " + throwable);
+        }
+        System.out.println("[STACKTEST] item_ok=" + itemOk + " fluid_ok=" + fluidOk + " discovery_ok=" + discoveryOk);
     }
 }

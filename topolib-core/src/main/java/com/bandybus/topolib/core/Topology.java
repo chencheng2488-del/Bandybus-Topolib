@@ -68,6 +68,8 @@ public final class Topology {
     private final TopologyPersistence persistence;
     private final TopologySettlement settlement;
     private final Map<NodePos, StackStorage> stackStorages = new HashMap<NodePos, StackStorage>();
+    private final Map<NodePos, com.bandybus.topolib.api.StackDirection> stackDirections =
+            new HashMap<NodePos, com.bandybus.topolib.api.StackDirection>();
     private final TopologyScanner scanner;
 
     private final SimpleGraph<NodePos> graph = new SimpleGraph<NodePos>();
@@ -423,6 +425,18 @@ public final class Topology {
         }
         stackStorages.put(pos, storage);
         return true;
+    }
+
+    public boolean setStackDirection(NodePos pos, com.bandybus.topolib.api.StackDirection direction) {
+        if (pos == null || direction == null || !isRegistered(pos)) {
+            return false;
+        }
+        stackDirections.put(pos, direction);
+        return true;
+    }
+
+    public com.bandybus.topolib.api.StackDirection stackDirectionAt(NodePos pos) {
+        return stackDirections.get(pos);
     }
 
     public StackStorage stackStorageAt(NodePos pos) {

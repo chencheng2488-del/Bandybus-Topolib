@@ -78,7 +78,10 @@ public final class ItemStackStorageView implements StackStorage {
         }
         ItemStack prototype = prototypes.get(stack.variant());
         if (prototype == null || !stack.key().equals(prototypeKeys.get(stack.variant()))) {
-            return 0L;
+            prototype = materialize(stack);
+            if (prototype == null) {
+                return 0L;
+            }
         }
         long remaining = stack.amount();
         long accepted = 0L;
@@ -124,6 +127,27 @@ public final class ItemStackStorageView implements StackStorage {
     @Override
     public LocalizedText label() {
         return label;
+    }
+
+    private static ItemStack materialize(ResourceStack stack) {
+        net.minecraft.resources.ResourceLocation id =
+                net.minecraft.resources.ResourceLocation.tryParse(stack.key().toString());
+        if (id == null) {
+            return null;
+        }
+        net.minecraft.world.item.Item item = BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
+            return null;
+        }
+        ItemStack result = new ItemStack(item);
+        if (!stack.variant().isEmpty()) {
+            try {
+                result.setTag(net.minecraft.nbt.TagParser.parseTag(stack.variant()));
+            } catch (Exception exception) {
+                return null;
+            }
+        }
+        return result;
     }
 
     private static String variantOf(ItemStack stack) {

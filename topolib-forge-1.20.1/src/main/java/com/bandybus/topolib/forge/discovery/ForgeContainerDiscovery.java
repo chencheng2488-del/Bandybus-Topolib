@@ -30,6 +30,7 @@ public final class ForgeContainerDiscovery {
             TopolibApi.registerNodeType(NodeType.builder(CONTAINER,
                             LocalizedText.literal("item/fluid container"))
                     .roles(NodeRole.STORE)
+                    .linkRule(com.bandybus.topolib.api.LinkRule.both(CONTAINER))
                     .build());
         }
         NodeBindings.bindResolver((level, pos) -> hasContainer(level, pos) ? CONTAINER : null);

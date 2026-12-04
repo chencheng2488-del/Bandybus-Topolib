@@ -63,7 +63,10 @@ public final class FluidStackStorageView implements StackStorage {
         }
         FluidStack prototype = prototypes.get(stack.variant());
         if (prototype == null || !stack.key().equals(prototypeKeys.get(stack.variant()))) {
-            return 0L;
+            prototype = materialize(stack);
+            if (prototype == null) {
+                return 0L;
+            }
         }
         FluidStack toInsert = prototype.copy();
         toInsert.setAmount((int) Math.min(stack.amount(), Integer.MAX_VALUE));
@@ -104,6 +107,27 @@ public final class FluidStackStorageView implements StackStorage {
     @Override
     public LocalizedText label() {
         return label;
+    }
+
+    private static FluidStack materialize(ResourceStack stack) {
+        net.minecraft.resources.ResourceLocation id =
+                net.minecraft.resources.ResourceLocation.tryParse(stack.key().toString());
+        if (id == null) {
+            return null;
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.get(id);
+        if (fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY) {
+            return null;
+        }
+        FluidStack result = new FluidStack(fluid, 1);
+        if (!stack.variant().isEmpty()) {
+            try {
+                result.setTag(net.minecraft.nbt.TagParser.parseTag(stack.variant()));
+            } catch (Exception exception) {
+                return null;
+            }
+        }
+        return result;
     }
 
     private static ResourceKey keyOf(FluidStack fluid) {

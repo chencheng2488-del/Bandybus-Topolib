@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class TestMod {
 
     public static final String MOD_ID = "bandybus_topolib_test";
+    private static boolean stackRan;
 
     public TestMod() {
         TestNodes.registerAll();
@@ -24,7 +25,12 @@ public final class TestMod {
 
         MinecraftForge.EVENT_BUS.addListener(TestMod::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TestMod::onServerStopping);
-        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent event) -> StackAdapterSelfTest.run());
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && !stackRan) {
+                stackRan = true;
+                StackAdapterSelfTest.run(event.getServer().overworld());
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
     }
 
