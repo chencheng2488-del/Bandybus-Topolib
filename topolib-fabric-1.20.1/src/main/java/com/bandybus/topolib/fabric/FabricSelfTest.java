@@ -134,6 +134,28 @@ public final class FabricSelfTest {
             log("fluid_transport=" + fluidOk + " moved=" + fr.moved());
         } catch (Throwable t) { log("fluid_error=" + t); }
         log("fluid_ok=" + fluidOk);
+        boolean tankOk = false;
+        try {
+            var tp = new net.minecraft.core.BlockPos(44, 100, 10);
+            level.setBlockAndUpdate(tp, com.bandybus.topolib.fabric.testtank.FabricTestTank.BLOCK.defaultBlockState());
+            var be = (com.bandybus.topolib.fabric.testtank.TestTankBlockEntity) level.getBlockEntity(tp);
+            new com.bandybus.topolib.fabric.fluid.FluidStackStorageView(be.storage).insert(
+                new com.bandybus.topolib.api.ResourceStack(com.bandybus.topolib.api.ResourceKey.of("minecraft", "water"), "", 3L), false);
+            log("tank_amount=" + be.storage.getAmount() + " fluid=" + be.storage.getResource());
+            log("tank_sided=" + net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(level, tp, null));
+            var tna = TopolibFabricServer.posOf(level, tp);
+            var ttopo = new com.bandybus.topolib.core.Topology(TopolibFabricApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            ttopo.register(tna, TopolibFabricApi.nodeTypes().require(FabricContainerDiscovery.CONTAINER), null);
+            FabricContainerDiscovery.bindStorage(ttopo, tna, level, tp);
+            java.util.List<com.bandybus.topolib.api.ResourceStack> contents = ttopo.stackStorageAt(tna) == null ? java.util.Collections.<com.bandybus.topolib.api.ResourceStack>emptyList() : ttopo.stackStorageAt(tna).contents();
+            tankOk = !contents.isEmpty() && contents.get(0).key().equals(com.bandybus.topolib.api.ResourceKey.of("minecraft", "water"));
+            log("tank_discovery=" + tankOk + " contents=" + contents);
+        } catch (Throwable t) { log("tank_error=" + t); }
+        log("tank_ok=" + tankOk);
         return failures;
     }
 

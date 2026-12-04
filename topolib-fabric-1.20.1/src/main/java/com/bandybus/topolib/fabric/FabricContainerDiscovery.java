@@ -34,8 +34,13 @@ public final class FabricContainerDiscovery {
     }
     public static void bindStorage(Topology topology, NodePos node, ServerLevel level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof Container container) {
+        Storage<FluidVariant> fluid = FluidStorage.SIDED.find(level, pos, null);
+        if (be instanceof Container container && fluid != null) {
+            topology.setStackStorage(node, new CombinedStackStorage(new ContainerStackStorageView(container), new FluidStackStorageView(fluid), com.bandybus.topolib.api.LocalizedText.literal("container")));
+        } else if (be instanceof Container container) {
             topology.setStackStorage(node, new ContainerStackStorageView(container));
+        } else if (fluid != null) {
+            topology.setStackStorage(node, new FluidStackStorageView(fluid));
         }
     }
 }
