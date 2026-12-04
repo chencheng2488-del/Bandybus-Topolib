@@ -8,6 +8,7 @@ import net.minecraftforge.event.ForgeSubscribe;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 
@@ -32,6 +33,15 @@ public final class Forge164NodeDiscovery {
             }
             TileEntity tile = (TileEntity) value;
             register(world, tile.xCoord, tile.yCoord, tile.zCoord);
+        }
+    }
+
+    @ForgeSubscribe
+    public static void onInteract(PlayerInteractEvent event) {
+        if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK
+                && event.entityPlayer != null
+                && event.entityPlayer.worldObj instanceof WorldServer) {
+            register((WorldServer) event.entityPlayer.worldObj, event.x, event.y, event.z);
         }
     }
 

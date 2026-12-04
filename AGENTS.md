@@ -84,7 +84,7 @@ Forge Mod Loader has successfully loaded 4 mods
 [SELFTEST164] core_failures=0
 ```
 
-core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通；真实 `/topolib here` 注册了 `minecraft:dim_0@0,0,0`，`/topolib stats` 返回 `nodes=1`；`/topolib scan` 走真实 `World.getBlockTileEntity`。存档/GUI/网络仍未接。
+core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通；真实 `/topolib here` 注册了 `minecraft:dim_0@0,0,0`，`/topolib stats` 返回 `nodes=1`；`/topolib scan` 走真实 `World.getBlockTileEntity`。存档已用 1.6.4 `WorldSavedData` 通过重启验证；GUI/网络仍未接。
 
 可用缓存：
 

@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 public final class Forge164Runtime {
 
     private static Topology topology;
+    private static Forge164SavedData saved;
 
     private Forge164Runtime() {
     }
@@ -55,6 +56,22 @@ public final class Forge164Runtime {
             }
         }
         return registered;
+    }
+
+    public static Forge164SavedData bind(World world) {
+        Forge164SavedData data = (Forge164SavedData) world.loadItemData(Forge164SavedData.class, Forge164SavedData.NAME);
+        if (data == null) {
+            data = new Forge164SavedData();
+            world.setItemData(Forge164SavedData.NAME, data);
+        }
+        saved = data;
+        return data;
+    }
+
+    public static void persist() {
+        if (saved != null) {
+            saved.setDirty(true);
+        }
     }
 
     public static NodePos nodePos(World world, int x, int y, int z) {
