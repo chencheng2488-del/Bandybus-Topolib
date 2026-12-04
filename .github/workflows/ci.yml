@@ -48,11 +48,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.0'
+      - name: Ensure wrapper is executable
+        run: chmod +x gradlew
       - name: Build Forge 1.7.10 adapter
-        run: gradle --no-daemon build
+        run: ./gradlew --no-daemon build
 
   neoforge-1-21-1:
     runs-on: ubuntu-latest
