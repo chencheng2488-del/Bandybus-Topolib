@@ -112,6 +112,25 @@ public final class NeoForge1206SelfTest {
         failures += check("discovery_place", topology.isRegistered(TopolibServer.posOf(level, chestPos)));
         failures += check("linker_item", com.bandybus.topolib.neoforge1206.item.TopolibItems.LINKER.get() != null);
         failures += check("command_stats=" + commandResult, commandResult > 0);
+        try {
+            net.minecraft.core.BlockPos a = new net.minecraft.core.BlockPos(10, 100, 10); net.minecraft.core.BlockPos b = new net.minecraft.core.BlockPos(12, 100, 10);
+            level.setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()); level.setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            net.minecraft.world.Container ca = (net.minecraft.world.Container) level.getBlockEntity(a); net.minecraft.world.Container cb = (net.minecraft.world.Container) level.getBlockEntity(b);
+            ca.clearContent(); cb.clearContent(); ca.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+            com.bandybus.topolib.api.NodePos na = TopolibServer.posOf(level, a); com.bandybus.topolib.api.NodePos nb = TopolibServer.posOf(level, b);
+            com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(TopolibApi.nodeTypes(), com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            com.bandybus.topolib.api.NodeType type = TopolibApi.nodeTypes().require(com.bandybus.topolib.neoforge1206.discovery.ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            com.bandybus.topolib.neoforge1206.discovery.ContainerDiscovery.bindStorage(local, na, level, a); com.bandybus.topolib.neoforge1206.discovery.ContainerDiscovery.bindStorage(local, nb, level, b);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE); local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
+            failures += check("container_discovery=" + r.moved(), r.moved() == 3L && cb.getItem(0).getCount() == 3);
+        } catch (Throwable t) { log("container_error=" + t); failures++; }
         return failures;
     }
 
