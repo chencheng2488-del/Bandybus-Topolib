@@ -39,6 +39,7 @@ public final class Forge1122SelfTest {
             failures += worldAccessCheck(server, worldAccess);
             failures += transferScenario(server, topology, worldAccess);
             failures += containerScenario(server);
+            failures += fluidScenario(server);
         } catch (RuntimeException exception) {
             log("exception=" + exception);
             exception.printStackTrace();
@@ -77,6 +78,33 @@ public final class Forge1122SelfTest {
             com.bandybus.topolib.core.TransferReport report = com.bandybus.topolib.core.StackTransport.settle(local);
             failures += check("container_discovery", report.moved() == 3L && hb.getStackInSlot(0).getCount() == 3);
         } catch (Throwable t) { log("container_error=" + t); failures++; }
+        return failures;
+    }
+
+    private static int fluidScenario(MinecraftServer server) {
+        int failures = 0;
+        try {
+            WorldServer world = server.getWorld(0);
+            net.minecraftforge.fluids.FluidTank fa = new net.minecraftforge.fluids.FluidTank(1000);
+            net.minecraftforge.fluids.FluidTank fb = new net.minecraftforge.fluids.FluidTank(1000);
+            fa.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 3), true);
+            NodePos na = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, new BlockPos(20, 100, 10));
+            NodePos nb = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, new BlockPos(22, 100, 10));
+            Topology local = new Topology(Forge1122Api.nodeTypes(), com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(NodePos p) { return true; }
+                    @Override public ResourceStorage storageAt(NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            NodeType type = Forge1122Api.nodeTypes().require(com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            local.setStackStorage(na, new com.bandybus.topolib.adapter.forge.v1_12_2.fluid.Forge1122FluidStackStorageView(fa));
+            local.setStackStorage(nb, new com.bandybus.topolib.adapter.forge.v1_12_2.fluid.Forge1122FluidStackStorageView(fb));
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport report = com.bandybus.topolib.core.StackTransport.settle(local);
+            failures += check("fluid_transport", report.moved() == 3L && fb.getFluidAmount() == 3);
+        } catch (Throwable t) { log("fluid_error=" + t); failures++; }
         return failures;
     }
 
