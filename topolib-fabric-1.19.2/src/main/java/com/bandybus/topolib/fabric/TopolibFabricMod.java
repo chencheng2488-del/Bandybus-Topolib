@@ -23,6 +23,7 @@ public final class TopolibFabricMod implements ModInitializer {
             FabricNodeDiscovery.tick();
             FabricSelfTest.onTick(server);
         });
+        com.bandybus.topolib.fabric.FabricContainerDiscovery.init();
         FabricNodeDiscovery.register();
         FabricItems.register();
         com.bandybus.topolib.fabric.net.FabricNetwork.registerServer();
