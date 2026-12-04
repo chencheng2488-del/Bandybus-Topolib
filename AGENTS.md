@@ -84,7 +84,7 @@ Forge Mod Loader has successfully loaded 4 mods
 [SELFTEST164] core_failures=0
 ```
 
-core 注册/连接 selftest 已通过（`core_failures=0`）；命令/存档/网络仍未接，不是完整 1.6.4 功能线。
+core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通，真实 `/topolib` 命令已执行（`command_invoked core_failures=0`）；发现/存档/GUI/网络仍未接。
 
 可用缓存：
 

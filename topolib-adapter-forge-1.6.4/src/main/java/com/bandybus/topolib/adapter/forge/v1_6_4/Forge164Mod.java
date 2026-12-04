@@ -12,6 +12,8 @@ public final class Forge164Mod {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         System.out.println("[SELFTEST164] server_starting");
-        System.out.println("[SELFTEST164] core_failures=" + Forge164Core.selftest());
+        event.registerServerCommand(new Forge164Command());
+        System.out.println("[SELFTEST164] command_registered");
+
     }
 }

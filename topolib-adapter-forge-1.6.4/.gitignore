@@ -24,3 +24,7 @@ installer.log
 *.zip
 *.log.*
 server.log.*
+
+mcp-*.jar
+mcp-combined.srg
+commands.txt

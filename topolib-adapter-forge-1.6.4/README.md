@@ -72,15 +72,35 @@ java -jar minecraftforge-universal-1.6.4-9.11.1.1345.jar nogui
 
 把构建 jar 放进 `mods/`，`eula.txt` 写 `eula=true`。
 
+## MCP 8.11 重混淆链路
+
+2026-12-04 已用 MCP 8.11 + SpecialSource 打通：
+
+```text
+MCP 8.11 server.srg/fields.csv/methods.csv
+-> SpecialSource 重映射 Minecraft/Forge
+-> 用 MCP 名称编译命令
+-> SpecialSource -r 重混淆回发布 jar
+```
+
+真实服务端输入 `topolib` 命令结果：
+
+```text
+[SELFTEST164] server_starting
+[SELFTEST164] command_registered
+[SELFTEST164] source_ok=true sink_ok=true connect=OK linked=true
+[SELFTEST164] command_invoked core_failures=0
+```
+
 ## 边界
 
 ```text
 ✅ 工具链可构建
 ✅ 服务端可加载
 ✅ FML 生命周期回调
-⬜ core/api/graph 接入
+✅ core/api/graph 接入
 ⬜ 存档/命令
-⬜ 网络/GUI
+⬜ 发现/网络/GUI
 ```
 
 1.6.4 的 `mcmod.info` 必须是：
