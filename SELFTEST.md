@@ -925,3 +925,6 @@ DONE
 没有截图；GUI 通过 OpenGui/Ping 回包验证。过滤界面和链接器仍未接。
 
 
+链接器物品 `bandybus_topolib:linker` 已注册并随服务端启动；真实鼠标连接未验收。
+
+
