@@ -130,7 +130,13 @@ public final class ContainerStackStorageView implements StackStorage {
     }
 
     private static String variantOf(ItemStack stack) {
-        return "";
+        net.minecraft.core.component.DataComponentPatch patch = stack.getComponentsPatch();
+        if (patch.isEmpty()) {
+            return "";
+        }
+        return net.minecraft.core.component.DataComponentPatch.CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, patch)
+                .result().map(Object::toString).orElse("");
     }
 
     private static ItemStack materialize(ResourceStack stack) {
