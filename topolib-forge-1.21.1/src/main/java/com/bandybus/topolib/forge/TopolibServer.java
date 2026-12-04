@@ -91,6 +91,9 @@ public final class TopolibServer {
     }
 
     static void onServerStarted(ServerStartedEvent event) {
+        if (Boolean.getBoolean("topolib.stacktest")) {
+            ContainerSelfTest.run(event.getServer());
+        }
         MinecraftServer server = event.getServer();
         DataStore store = TopolibSavedData.storeFor(server.overworld(), SAVE_NAME);
         Topology topology = new Topology(
