@@ -36,6 +36,10 @@ public final class Forge164Core {
     private Forge164Core() {
     }
 
+    public static NodeType type(TypeId id) {
+        return TYPES.get(id);
+    }
+
     public static NodeType sourceType() {
         return TYPES.require(SOURCE);
     }

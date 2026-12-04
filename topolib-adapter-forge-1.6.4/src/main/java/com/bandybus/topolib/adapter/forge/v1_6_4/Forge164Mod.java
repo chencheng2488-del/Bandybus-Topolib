@@ -12,6 +12,7 @@ public final class Forge164Mod {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         System.out.println("[SELFTEST164] server_starting");
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.adapter.forge.v1_6_4.discovery.Forge164NodeDiscovery.class);
         event.registerServerCommand(new Forge164Command());
         System.out.println("[SELFTEST164] command_registered");
 

@@ -18,7 +18,7 @@
 
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
-| 1.6.4 | Forge | 🟡 | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib` 命令通过；发现/存档/GUI/网络未接 |
+| 1.6.4 | Forge | 🟡 | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib here/scan/stats` 通过；区块/放置事件发现代码已接，存档/GUI/网络未接 |
 | 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；鼠标链接未单独验收 |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用 |
 | 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包 |

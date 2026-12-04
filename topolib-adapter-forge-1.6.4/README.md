@@ -94,6 +94,12 @@ MCP 8.11 server.srg/fields.csv/methods.csv
 [SELFTEST164] stats [topolib] nodes=1 networks=0
 ```
 
+## 自动发现
+
+- 区块加载：`ChunkEvent.Load` 扫描 `chunkTileEntityMap`
+- 拆除：`BlockEvent.BreakEvent` 注销节点
+- 1.6.4 没有 `BlockEvent.PlaceEvent`，放置由 `/topolib scan` 或后续“右键方块”事件补
+
 ## 边界
 
 ```text

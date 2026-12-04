@@ -57,6 +57,23 @@ public final class Forge164Runtime {
         return registered;
     }
 
+    public static NodePos nodePos(World world, int x, int y, int z) {
+        return new NodePos(dimensionId(world), x, y, z);
+    }
+
+    public static NodeType type(TypeId id) {
+        return Forge164Core.type(id);
+    }
+
+    public static boolean unregisterAt(World world, int x, int y, int z) {
+        NodePos pos = nodePos(world, x, y, z);
+        if (!topology().isRegistered(pos)) {
+            return false;
+        }
+        topology().unregister(pos);
+        return true;
+    }
+
     private static TypeId dimensionId(World world) {
         return TypeId.of("minecraft", "dim_" + world.provider.dimensionId);
     }
