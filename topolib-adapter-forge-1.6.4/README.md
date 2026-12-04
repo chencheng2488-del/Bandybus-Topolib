@@ -90,6 +90,8 @@ MCP 8.11 server.srg/fields.csv/methods.csv
 [SELFTEST164] command_registered
 [SELFTEST164] source_ok=true sink_ok=true connect=OK linked=true
 [SELFTEST164] command_invoked core_failures=0
+[SELFTEST164] here [topolib] here=minecraft:dim_0@0,0,0 registered=true
+[SELFTEST164] stats [topolib] nodes=1 networks=0
 ```
 
 ## 边界

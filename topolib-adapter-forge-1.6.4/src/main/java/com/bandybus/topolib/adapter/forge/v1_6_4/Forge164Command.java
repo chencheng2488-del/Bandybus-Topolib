@@ -27,6 +27,32 @@ public final class Forge164Command implements ICommand {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
+        if (args.length > 0 && "here".equalsIgnoreCase(args[0])) {
+            net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();
+            com.bandybus.topolib.api.NodePos pos = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_" + sender.getEntityWorld().provider.dimensionId),
+                    at.posX, at.posY, at.posZ);
+            boolean ok = Forge164Runtime.topology().register(pos, Forge164Core.sourceType(), null);
+            String message = "[topolib] here=" + pos + " registered=" + ok;
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] here " + message);
+            return;
+        }
+        if (args.length > 0 && "scan".equalsIgnoreCase(args[0])) {
+            net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();
+            int added = Forge164Runtime.scan(sender.getEntityWorld(), at.posX, at.posY, at.posZ, 8);
+            String message = "[topolib] scanned +" + added + " nodes=" + Forge164Runtime.topology().nodeCount();
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] scan " + message);
+            return;
+        }
+        if (args.length > 0 && "stats".equalsIgnoreCase(args[0])) {
+            String message = "[topolib] nodes=" + Forge164Runtime.topology().nodeCount()
+                    + " networks=" + Forge164Runtime.topology().networks().size();
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] stats " + message);
+            return;
+        }
         int failures = Forge164Core.selftest();
         sender.sendChatToPlayer(ChatMessageComponent.createFromText(
                 "[topolib] 1.6.4 core_failures=" + failures));
