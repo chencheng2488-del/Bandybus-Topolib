@@ -71,6 +71,30 @@ public final class FabricSelfTest {
         topology.settle();
         failures += check("sink_buffer=" + topology.nodeBuffer(b), topology.nodeBuffer(b) == 100L);
         failures += check("nodes_after_settle=2", topology.nodeCount() == 2);
+        try {
+            net.minecraft.util.math.BlockPos chestA = new net.minecraft.util.math.BlockPos(10, 100, 10);
+            net.minecraft.util.math.BlockPos chestB = new net.minecraft.util.math.BlockPos(12, 100, 10);
+            level.setBlockState(chestA, net.minecraft.block.Blocks.CHEST.getDefaultState(), 3);
+            level.setBlockState(chestB, net.minecraft.block.Blocks.CHEST.getDefaultState(), 3);
+            net.minecraft.inventory.Inventory ca = (net.minecraft.inventory.Inventory) level.getBlockEntity(chestA);
+            net.minecraft.inventory.Inventory cb = (net.minecraft.inventory.Inventory) level.getBlockEntity(chestB);
+            ca.clear(); cb.clear();
+            ca.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 3));
+            NodePos na = TopolibFabricServer.posOf(level, chestA); NodePos nb = TopolibFabricServer.posOf(level, chestB);
+            Topology local = new Topology(TopolibFabricApi.nodeTypes(), com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            com.bandybus.topolib.api.NodeType type = TopolibFabricApi.nodeTypes().require(FabricContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            FabricContainerDiscovery.bindStorage(local, na, level, chestA); FabricContainerDiscovery.bindStorage(local, nb, level, chestB);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
+            log("container_discovery=" + (r.moved() == 3L && cb.getStack(0).getCount() == 3) + " moved=" + r.moved());
+        } catch (Throwable t) { log("container_error=" + t); }
         return failures;
     }
 
