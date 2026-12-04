@@ -20,6 +20,7 @@ public final class TopolibNeo1214Mod {
         NeoForge.EVENT_BUS.addListener(TopolibServer::onServerStopping);
         NeoForge.EVENT_BUS.addListener(NeoForge1214SelfTest::onServerTick);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TopolibCommand.register(event.getDispatcher()));
+        com.bandybus.topolib.neoforge1214.discovery.ContainerDiscovery.init();
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onBlockPlace);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onBlockBreak);
