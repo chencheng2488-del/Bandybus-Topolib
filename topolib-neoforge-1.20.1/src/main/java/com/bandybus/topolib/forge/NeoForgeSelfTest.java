@@ -86,6 +86,27 @@ public final class NeoForgeSelfTest {
         topology.saveTo(store, TopolibServer.SAVE_NAME);
         failures += check("reload", topology.loadFrom(store, TopolibServer.SAVE_NAME));
         failures += check("nodes_after_reload=" + topology.nodeCount(), topology.nodeCount() >= 2);
+        try {
+            net.minecraftforge.fluids.capability.templates.FluidTank tank =
+                    new net.minecraftforge.fluids.capability.templates.FluidTank(1000);
+            tank.fill(new net.minecraftforge.fluids.FluidStack(
+                    net.minecraft.world.level.material.Fluids.WATER, 500),
+                    net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            com.bandybus.topolib.forge.fluid.FluidStackStorageView view =
+                    new com.bandybus.topolib.forge.fluid.FluidStackStorageView(tank);
+            long extracted = view.extract(
+                    com.bandybus.topolib.api.ResourceKey.of("minecraft", "water"),
+                    "", 200L, false).amount();
+            boolean ok = view.contents().size() == 1 && extracted == 200L
+                    && tank.getFluidAmount() == 300;
+            log("fluid_adapter=" + ok);
+            if (!ok) {
+                failures++;
+            }
+        } catch (RuntimeException exception) {
+            log("fluid_adapter_error=" + exception);
+            failures++;
+        }
         return failures;
     }
 
