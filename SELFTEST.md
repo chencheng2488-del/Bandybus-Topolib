@@ -767,11 +767,7 @@ BandyBus_Topolib_1.21.11-NeoForge-0.2.0-beta.3.jar
 ```
 ## 26.1.2 NeoForge
 
-```text
-TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.1.2:runServer
-```
-
-NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-03：
+NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-04：
 
 ```text
 [SELFTESTNEO2612] register_source   [OK]
@@ -781,21 +777,32 @@ NeoForge `26.1.2.115`，Minecraft 26.1.2，Java 25。实测 2026-12-03：
 [SELFTESTNEO2612] nodes_after_settle=2 [OK]
 [SELFTESTNEO2612] reload            [OK]
 [SELFTESTNEO2612] nodes_after_reload=2 [OK]
-[SELFTESTNEO2612] discovery_place  [OK]
+[SELFTESTNEO2612] discovery_place   [OK]
+[SELFTESTNEO2612] linker_item       [OK]
 [SELFTESTNEO2612] command_stats=1   [OK]
 [SELFTESTNEO2612] failures=0
 [SELFTESTNEO2612] DONE
 ```
 
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25571` + quickPlayMultiplayer；
+测试前在 `run/options.txt` 写 `onboardAccessibility:false`）：
+
+```text
+command_sent
+linker_command_sent
+filter_sent
+state=State[... filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_saved
+```
+
+![NeoForge 26.1.2 真实客户端过滤回包](docs/gui-filter-26.1.2-neoforge.png)
+
 产物：
 
 ```text
 BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
-210544 bytes
+244339 bytes
 ```
-
-服务端骨架；`SavedDataType` 的 id 改成 `Identifier`；发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
-
 ## 26.2 NeoForge
 
 ```text
