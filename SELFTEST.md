@@ -805,11 +805,7 @@ BandyBus_Topolib_26.1.2-NeoForge-0.2.0-beta.3.jar
 ```
 ## 26.2 NeoForge
 
-```text
-TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-26.2:runServer
-```
-
-NeoForge `26.2.0.95`，Minecraft 26.2，Java 25：
+NeoForge `26.2.0.95`，Minecraft 26.2，Java 25。实测 2026-12-04：
 
 ```text
 [SELFTESTNEO262] register_source   [OK]
@@ -819,19 +815,34 @@ NeoForge `26.2.0.95`，Minecraft 26.2，Java 25：
 [SELFTESTNEO262] nodes_after_settle=2 [OK]
 [SELFTESTNEO262] reload            [OK]
 [SELFTESTNEO262] nodes_after_reload=2 [OK]
-[SELFTESTNEO262] discovery_place  [OK]
+[SELFTESTNEO262] discovery_place   [OK]
+[SELFTESTNEO262] linker_item       [OK]
 [SELFTESTNEO262] command_stats=1   [OK]
 [SELFTESTNEO262] failures=0
+[SELFTESTNEO262] DONE
 ```
+
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25572` + quickPlayMultiplayer；
+测试前在 `run/options.txt` 写 `onboardAccessibility:false`）：
+
+```text
+command_sent
+linker_command_sent
+filter_sent
+state=State[... typeId=bandybus_topolib_test:source, network=4, links=1,
+  filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_skipped
+```
+
+26.2 移除了 `Minecraft.screen` / `getMainRenderTarget`，自动截图代码改为记录
+`screenshot_skipped`，不伪造截图。
 
 产物：
 
 ```text
-BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar   210490 bytes
+BandyBus_Topolib_26.2-NeoForge-0.2.0-beta.3.jar
+243600 bytes
 ```
-
-发现（合成放置）自测通过；真实玩家/GUI/网络未迁移。
-
 ## 26.3 NeoForge
 
 ```text
