@@ -50,6 +50,18 @@ class PersistenceTest {
     }
 
     @Test
+    void stackDirectionSurvivesReload() {
+        add(0, TestSupport.SOURCE_ID, 1000L, 0L);
+        assertTrue(topology.setStackDirection(TestSupport.pos(0),
+                com.bandybus.topolib.api.StackDirection.SINK));
+        topology.saveTo(store, NAME);
+        Topology restored = newTopology();
+        assertTrue(restored.loadFrom(store, NAME));
+        assertEquals(com.bandybus.topolib.api.StackDirection.SINK,
+                restored.stackDirectionAt(TestSupport.pos(0)));
+    }
+
+    @Test
     void missingDataReturnsFalse() {
         assertFalse(topology.loadFrom(store, NAME));
     }

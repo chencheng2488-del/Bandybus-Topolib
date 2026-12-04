@@ -439,6 +439,13 @@ public final class Topology {
         return stackDirections.get(pos);
     }
 
+    /** 包内持久化用。 */
+    Map<NodePos, com.bandybus.topolib.api.StackDirection> stackDirectionsForPersistence() {
+        return stackDirections;
+    }
+
+
+
     public StackStorage stackStorageAt(NodePos pos) {
         return stackStorages.get(pos);
     }

@@ -63,6 +63,7 @@ final class TopologyPersistence {
     private static final String KEY_FILTER_ALLOW_RESOURCES = "allowResources";
     private static final String KEY_FILTER_DENY_RESOURCES = "denyResources";
     private static final String KEY_NODE_BUFFER = "nodeBuffer";
+    private static final String KEY_STACK_DIRECTION = "stackDirection";
     private static final String KEY_FROM = "from";
     private static final String KEY_TO = "to";
     private static final String KEY_ID = "id";
@@ -148,6 +149,11 @@ final class TopologyPersistence {
             }
             state.settings().writeTo(settingsView);
             entry.putLong(KEY_NODE_BUFFER, topology.nodeBuffer(pos));
+            com.bandybus.topolib.api.StackDirection stackDirection =
+                    topology.stackDirectionAt(pos);
+            if (stackDirection != null) {
+                entry.putString(KEY_STACK_DIRECTION, stackDirection.name());
+            }
             entry.remove(KEY_FILTER);
             if (!state.filterSpec().isEmpty()) {
                 writeFilter(entry.createChild(KEY_FILTER), state.filterSpec());
@@ -288,6 +294,15 @@ final class TopologyPersistence {
             }
             states.put(pos, new NodeState(pos, type, nodeSettings, owner, filterSpec));
             nodeBuffers.put(pos, entry.getLong(KEY_NODE_BUFFER, 0L));
+            String directionName = entry.getString(KEY_STACK_DIRECTION, null);
+            if (directionName != null) {
+                try {
+                    topology.stackDirectionsForPersistence().put(pos,
+                            com.bandybus.topolib.api.StackDirection.valueOf(directionName));
+                } catch (IllegalArgumentException ignored) {
+                    // 旧存档/损坏值：保持未设置，不阻塞整个节点加载。
+                }
+            }
             graph.addNode(pos);
             topology.indexForPersistence().update(pos, pos.x(), pos.y(), pos.z());
             if (networkId >= 0L) {
