@@ -33,6 +33,7 @@ public final class TopolibMod {
         // 配置要先注册：服务端启动时会读它
         TopolibConfig.register();
         com.bandybus.topolib.forge.net.TopolibSimpleNetwork.init();
+        com.bandybus.topolib.forge.item.TopolibItems.register(modBus);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
             com.bandybus.topolib.forge.client.TopolibClientAutoTest1211.register();
         }
