@@ -611,7 +611,7 @@ BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
 TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.21.4:runServer
 ```
 
-NeoForge `21.4.161`，Minecraft 1.21.4，Java 21。实测 2026-12-03：
+NeoForge `21.4.161`，Minecraft 1.21.4，Java 21。实测 2026-12-04：
 
 ```text
 [SELFTESTNEO1214] register_source   [OK]
@@ -621,9 +621,32 @@ NeoForge `21.4.161`，Minecraft 1.21.4，Java 21。实测 2026-12-03：
 [SELFTESTNEO1214] nodes_after_settle=2 [OK]
 [SELFTESTNEO1214] reload            [OK]
 [SELFTESTNEO1214] nodes_after_reload=2 [OK]
+[SELFTESTNEO1214] discovery_place   [OK]
+[SELFTESTNEO1214] linker_item       [OK]
 [SELFTESTNEO1214] command_stats=1   [OK]
 [SELFTESTNEO1214] failures=0
 [SELFTESTNEO1214] DONE
+```
+
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25568` + quickPlayMultiplayer）：
+
+```text
+onboarding_dismissed
+command_sent
+linker_command_sent
+filter_sent
+state=State[... typeId=bandybus_topolib_test:source, network=5, links=1,
+  filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_saved
+```
+
+![NeoForge 1.21.4 真实客户端过滤回包](docs/gui-filter-1.21.4-neoforge.png)
+
+产物：
+
+```text
+BandyBus_Topolib_1.21.4-NeoForge-0.2.0-beta.3.jar
+243805 bytes
 ```
 
 产物：
