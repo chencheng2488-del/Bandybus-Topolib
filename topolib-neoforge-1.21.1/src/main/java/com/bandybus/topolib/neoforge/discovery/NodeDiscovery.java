@@ -167,6 +167,7 @@ public final class NodeDiscovery {
         }
         if (TopolibApi.nodeTypes().contains(type)) {
             topology.register(node, TopolibApi.nodeTypes().require(type), owner);
+        ContainerDiscovery.bindStorage(topology, node, level, pos);
         }
     }
 
