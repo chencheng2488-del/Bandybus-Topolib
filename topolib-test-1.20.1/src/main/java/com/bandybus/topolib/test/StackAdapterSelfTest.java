@@ -171,6 +171,29 @@ final class StackAdapterSelfTest {
             System.out.println("[STACKTEST] source_filter_moved=" + r.moved() + " ok=" + filterOk);
         } catch (Throwable throwable) { System.out.println("[STACKTEST] filter_error " + throwable); }
         System.out.println("[STACKTEST] filter_ok=" + filterOk);
+        boolean targetFilter = false;
+        try {
+            net.minecraftforge.items.ItemStackHandler ta = new net.minecraftforge.items.ItemStackHandler(1);
+            net.minecraftforge.items.ItemStackHandler tb = new net.minecraftforge.items.ItemStackHandler(1);
+            ta.setStackInSlot(0, new ItemStack(Items.DIAMOND, 3));
+            com.bandybus.topolib.api.NodePos na = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, new net.minecraft.core.BlockPos(34, 100, 0));
+            com.bandybus.topolib.api.NodePos nb = com.bandybus.topolib.forge.discovery.NodeBindings.nodePos(level, new net.minecraft.core.BlockPos(36, 100, 0));
+            com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(com.bandybus.topolib.forge.TopolibApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            var type = com.bandybus.topolib.forge.TopolibApi.nodeTypes().require(com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            local.setStackStorage(na, new ItemStackStorageView(ta)); local.setStackStorage(nb, new ItemStackStorageView(tb));
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE); local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.setNodeFilter(nb, com.bandybus.topolib.api.NodeFilterSpec.builder().denyResource(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond")).build());
+            local.connect(na, nb);
+            var r = com.bandybus.topolib.core.StackTransport.settle(local);
+            targetFilter = r.moved() == 0L && tb.getStackInSlot(0).isEmpty();
+            System.out.println("[STACKTEST] target_filter_moved=" + r.moved() + " ok=" + targetFilter);
+        } catch (Throwable throwable) { System.out.println("[STACKTEST] target_filter_error " + throwable); }
+        System.out.println("[STACKTEST] target_filter_ok=" + targetFilter);
         System.out.println("[STACKTEST] item_ok=" + itemOk + " fluid_ok=" + fluidOk + " discovery_ok=" + discoveryOk
                 + " fluid_discovery_ok=" + fluidDiscoveryOk);
     }
