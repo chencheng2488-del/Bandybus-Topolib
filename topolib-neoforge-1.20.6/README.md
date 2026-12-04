@@ -1,6 +1,6 @@
 # Topolib NeoForge 1.20.6
 
-NeoForge 1.20.6 服务端骨架。
+NeoForge 1.20.6 完整服务端 + 客户端界面线。
 
 ```text
 Minecraft 1.20.6
@@ -30,13 +30,53 @@ build/libs/BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
 
 ## 范围
 
-- NeoForge 生命周期、存档、重载、自测
-- `mc-1.20.6` 从 1.20.4 移植：
-  - `SavedData.save(CompoundTag, HolderLookup.Provider)`
-  - `SavedData.Factory` 的 `(CompoundTag, Provider)` 反序列化
-  - `ServerTickEvent.Post`
-- 配置固定值；`/topolib stats`、`/topolib validate` 只读命令已接入；发现（合成放置事件）自测通过；真实玩家/GUI/网络未迁移
+- NeoForge 生命周期、Provider 版 `SavedData`、存档、重载、自测
+- `/topolib stats`、`/topolib validate`
+- `/topolib test`、`/topolib linkertest`
+- 节点发现（区块/放置/拆除监听）
+- 链接器物品
+- GUI：类型/资源/维度/Owner 四组允许/禁止过滤
+- Payload 网络：`RequestState`、`State`、`SetFilter`、`OpenGui`
+- 真实客户端已连接独立服务器并完成过滤回包
+
+## 客户端自动验收
+
+服务器：
+
+```powershell
+$env:TOPOLIB_SELFTEST="true"
+$env:TOPOLIB_KEEPSERVER="true"
+.\..\gradlew.bat :topolib-neoforge-1.20.6:runServer
+```
+
+客户端：
+
+```powershell
+$env:TOPOLIB_GUI1206="true"
+$env:TOPOLIB_QUICKPLAY="1"
+.\..\gradlew.bat :topolib-neoforge-1.20.6:runClient
+```
+
+客户端连接 `127.0.0.1:25567`，发送 `/topolib test`、`/topolib linkertest`，写入过滤并截图。
+
+## 快速进入的引导界面
+
+1.20.5+ 在首次快速进入时可能先弹 `AccessibilityOnboardingScreen`
+（讲述者/无障碍设置）。测试客户端检测到该界面时会自动：
+
+```text
+options.onboardAccessibility = false
+options.save()
+screen.onClose()
+```
+
+然后继续 quickplay，不需要人工点击。日志里会看到 `onboarding_dismissed`。
+
+截图：`docs/gui-filter-1.20.6-neoforge.png`。
 
 ## 注意
 
-1.20.6 的元数据必须是 `META-INF/neoforge.mods.toml`；只放 `mods.toml` 会报 `is not a valid mod file`。
+1. 元数据文件名是 `META-INF/neoforge.mods.toml`。
+2. 1.20.6 已进入 DataComponents 时代，`ContainerStorageView` 使用 `isSameItemSameComponents`。
+3. Payload 注册和 `StreamCodec` 已按 20.6 API 编译通过；不要套 1.20.4 的 `write/id` 写法。
+4. 链接器物品已注册并通过 `linker_item` 自测；真实鼠标右键两次连接仍未单独验收。

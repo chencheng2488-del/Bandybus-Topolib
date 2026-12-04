@@ -538,7 +538,7 @@ BandyBus_Topolib_1.20.4-NeoForge-0.2.0-beta.3.jar
 TOPOLIB_SELFTEST=true ./gradlew :topolib-neoforge-1.20.6:runServer
 ```
 
-NeoForge `20.6.144`，Minecraft 1.20.6，Java 21。实测 2026-12-03：
+NeoForge `20.6.144`，Minecraft 1.20.6，Java 21。服务端实测 2026-12-04：
 
 ```text
 [SELFTESTNEO1206] register_source   [OK]
@@ -548,19 +548,39 @@ NeoForge `20.6.144`，Minecraft 1.20.6，Java 21。实测 2026-12-03：
 [SELFTESTNEO1206] nodes_after_settle=2 [OK]
 [SELFTESTNEO1206] reload            [OK]
 [SELFTESTNEO1206] nodes_after_reload=2 [OK]
-[SELFTESTNEO1206] command_stats=1    [OK]
+[SELFTESTNEO1206] discovery_place   [OK]
+[SELFTESTNEO1206] linker_item       [OK]
+[SELFTESTNEO1206] command_stats=1   [OK]
 [SELFTESTNEO1206] failures=0
 [SELFTESTNEO1206] DONE
 ```
+
+真实客户端（2026-12-04，独立服务器 `127.0.0.1:25567` + quickPlayMultiplayer，
+并且把 `options.txt` 的 `onboardAccessibility` 设回 `true` 复现首次进入）：
+
+```text
+onboarding_dismissed
+command_sent
+linker_command_sent
+filter_sent
+state=State[... typeId=bandybus_topolib_test:source, network=5, links=1,
+  filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
+screenshot_saved
+```
+
+快速进入时弹出的讲述者/无障碍引导由客户端自动按“继续”，不再需要手点；
+`onboardAccessibility` 随后被写回 `false`。
+
+![NeoForge 1.20.6 真实客户端过滤回包](docs/gui-filter-1.20.6-neoforge.png)
 
 产物：
 
 ```text
 BandyBus_Topolib_1.20.6-NeoForge-0.2.0-beta.3.jar
-202812 bytes
+243490 bytes
 ```
 
-服务端骨架；命令/发现/GUI/网络尚未迁移。1.20.6 的元数据需要 `META-INF/neoforge.mods.toml`。
+1.20.6 的元数据需要 `META-INF/neoforge.mods.toml`。
 
 ## 1.21.4 NeoForge
 

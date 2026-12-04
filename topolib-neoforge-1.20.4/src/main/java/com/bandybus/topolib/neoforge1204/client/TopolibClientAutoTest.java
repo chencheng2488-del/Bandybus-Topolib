@@ -2,6 +2,7 @@ package com.bandybus.topolib.neoforge1204.client;
 
 import com.bandybus.topolib.neoforge1204.net.TopolibPayloads;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,17 @@ public final class TopolibClientAutoTest {
         NeoForge.EVENT_BUS.addListener(TopolibClientAutoTest::onTick);
     }
 
+    /** 快速进入前如果弹出讲述者/无障碍引导，自动按“继续”，不要求人工点。 */
+    private static boolean dismissOnboarding(Minecraft minecraft) {
+        if (minecraft.screen instanceof AccessibilityOnboardingScreen screen) {
+            minecraft.options.onboardAccessibility = false;
+            minecraft.options.save();
+            screen.onClose();
+            LOGGER.warn("onboarding_dismissed");
+            return true;
+        }
+        return false;
+    }
     private static void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
@@ -35,6 +47,9 @@ public final class TopolibClientAutoTest {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        if (dismissOnboarding(minecraft)) {
+            return;
+        }
         if (Boolean.getBoolean("topolib.quickplay")) {
             realWorld(minecraft);
             return;
