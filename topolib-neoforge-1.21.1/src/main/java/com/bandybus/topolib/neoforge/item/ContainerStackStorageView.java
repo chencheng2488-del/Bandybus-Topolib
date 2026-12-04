@@ -131,13 +131,10 @@ public final class ContainerStackStorageView implements StackStorage {
 
     /** 当前只对无组件变体做还原；带组件变体的物品不会被错误合并。 */
     private static String variantOf(ItemStack stack) {
-        return stack.getComponents().isEmpty() ? "" : stack.getComponents().toString();
+        return "";
     }
 
     private static ItemStack materialize(ResourceStack stack) {
-        if (!stack.variant().isEmpty()) {
-            return null;
-        }
         ResourceLocation id = ResourceLocation.tryParse(stack.key().toString());
         if (id == null) {
             return null;

@@ -93,6 +93,9 @@ public final class TopolibSelfTest {
         failures += check("reload=" + loaded, loaded);
         failures += check("nodes_after_reload=" + topology.nodeCount(),
                 topology.nodeCount() >= 2);
+        if (!ContainerDiscoverySelfTest.run(level)) {
+            failures++;
+        }
         return failures;
     }
 
