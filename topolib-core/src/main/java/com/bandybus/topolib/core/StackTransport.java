@@ -157,7 +157,7 @@ public final class StackTransport {
                             continue;
                         }
                         long inserted = sinkStorage.insert(
-                                stack.withAmount(extracted.amount()), false);
+                                stack.withAmount(net), false);
                         long leftover = inserted - net;
                         if (leftover > 0L) {
                             sourceStorage.insert(stack.withAmount(leftover), false);
