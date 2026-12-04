@@ -34,7 +34,9 @@ public final class Forge1710SelfTest {
             exception.printStackTrace();
             log("exception=" + exception);
         } finally {
-            server.initiateShutdown();
+            if (!Boolean.getBoolean("topolib.keepserver")) {
+                server.initiateShutdown();
+            }
         }
     }
 
@@ -48,7 +50,9 @@ public final class Forge1710SelfTest {
             exception.printStackTrace();
             log("exception=" + exception);
         } finally {
-            server.initiateShutdown();
+            if (!Boolean.getBoolean("topolib.keepserver")) {
+                server.initiateShutdown();
+            }
         }
     }
 
@@ -61,6 +65,8 @@ public final class Forge1710SelfTest {
         failures += check("register_sink", Forge1710TestNodes.sinkRegistered());
         failures += check("connect", Forge1710TestNodes.connected());
         failures += check("nodes=2", Forge1710TestNodes.nodeCount() == 2);
+        failures += check("discovery_place", Forge1710TestNodes.discoveryPlace(world, server));
+        failures += check("linker_item", com.bandybus.topolib.adapter.forge.v1_7_10.item.Forge1710Items.LINKER != null);
         return failures;
     }
 

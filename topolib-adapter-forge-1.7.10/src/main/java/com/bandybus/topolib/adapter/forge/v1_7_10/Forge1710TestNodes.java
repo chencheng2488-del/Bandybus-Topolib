@@ -21,6 +21,7 @@ public final class Forge1710TestNodes {
 
     private static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
     private static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
+    private static final TypeId DISCOVERY = TypeId.of("bandybus_topolib_test", "discovery");
     private static final ResourceKey KEY = ResourceKey.of("bandybus_topolib_test", "unit");
     private static final Map<String, TestStorage> STORAGES = new HashMap<String, TestStorage>();
     private static Topology topology;
@@ -47,6 +48,24 @@ public final class Forge1710TestNodes {
         topology.register(sourcePos, Forge1710Api.nodeTypes().require(SOURCE), null);
         topology.register(sinkPos, Forge1710Api.nodeTypes().require(SINK), null);
         topology.connect(sourcePos, sinkPos);
+    }
+
+    public static boolean discoveryPlace(WorldServer world, MinecraftServer server) {
+        Topology topology = Forge1710Server.topology(server);
+        if (Forge1710Api.nodeTypes().get(DISCOVERY) == null) {
+            Forge1710Api.registerNodeType(NodeType.builder(DISCOVERY,
+                            LocalizedText.literal("discovery test"))
+                    .roles(NodeRole.ACCEPT).build());
+        }
+        com.bandybus.topolib.adapter.forge.v1_7_10.discovery.Forge1710NodeBindings.bindBlock(
+                net.minecraft.init.Blocks.chest, DISCOVERY);
+        int x = world.getSpawnPoint().posX + 4;
+        int y = world.getSpawnPoint().posY;
+        int z = world.getSpawnPoint().posZ + 1;
+        world.setBlock(x, y, z, net.minecraft.init.Blocks.chest);
+        com.bandybus.topolib.adapter.forge.v1_7_10.discovery.Forge1710NodeDiscovery.handlePlace(
+                world, x, y, z, null);
+        return topology.isRegistered(Forge1710Server.posOf(world, x, y, z));
     }
 
     public static boolean sourceRegistered() {

@@ -55,13 +55,15 @@
 
 截图只能证明版面/控件存在；输入、点击、保存后重启仍需玩家验收。
 
-## 1.7.10 Forge（服务端线）
+## 1.7.10 Forge
 
 ```text
-TOPOLIB_SELFTEST=true .\gradlew.bat runServer
+cd topolib-adapter-forge-1.7.10
+$env:TOPOLIB_SELFTEST="true"
+gradle --no-daemon runServer
 ```
 
-实测 2026-12-02，RetroFuturaGradle 2.0.6 + Gradle 9.8.2 + JDK 8 工具链：
+实测 2026-12-04，RetroFuturaGradle 2.0.6 + Gradle 9.2 + JDK 8 运行、Java 25 驱动 RFG：
 
 ```text
 [SELFTEST1710] server_started
@@ -69,18 +71,39 @@ TOPOLIB_SELFTEST=true .\gradlew.bat runServer
 [SELFTEST1710] register_sink     [OK]
 [SELFTEST1710] connect           [OK]
 [SELFTEST1710] nodes=2           [OK]
+[SELFTEST1710] discovery_place   [OK]
+[SELFTEST1710] linker_item       [OK]
 [SELFTEST1710] failures=0
 [SELFTEST1710] DONE
 ```
+
+真实客户端（2026-12-04）用：
+
+```text
+gradle --no-daemon runServer                 # 保持运行，TOPOLIB_KEEPSERVER=true
+gradle --no-daemon runClient --mcArgs=--server --mcArgs=127.0.0.1 --mcArgs=--port --mcArgs=25565
+```
+
+客户端日志：
+
+```text
+command_sent
+[CHAT] [topolib] 已打开 -559 64 11
+filter_sent
+screenshot_saved
+```
+
+![Forge 1.7.10 真实客户端过滤回包](docs/gui-filter-1.7.10-forge.png)
 
 产物：
 
 ```text
 BandyBus_Topolib_1.7.10-Forge-0.2.0-beta.3.jar
-196092 bytes
+229230 bytes
 ```
 
-发现/GUI/网络/链接器尚未迁移；这是服务端线，不是完整表现层。
+边界：链接器物品已注册并通过 `linker_item` 自测；真实鼠标右键两次连接尚未单独验收。
+发现自测走的是直接调用 `handlePlace`，不是玩家真实放置事件。
 
 ## 1.12.2 适配器
 

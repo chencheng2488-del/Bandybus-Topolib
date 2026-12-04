@@ -34,6 +34,12 @@ sourceSets {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named("runClient") {
+    jvmArgs "-Dtopolib.gui1710=" + (System.getenv("TOPOLIB_GUI1710") ?: "false")
+    jvmArgs "-Dorg.lwjgl.openal.libname=missing_openal"
+}
+
 tasks.named("runServer") {
-    jvmArgs "-Dtopolib.selftest=true"
+    jvmArgs "-Dtopolib.selftest=" + (System.getenv("TOPOLIB_SELFTEST") ?: "false")
+    jvmArgs "-Dtopolib.keepserver=" + (System.getenv("TOPOLIB_KEEPSERVER") ?: "false")
 }
