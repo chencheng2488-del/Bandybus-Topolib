@@ -7,7 +7,7 @@
 - 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`
 - 分支：`main`，最新提交以 `git log -1` 为准
 - **Forge 1.7.10 已完成真实客户端 GUI/网络/过滤回包验证**
-- 下一步只剩 **Forge 1.6.4 旧工具链**
+- **Forge 1.6.4 最小工具链/入口已完成；完整功能线未接**
 - 不要提交/上传：
   - `docs/MOD_INTRO_zh_CN.md`
   - `docs/MOD_INTRO_en.md`
@@ -67,11 +67,11 @@ NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 未完成：
 
 ```text
-Forge 1.6.4    旧工具链
+Forge 1.6.4    最小入口已跑通；core/命令/存档/网络未接
 Forge 1.21.1   编译通过但 runServer 不加载 classes；脚手架已删除
 ```
 
-## 3. Forge 1.6.4 最小工具链已完成
+## 3. Forge 1.6.4 最小工具链已完成（不是完整功能线）
 
 结果（2026-12-04）：Java8 + Gradle 2.14 + 官方 universal 安装器 + 手工 classpath，
 最小 `@Mod` 已编译、服务端已加载并触发 `FMLServerStartingEvent`，日志：
