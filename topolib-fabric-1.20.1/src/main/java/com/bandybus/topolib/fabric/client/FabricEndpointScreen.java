@@ -36,6 +36,12 @@ public final class FabricEndpointScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("应用过滤"), button -> apply())
                 .bounds(left + 220, top + 170, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: src"), button -> command("source"))
+                .bounds(left + 8, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: sink"), button -> command("sink"))
+                .bounds(left + 96, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: both"), button -> command("both"))
+                .bounds(left + 184, top + 196, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
                 .bounds(left + 100, top + 170, 100, 20).build());
         try {
@@ -105,6 +111,12 @@ public final class FabricEndpointScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private void command(String mode) {
+        if (Minecraft.getInstance().player != null) {
+            Minecraft.getInstance().player.connection.sendCommand("topolib stackmode " + mode);
+        }
     }
 
     private void apply() {
