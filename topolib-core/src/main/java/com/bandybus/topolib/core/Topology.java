@@ -33,6 +33,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import com.bandybus.topolib.api.StackStorage;
+import java.util.HashMap;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -65,6 +67,7 @@ public final class Topology {
     private final TopologySettings settings;
     private final TopologyPersistence persistence;
     private final TopologySettlement settlement;
+    private final Map<NodePos, StackStorage> stackStorages = new HashMap<NodePos, StackStorage>();
     private final TopologyScanner scanner;
 
     private final SimpleGraph<NodePos> graph = new SimpleGraph<NodePos>();
@@ -413,6 +416,24 @@ public final class Topology {
     }
 
     /** 全部已登记节点，按位置排序。 */
+    /** 给已登记节点绑定多资源容器；不会自动登记节点。 */
+    public boolean setStackStorage(NodePos pos, StackStorage storage) {
+        if (pos == null || storage == null || !isRegistered(pos)) {
+            return false;
+        }
+        stackStorages.put(pos, storage);
+        return true;
+    }
+
+    public StackStorage stackStorageAt(NodePos pos) {
+        return stackStorages.get(pos);
+    }
+
+    /** 快照，避免结算时被并发修改。 */
+    public Map<NodePos, StackStorage> stackStoragesSnapshot() {
+        return new HashMap<NodePos, StackStorage>(stackStorages);
+    }
+
     public Set<NodePos> nodes() {
         List<NodePos> sorted = sortedStates();
         return Collections.unmodifiableSet(new LinkedHashSet<NodePos>(sorted));

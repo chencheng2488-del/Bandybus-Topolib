@@ -72,6 +72,10 @@ public final class StackTransport {
         return null;
     }
 
+    public static TransferReport settle(Topology topology) {
+        return settle(topology, topology.stackStoragesSnapshot());
+    }
+
     public static TransferReport settle(Topology topology, Map<NodePos, StackStorage> storages) {
         if (topology == null) {
             throw new NullPointerException("topology 不能为 null");

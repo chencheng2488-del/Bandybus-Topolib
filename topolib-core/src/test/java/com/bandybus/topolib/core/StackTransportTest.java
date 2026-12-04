@@ -78,6 +78,24 @@ class StackTransportTest {
     }
 
     @Test
+    void usesStorageRegistryOnTopology() {
+        NodePos source = TestSupport.pos(0);
+        NodePos sink = TestSupport.pos(1);
+        world.put(source, new TestSupport.TestStorage(key, 100L, 0L));
+        world.put(sink, new TestSupport.TestStorage(key, 100L, 0L));
+        topology.register(source, types.require(TestSupport.SOURCE_ID), null);
+        topology.register(sink, types.require(TestSupport.SINK_ID), null);
+        topology.connect(source, sink);
+        MemoryStackStorage from = new MemoryStackStorage(100L);
+        from.put(new ResourceStack(key, "a", 2L));
+        MemoryStackStorage to = new MemoryStackStorage(100L);
+        topology.setStackStorage(source, from);
+        topology.setStackStorage(sink, to);
+        assertEquals(2L, StackTransport.settle(topology).moved());
+        assertEquals(2L, to.amount("a"));
+    }
+
+    @Test
     void reportsPathLoss() {
         NodePos source = TestSupport.pos(0);
         NodePos sink = TestSupport.pos(1);
