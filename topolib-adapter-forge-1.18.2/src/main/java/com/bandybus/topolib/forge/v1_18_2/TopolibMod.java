@@ -14,6 +14,7 @@ public final class TopolibMod {
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         com.bandybus.topolib.forge.v1_18_2.item.TopolibItems.register(modBus);
         com.bandybus.topolib.forge.v1_18_2.net.TopolibNetwork118.register();
+        com.bandybus.topolib.forge.v1_18_2.discovery.ForgeContainerDiscovery.init();
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.v1_18_2.discovery.NodeDiscovery.class);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
