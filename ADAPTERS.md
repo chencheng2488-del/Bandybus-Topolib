@@ -1,7 +1,7 @@
 # Topolib 多版本适配器架构
 
 > 目标：一套版本无关的核心，按 **Minecraft 版本 × 加载器** 产出多个适配器 Jar。
-> 当前完成 Forge 1.20.1、Fabric 1.20.1、Fabric 1.21.1、Forge 1.19.2、Forge 1.18.2、Forge 1.16.5、Forge 1.12.2、NeoForge 1.21.1。
+> rc.2 已完成 GUI/Stack 方向 16/16 与持久化 22/22；Forge 1.21.1 完整线、Forge 1.6.4 GUI/网络/链接器已完成。详细证据见 `VERSION_MATRIX.md`、`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
 > 公共 API 已冻结在 `v0.2.0-beta.0`；新增版本只能做适配器，不改稳定 API。
 
 ---
@@ -130,14 +130,15 @@ topolib-adapter-forge-1.12.2/
 | 1.21.1 | Fabric 0.20.1 + Fabric API 0.116.18 | P1 | 服务端/存档/发现/命令/自测/链接器/payload/GUI 已接入；真实客户端 /topolib test + SetFilter 回包已验证 |
 | 1.16.5 | Forge 36.2.42 | P1 | 服务端/存档/发现/命令/自测/链接器/payload/GUI 已完成；真实客户端经独立服务器回包验证 |
 | 1.12.2 | Forge 14.23.5.2860 | P0 | 服务端/API/链接器/GUI/命令/Botania 真实容器消费者已验证；未替换 Botania 原传输网络 |
+| 1.21.1 | Forge 52.1.21 | P1 | ✅ 服务端/存档/发现/命令/GUI/网络/Stack/过滤/链接器；独立服务端 + 本地真实客户端，`linker ... -> OK` |
 | 1.21.1 | NeoForge 21.1.268 | P1 | 服务端/存档/容器/发现/命令/自测/payload/GUI/链接器已接入；真实 /topolib test + SetFilter 回包已验证，链接器逻辑 linked=true；真实鼠标/消费者待验收 |
 | 1.18.2 | Forge 40.3.12 | P1 | ✅ 服务端/存档/命令/自测 + 真实客户端 GUI/网络；链接器鼠标未验收 |
 | 1.18.2 | Fabric 0.14.21 + Fabric API 0.77.0 | P2 | ✅ 服务端/存档/发现/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器服务端 useOn 链路已验证；真实鼠标/消费者未验收 |
 | 1.19.2 | Forge 43.5.2 | P1 | ✅ 服务端/存档/命令/自测 + 真实客户端 GUI/网络；链接器鼠标未验收 |
 | 1.19.2 | Fabric 0.14.24 + Fabric API 0.76.1 | P2 | ✅ 服务端/存档/发现/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器服务端 useOn 链路已验证；真实鼠标/消费者未验收 |
-| 1.7.10 | Forge | P3 | 🟡 RetroFuturaGradle 构建；服务端/存档/自测；表现层未迁移 |
-| 1.6.4 | Forge | P3 | ⬜ RFG 不支持；需 ForgeGradle 1.2 旧工具链 |
-| 26.x | NeoForge/新加载器 | P3 | 未开始 |
+| 1.7.10 | Forge | P3 | ✅ 服务端/存档/发现/链接器/GUI/网络（真实客户端过滤回包）；链接器真实鼠标未单独验收 |
+| 1.6.4 | Forge | P3 | 🟡 手工 Gradle 2.14 + SpecialSource reobf；服务端/命令/存档/发现/GUI/网络/链接器已通过真实客户端；过滤器 UI 未接 |
+| 26.x | NeoForge/新加载器 | P3 | ✅ 26.1.2 / 26.2 / 26.3 已完成真实客户端 GUI/网络（含 rc.2 Stack 方向） |
 
 ## 8. 验证要求
 

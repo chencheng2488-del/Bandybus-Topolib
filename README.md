@@ -90,6 +90,8 @@ NodeRegistration.of(MANA_JAR)
 绑定后，发现层会在区块加载、方块放置、方块拆除时维护节点集合；方块本身不需要继承 Topolib 的类。跨模组绑定时要给可选模组做存在性判断，避免直接加载缺失的类。
 
 Forge 1.7.10 已完成发现、链接器物品、GUI、`SimpleNetworkWrapper` 网络和真实客户端过滤回包。
+Forge 1.6.4 已完成客户端 GUI/网络/链接器（真实客户端），仅剩过滤器界面 UI；
+Forge 1.21.1 已补齐完整 GUI/网络/Stack/过滤/链接器。
 
 ---
 
@@ -116,16 +118,15 @@ Forge 1.7.10 已完成发现、链接器物品、GUI、`SimpleNetworkWrapper` �
 
 ## 开发状态
 
-**0.2.0-beta.4，beta 阶段。**
+**1.0.0-rc.2 工作线（rc.1 已发布，rc.2 未发布）。**
 
-- 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
-- Forge 1.7.10：存档、命令、自测、发现、链接器物品、GUI、网络、真实客户端过滤回包
-- Forge 1.21.1：物品/容器能力可用（真实 jar 服务端 `[STACKTEST1211] moved=3 sink=3`）；**标准流体不可用**，因为 Forge 1.21.1 的 `net.minecraftforge.fluids` 没有 `IFluidHandler`/`FluidStack`/`FluidTank` 这一套 API。该版本的流体能力明确标为 N/A，不是未发现的问题；1.0.0-rc.1 只承诺物品/容器与拓扑基础能力。
-- **Forge 1.6.4：SKIPPED（1.0.0-rc.1 不纳入验收）**。最小入口/命令/存档曾通过，但 1.6.4 的 `mcp-minecraft_server.jar` / `client.jar` 与运行期 Forge universal 的 `Item.setUnlocalizedName` 和 `ICommand` 描述符不一致，导致 `CommandHandler` 注册时 `AbstractMethodError`；重做 1.6.4 SRG/reobf 前不继续补栈能力，也不把 1.6.4 算作支持。
-- 未完成：Forge 1.21.1 的完整 GUI/网络；其余 NeoForge LTS / 26.x 不在本仓库范围
+- 完整线：Forge 1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+- rc.2 已完成：GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）；证据 `RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`
+- Forge 1.21.1：完整线（GUI/网络/Stack/过滤/链接器，真实客户端回包 + 截图）；物品/容器可用；**标准流体不可用**（平台无 `IFluidHandler`/`FluidStack`/`FluidTank`，明确 N/A，不是未发现的问题）
+- Forge 1.6.4：工具链/服务端/命令/存档/发现/GUI/网络/链接器已完成（真实客户端）；**仅剩过滤器界面 UI**
 - 多资源网络：未实现（一网一资源）
 
-Forge 1.18.2 / 1.19.2 / 1.7.10 已经补齐 GUI/网络并完成真实客户端回包；Forge 1.7.10 的 jar 尚未进入 GitHub Release。具体状态以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准。
+Forge 1.18.2 / 1.19.2 / 1.7.10 / 1.6.4 / 1.21.1 已经补齐 GUI/网络并完成真实客户端回包（1.6.4 仅剩过滤器 UI）；Forge 1.7.10 的 jar 尚未进入 GitHub Release。具体状态以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准。
 
 结算使用**严格节点本地缓冲 + 边**模型（容器是外部端点，网络缓冲只用于无线）。
 
@@ -188,7 +189,7 @@ dependencies {
     side = "BOTH"
 ```
 
-> 各版本适配器是自包含 jar：`graph/api/core/mc` 的 class 已经并进适配器 jar，不需要单独依赖 `topolib-api`。当前 release 资产可能落后于源码（尤其 1.7.10 和 Forge 1.18.2/1.19.2 的最新 GUI 补丁），以对应版本的构建结果为准。
+> 各版本适配器是自包含 jar：`graph/api/core/mc` 的 class 已经并进适配器 jar，不需要单独依赖 `topolib-api`。当前 release 资产可能落后于源码（rc.2 的 GUI/持久化、Forge 1.6.4/1.21.1 的最新改动尚未发布），以对应版本的构建结果为准。
 
 ---
 
@@ -196,7 +197,7 @@ dependencies {
 
 | 加载器 | 已完整支持 | 部分支持 | 未完成 |
 |---|---|---|---|
-| Forge | 1.12.2、1.16.5、1.18.2、1.19.2、1.20.1、1.7.10 | 1.6.4（core）、1.21.1（服务端） | — |
+| Forge | 1.7.10、1.12.2、1.16.5、1.18.2、1.19.2、1.20.1、1.21.1 | 1.6.4（过滤器 UI 未接） | — |
 | Fabric | 1.16.5、1.18.2、1.19.2、1.20.1、1.21.1 | — | — |
 | NeoForge | 1.20.1、1.20.4、1.20.6、1.21.1、1.21.4、1.21.8、1.21.11、26.1.2、26.2、26.3 | — | — |
 
@@ -229,6 +230,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 1.0.0-rc.1, public API frozen (2026-12-05).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3; Forge 1.7.10 is complete; Forge 1.6.4 has a minimal runnable adapter; Forge 1.21.1 supports items/containers but standard fluids are N/A because Forge 1.21.1 has no `IFluidHandler`/`FluidStack`/`FluidTank` API. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
+**Status: rc.2 work line (rc.1 published 2026-12-05), public API frozen.** rc.2 adds GUI/Stack direction for 16 versions and real-restart persistence for all 22 adapters (`RC2_EVIDENCE.md`, `RC2_PERSISTENCE.md`). Current source has full lines for Forge 1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3. Forge 1.6.4 now has a real client GUI/network/linker (filter UI still missing). Forge 1.21.1 supports GUI/network/stack/filter/linker; standard fluids are N/A because Forge 1.21.1 has no `IFluidHandler`/`FluidStack`/`FluidTank` API. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
 
 Licensed under Apache License 2.0.

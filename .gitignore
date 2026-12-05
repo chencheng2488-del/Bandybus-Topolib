@@ -39,3 +39,7 @@ benchmark_raw*.txt
 
 # selftest output
 selftest_*raw*.txt
+
+# rc.2 验收脚本输出
+*.log.err
+rc2_persist_results.jsonl

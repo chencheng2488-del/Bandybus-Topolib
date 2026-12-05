@@ -2,151 +2,163 @@
 
 > 下一次会话先读本文件，再读 `VERSION_MATRIX.md`、`SELFTEST.md`。
 
-## 0. 当前事实（2026-12-04）
+## 0. 当前事实（2026-12-06）
 
-- 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`
-- 分支：`main`，最新提交以 `git log -1` 为准
-- **Forge 1.7.10 已完成真实客户端 GUI/网络/过滤回包验证**
-- **Forge 1.6.4 客户端 GUI/网络已完成真实客户端验收；链接器已通过客户端右键路径验收；过滤器界面仍未接**
+- 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`，分支 `main`。
+- `1.0.0-rc.1` 已发布（22 个 jar，tag `v1.0.0-rc.1`）。
+- **rc.2 GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成**，
+  证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
+- **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
+  真实客户端回包 + 截图）。
+- **Forge 1.6.4 已完成工具链、服务端、命令/存档/发现、客户端 GUI/网络、链接器**
+  （真实客户端回包 + 截图）；只剩**过滤器界面 UI** 未接。
 - 不要提交/上传：
   - `docs/MOD_INTRO_zh_CN.md`
   - `docs/MOD_INTRO_en.md`
+- 不要删除用户未跟踪的介绍/脚本；`reference/`、各版本的 `client/`、`server/`、
+  `run/` 是本地测试环境，已被 gitignore。
 
 ## 1. 原则
 
-- 不再扩新版本；先只处理 1.6.4。
 - 不面向结果编程，不假通过；没有日志/截图就不算。
-- 不用 `JAVA_TOOL_OPTIONS` 给整个 Gradle 设代理。
-- 需要下载时命令行加 `-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7890`
-  和对应 https 参数。
-- 不删除用户未跟踪的介绍/脚本。
+- 每次改动：编译 + 自测 + 真实运行（有 GUI/网络的版本必须真实客户端）。
+- 不用 `JAVA_TOOL_OPTIONS` 给整个 Gradle 设代理；下载需要代理时在命令行加
+  `-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7890` 和对应 https 参数。
+- 正式发布只打包完整线；公开 API 冻结在 0.2.0 系列。
+- push 失败先查代理/TUN，不要无限重试。
 
 ## 2. 完成度
 
-完整完成：
+### 完整线（构建 + 服务端自测 + 真实客户端/网络）
 
 ```text
 Forge:    1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
 Fabric:   1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
-NeoForge: 1.20.4 / 1.20.6
+NeoForge: 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 ```
 
-1.7.10 证据：
+### 基本完成
 
 ```text
-topolib-adapter-forge-1.7.10/
-docs/gui-filter-1.7.10-forge.png
-SELFTEST.md -> 1.7.10 Forge
+Forge 1.6.4  工具链/服务端/命令/存档/发现/GUI/网络/链接器已完成；
+             过滤器界面 UI 未接（见 §3）
 ```
 
-客户端日志：
+### 证据入口
+
+- GUI/Stack：`RC2_EVIDENCE.md`、`SELFTEST.md`
+- 持久化：`RC2_PERSISTENCE.md`
+- 1.6.4：`SELFTEST.md` 的「1.6.4 Forge」小节、
+  `docs/gui-1.6.4-forge.png`、`docs/gui-linker-1.6.4-forge.png`
+- 1.21.1：`SELFTEST.md` 的「1.21.1 Forge」小节、
+  `docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`
+
+## 3. Forge 1.6.4：GUI/网络/链接器已完成，过滤器 UI 未接
+
+工具链：
 
 ```text
-command_sent
-[CHAT] [topolib] 已打开 -559 64 11
-filter_sent
-screenshot_saved
+Forge 1.6.4-9.11.1.1345 + Java 8 + Gradle 2.14 + 官方 universal
+手工 classpath（ForgeGradle 1.2 对 9.11.1.1345 不可用）
 ```
 
-边界：链接器物品已注册；真实鼠标右键两次连接尚未单独验收。
-发现自测是直接调用 `handlePlace`，不是玩家真实放置。
+构建/发布：
 
-基本完成：
+```powershell
+$env:JAVA_HOME="D:\Java\jdk8u504-b01"
+D:\GradleHome\wrapper\dists\gradle-2.14-bin\...\gradle-2.14\bin\gradle.bat --no-daemon build
+# 必须重混淆后才能进游戏，否则命令注册 AbstractMethodError：
+java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar ^
+  -o ...-reobf.jar -m mcp-combined.srg -r
+```
+
+运行：
 
 ```text
-NeoForge 1.20.1：服务端 + 真实客户端 GUI；过滤回包/消费者未验收
-NeoForge 1.21.1：既有完整线；消费者待接
+服务端：topolib-adapter-forge-1.6.4\run_server_164.bat（端口 25579）
+客户端：topolib-adapter-forge-1.6.4\run_client_164.bat（--server 127.0.0.1 --port 25579）
 ```
 
-服务端线：
+真实客户端证据：
 
 ```text
-NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+[CLIENT] [SELFTEST164] screen_open
+[CHAT]   [topolib] gui requested
+[CLIENT] [SELFTEST164] client_screen=GuiTopolib164
+[CLIENT] [SELFTEST164] screenshot_saved
+[SERVER] [SELFTEST164] ping 0 64 0
+[SERVER] [SELFTEST164] linker minecraft:dim_0@25,71,286 -> minecraft:dim_0@27,71,286 result=OK
 ```
 
-未完成：
+已踩过的坑（不要重复）：
+
+- 客户端必须用官方 1.6.4 client jar；`libs/` 下不能放 server jar（现改名为
+  `libs/minecraft_server.1.6.4.jar.disabled`），否则 FML 按 server 类打补丁，
+  所有 checksum 不符。
+- 1.6.4 发布 jar 必须 SpecialSource `-r` 重混淆；否则 `ICommand` 注册
+  `AbstractMethodError`。
+- 重混淆映射不覆盖继承成员：不要在 mod 代码里直接访问 `posX`/`worldObj`/
+  `inventory`/`getEntityWorld`/`getPlayerCoordinates`；用坐标包（`link_positions`）
+  或声明类 Owner（`EntityPlayer base = player; base.inventory...`）。
+- 1.6.4 的截图必须在客户端 tick 线程（`ITickHandler`）里调 `ScreenShotHelper`，
+  普通线程会抛 `No OpenGL context found`。
+
+剩余：过滤器界面 UI（状态 + 8 字段过滤 + 应用），网络/命令/存档已有基础可复用。
+
+## 4. Forge 1.21.1：完整线已完成
+
+Gradle `runServer` / `runClient` 仍不可用（`build/resources/main` 被当成 mod，
+报 mods not found）：
 
 ```text
-Forge 1.6.4    服务端/命令/发现/存档、GUI/网络/链接器已跑通；过滤器界面未接
+服务端：topolib-forge-1.21.1/start_persist.bat（独立 Forge 1.21.1，25575 / RCON 25576）
+客户端：python topolib-forge-1.21.1/launch_1211_client.py --multiplayer
+        （从已安装版本 JSON 拼 classpath，-Dtopolib.gui1211=true）
 ```
 
-## 3. Forge 1.6.4：GUI/网络已真实客户端验收（链接器/过滤仍缺）
-
-结果（2026-12-04）：Java8 + Gradle 2.14 + 官方 universal 安装器 + 手工 classpath，
-最小 `@Mod` 已编译、服务端已加载并触发 `FMLServerStartingEvent`，日志：
+证据：
 
 ```text
-Forge Mod Loader has identified 4 mods to load
-Forge Mod Loader has successfully loaded 4 mods
-[SELFTEST164] server_starting
-[SELFTEST164] source_ok=true sink_ok=true connect=OK linked=true
-[SELFTEST164] core_failures=0
+client: stack_click_sent=source -> state=... stackDirection=SOURCE
+client: filter_click_sent
+server: [SELFTEST1211] filter_set ... allowTypes=[bandybus_topolib_test:sink]
+client: linker_click_a / linker_click_b
+server: [SELFTEST1211] linker ... -> OK
+        （节点 78 网络 1；Network#... 节点 2）
 ```
 
-core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通；真实 `/topolib here` 注册了 `minecraft:dim_0@0,0,0`，`/topolib stats` 返回 `nodes=1`；`/topolib scan` 走真实 `World.getBlockTileEntity`。存档已用 1.6.4 `WorldSavedData` 通过重启验证；2026-12-06 真实客户端 GUI/网络已通过：`screen_open` -> `[CHAT] gui requested` -> `client_screen=GuiTopolib164` -> 服务端 `ping 0 64 0` + 截图 `docs/gui-1.6.4-forge.png`。链接器已通过客户端右键路径验收（`linker ... result=OK`）；过滤器界面仍未接。
+实现要点：
 
-可用缓存：
+- 网络：`RequestState` / `StateSnapshot` / `SetFilter` / `OpenGui` / `Ping`；
+- 命令：`/topolib stackmode source|sink|both`、`/topolib linkertest`；
+- 界面：状态 + 方向 + 8 个过滤字段 + Stack src/sink/both；
+- 资源：`pack.mcmeta` + `assets/bandybus_topolib/lang/*.json` + linker 模型；
+- 链接器：客户端 `MultiPlayerGameMode.useItemOn` 两次右键，服务端 `LinkerItem` 建链。
 
-```text
-Forge 1.6.4 universal:
-  D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge\forge\1.6.4-9.11.1.1345\...\forge-1.6.4-9.11.1.1345-universal.jar
-Forge 1.6.4 sources:
-  ...\forge-1.6.4-9.11.1.1345-src.zip
-Minecraft 1.6.4:
-  D:\GradleHome\caches\minecraft\net\minecraft\minecraft\1.6.4\minecraft-1.6.4.jar
-ForgeGradle 1.2-SNAPSHOT:
-  D:\GradleHome\caches\modules-2\files-2.1\net.minecraftforge.gradle\ForgeGradle\1.2-SNAPSHOT\
-Gradle 2.14:
-  D:\GradleHome\wrapper\dists\gradle-2.14-bin\...\gradle-2.14\bin\gradle.bat
-```
+## 5. rc.2 证据
 
-步骤：
+- GUI/Stack 16 个版本：`RC2_EVIDENCE.md`（每个版本 `stackmode=SOURCE` + 截图）。
+- 持久化 22 个版本：`RC2_PERSISTENCE.md`（真实停服重启，日志
+  `Topolib loaded N nodes from save`）。
+- 为持久化验收补的代码：测试节点类型在模组初始化时注册；各服务端启动打印
+  读档节点数；1.7.10 tick 处理器注册实例、自测显式 `saveTo`。
 
-1. 建 `topolib-adapter-forge-1.6.4` 独立目录，Gradle 2.14 + Java 8
-2. `build.gradle` 用 ForgeGradle 1.2-SNAPSHOT + `minecraft { version = "1.6.4-9.11.1.1345" }`
-3. 先只编译一个 `@Mod` 最小类，不接 core
-4. 工具链通过后，再接 core/api/graph 和最小服务端自测
-5. 1.6.4 网络/GUI 不在“最小适配器”范围内，除非工具链和基础服务端都稳定
-
-关键风险：
-
-- 1.6.4 MCP mappings 未确认在本地缓存；若下载源已死，需要找可用映射或改为
-  直接对 universal jar 的混淆名编译（不能假装成功）。
-- 旧 Gradle 2.14 对新 JDK 不兼容，必须用 Java 8。
-- ForgeGradle 1.2 的依赖仓库可能 404；只在真实失败时记录，不硬编“成功”。
-
-验收：
-
-```text
-✅ 最小 1.6.4 mod 能编译出 jar
-✅ 能启动 1.6.4 服务端
-✅ /topolib 或自测日志出现
-❌ 做不到就明确写 BLOCKED，不写“进行中”
-```
-
-## 4. Forge 1.21.1：GUI/网络/Stack/过滤/链接器已完成
-
-Gradle `runServer` 仍不可用（`build/resources/main` 声明了不存在的 mod）；改用：
-- 服务端：`topolib-forge-1.21.1/server/start_persist.bat`（独立 Forge 1.21.1，25575/RCON 25576）
-- 客户端：`python topolib-forge-1.21.1/launch_1211_client.py --multiplayer`
-  （从已安装 version JSON 拼 classpath，`-Dtopolib.gui1211=true`）
-- 证据：`docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`
-
-## 5. 硬约束
+## 6. 硬约束
 
 - 先读文件，再改代码；不凭记忆猜 API。
 - 每次改动：编译 + 自测 + 真实运行。
 - 失败照实记录；没有日志/截图不算通过。
 - 正式发布只打包完整线。
-- push 失败先查代理/TUN，不要无限重试。
+- 测试内存：15.2GB 机器不要同时起多个客户端/服务端。
 
-## 6. 当前阻塞
+## 7. 当前阻塞 / 下一步
 
 ```text
-1.6.4 过滤器界面：GUI/网络/链接器已通，过滤 UI 未接
-测试内存：15.2GB 机器不要同时起多个客户端/服务端
+1. 1.6.4 过滤器界面 UI（唯一剩余功能项）
+2. 1.21.1 Gradle runServer/runClient 的 mod 加载问题（已用独立服务端 + 本地客户端绕过）
+3. 1.0.0 正式版打包与发布（等 1.6.4 过滤器 UI 收尾后决定是否纳入）
 ```
 
-## 7. 一句话
+## 8. 一句话
 
-**1.7.10 已穿完；1.6.4 MCP 重混淆、真实命令、GUI/网络已跑通；1.21.1 GUI/过滤/Stack/链接器已闭环；1.6.4 过滤器界面是最后一块。**
+**rc.2 的 GUI/持久化已闭环；1.21.1 完整；1.6.4 只剩过滤器界面。**

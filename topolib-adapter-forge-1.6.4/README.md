@@ -1,123 +1,86 @@
-# Topolib Forge 1.6.4 — 最小适配器
+# Topolib Forge 1.6.4
 
-这不是完整功能线，只验证了 **Forge 1.6.4 旧工具链和最小模组入口**。
+Forge `1.6.4-9.11.1.1345` 适配器。当前已完成**服务端 + 真实客户端 GUI/网络/链接器**；
+只剩过滤器界面 UI 未接。
 
 ## 已验证
 
 ```text
-Forge 1.6.4-9.11.1.1345
-Gradle 2.14
-Java 8
-手工 classpath（不用 ForgeGradle）
+工具链：Java 8 + Gradle 2.14 + 官方 Forge universal + 手工 classpath
+服务端：FML 加载、core selftest、/topolib here/scan/stats、发现、WorldSavedData 存档
+客户端：OpenGui -> GuiTopolib164 -> Ping 回服务端（真实客户端 + 截图）
+链接器：客户端两次右键 -> LinkerItem 建链（result=OK）
 ```
 
-结果：
+证据：
 
 ```text
-Forge Mod Loader has identified 4 mods to load
-Forge Mod Loader has successfully loaded 4 mods
-Done (0.765s)!
-[SELFTEST164] server_starting
+[CLIENT] [SELFTEST164] screen_open
+[CHAT]   [topolib] gui requested
+[CLIENT] [SELFTEST164] client_screen=GuiTopolib164
+[SERVER] [SELFTEST164] ping 0 64 0
+[SERVER] [SELFTEST164] linker minecraft:dim_0@25,71,286 -> minecraft:dim_0@27,71,286 result=OK
 ```
 
-即：
-
-- 最小 `@Mod` 类能编译成 jar
-- Forge 1.6.4 服务端能识别并加载
-- `FMLServerStartingEvent` 能触发并打印自测日志
-- core/api/graph 状态机 selftest 通过：`core_failures=0`
-
-## 为什么不用 ForgeGradle
-
-真实失败记录：
-
-```text
-ForgeGradle 1.2: ForgeGradle 1.2 does not support forge 9.11.1.1345
-ForgeGradle 1.0: userDevPackageDepConfig 无法解析
-Forge 1.6.4 没有 userdev artifact，只有 universal + src
-```
-
-因此改用 **官方 Forge 1.6.4 installer 安装服务端**，
-再用 Gradle 2.14 + Java 8 对手工 `libs/` 的 universal/MC jar 编译最小入口。
+截图：[`../docs/gui-1.6.4-forge.png`](../docs/gui-1.6.4-forge.png)、
+[`../docs/gui-linker-1.6.4-forge.png`](../docs/gui-linker-1.6.4-forge.png)。
 
 ## 构建
 
-准备：
+准备（本地 `libs/`，不入库）：
 
 ```text
 libs/forge-1.6.4-9.11.1.1345-universal.jar
-libs/minecraft_server.1.6.4.jar
+libs/minecraft_server.1.6.4.jar（编译用；客户端启动时要保持隐藏，见下）
 libs/minecraft-1.6.4.jar
 ```
-
-运行：
 
 ```powershell
 $env:JAVA_HOME="D:\Java\jdk8u504-b01"
 D:\GradleHome\wrapper\dists\gradle-2.14-bin\...\gradle-2.14\bin\gradle.bat --no-daemon build
 ```
 
-产物：
+产物 `build/libs/BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar` 是 MCP 名称，**不能直接进游戏**，
+必须用 SpecialSource 按 `mcp-combined.srg` 反向重混淆：
 
-```text
-build/libs/BandyBus_Topolib_1.6.4-Forge-0.2.0-beta.3.jar
+```powershell
+java -jar SpecialSource-1.11.0-shaded.jar `
+  -i build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar `
+  -o build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1-reobf.jar `
+  -m mcp-combined.srg -r
 ```
 
-## 运行服务端
+否则命令注册会抛 `AbstractMethodError`。
+
+## 运行
 
 ```text
-forge-installer-1.6.4.jar --installServer
-java -jar minecraftforge-universal-1.6.4-9.11.1.1345.jar nogui
+服务端：run_server_164.bat（25579，mods/ 放 reobf jar）
+客户端：run_client_164.bat（Java 8，--server 127.0.0.1 --port 25579）
 ```
 
-把构建 jar 放进 `mods/`，`eula.txt` 写 `eula=true`。
+客户端注意事项：
 
-## MCP 8.11 重混淆链路
+- 必须使用官方 1.6.4 client jar，不能用重映射的 `mcp-minecraft_client.jar`。
+- `libs/` 下不能有 `minecraft_server*.jar`，否则 FML 会按 server 类打补丁并报
+  checksum 不符。仓库里用 `libs/minecraft_server.1.6.4.jar.disabled` 保存该文件。
+- 截图必须在客户端 tick 线程（`ITickHandler`）里做，普通线程会
+  `No OpenGL context found`。
 
-2026-12-04 已用 MCP 8.11 + SpecialSource 打通：
+## 关键坑（重混淆映射）
 
-```text
-MCP 8.11 server.srg/fields.csv/methods.csv
--> SpecialSource 重映射 Minecraft/Forge
--> 用 MCP 名称编译命令
--> SpecialSource -r 重混淆回发布 jar
-```
+`mcp-combined.srg` 不覆盖继承成员，mod 代码不要直接访问 `posX` / `worldObj` /
+`inventory` / `getEntityWorld` / `getPlayerCoordinates`：
 
-真实服务端输入 `topolib` 命令结果：
-
-```text
-[SELFTEST164] server_starting
-[SELFTEST164] command_registered
-[SELFTEST164] source_ok=true sink_ok=true connect=OK linked=true
-[SELFTEST164] command_invoked core_failures=0
-[SELFTEST164] here [topolib] here=minecraft:dim_0@0,0,0 registered=true
-[SELFTEST164] stats [topolib] nodes=1 networks=0
-```
-
-## 自动发现
-
-- 区块加载：`ChunkEvent.Load` 扫描 `chunkTileEntityMap`
-- 拆除：`BlockEvent.BreakEvent` 注销节点
-- 1.6.4 没有 `BlockEvent.PlaceEvent`，放置由 `/topolib scan` 或后续“右键方块”事件补
+- 位置信息通过自定义包 `link_positions` 由服务端下发；
+- 需要 `inventory` 时用声明类 Owner：`EntityPlayer base = player; base.inventory...`。
 
 ## 边界
 
 ```text
-✅ 工具链可构建
-✅ 服务端可加载
-✅ FML 生命周期回调
-✅ core/api/graph 接入
-⬜ 存档/命令
-⬜ 发现/网络/GUI
+✅ 工具链/构建/重混淆
+✅ 服务端/命令/存档/发现
+✅ 客户端 GUI/网络
+✅ 链接器（客户端右键路径）
+🟡 过滤器界面 UI（未接）
 ```
-
-1.6.4 的 `mcmod.info` 必须是：
-
-```json
-{
-  "modinfoversion": 1,
-  "modlist": [ { ... } ]
-}
-```
-
-写成单个对象会被 FML 当成非 mod 文件注入 classpath。

@@ -1,38 +1,38 @@
 # 当前状态
 
-> 更新时间：2026-12-02 19:40 +08:00
+> 更新时间：2026-12-06
 
-## 当前可交付状态
+## rc.2（进行中）
 
-- 最新提交：`e486d71`（`release: 0.2.0-beta.3`）
-- Release：`v0.2.0-beta.3`（pre-release，10 个适配器 jar + SHA256SUMS）
-  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v0.2.0-beta.3
-- 新增：Fabric 1.18.2 / 1.19.2 GUI/网络，真实客户端已验证
-- 公开 API：52 条未变；Topology 已拆分 Persistence/Settlement/Scanner
-- 基准：`BENCHMARKS.md`（beta.1 数据；Topology 拆分后 chain 10k settle p95 14 ms）
+- `1.0.0-rc.1` 已发布：22 个 jar，tag `v1.0.0-rc.1`。
+- rc.2 已完成：
+  - GUI/Stack 方向 **16/16**：每个版本真实客户端点击 `Stack: src` ->
+    `/topolib stackmode` -> 服务端回包 -> 截图。证据 `RC2_EVIDENCE.md`。
+  - 持久化 **22/22**：真实停服重启，启动日志
+    `Topolib loaded N nodes from save`。证据 `RC2_PERSISTENCE.md`。
+- 1.21.1 Forge：完整线（GUI/网络/Stack/过滤/链接器），见 `SELFTEST.md`。
+- 1.6.4 Forge：工具链/服务端/命令/存档/发现/GUI/网络/链接器已完成；
+  过滤器界面 UI 未接。
+- 1.0.0 正式版：未开始。
+
+## 仓库
+
+`D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
 ## 版本矩阵
 
-| MC | Forge | Fabric | NeoForge |
-|---|---|---|---|
-| 1.12.2 | ✅ | — | — |
-| 1.16.5 | ✅（真实客户端已验证） | ⬜ | — |
-| 1.18.2 | 🟡 服务端线 | ✅（真实客户端已验证） | — |
-| 1.19.2 | 🟡 服务端线 | ✅（真实客户端已验证） | — |
-| 1.20.1 | ✅ | ✅ | 可选 |
-| 1.21.1 | ⬜ | ✅ | ✅ |
-| 1.6.4 / 1.7.10 / 26.x | ⬜ | ⬜ | ⬜ |
+逐版本证据与缺口以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准；不再在本文件
+维护重复矩阵。
 
-## 待办
+## 文档入口
 
-1. `forge-1-16-5` CI job 仍可能受 CI 网络/运行时间影响；本地 beta.2/beta.3 selftest 均 `failures=0`，不把 CI 异常写成代码失败。
-2. Fabric 1.18.2 / 1.19.2 链接器真实消费者未验收。
-3. Forge 1.18.2 / 1.19.2 补 GUI/网络/发现/链接器；当前只有服务端线。
-4. Fabric 1.16.5 尚未实现。
-5. 1.7.10 / 1.6.4 / 26.x 未开始。
-6. 如需严格性能结论，补同 JDK 的 settle A/B 基准。
+- 交接：`AGENTS.md`
+- 版本与证据：`VERSION_MATRIX.md`、`SELFTEST.md`
+- rc.2：`RC2_HANDOFF.md`、`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`
+- 1.6.4 / 1.21.1 启动方式：各自目录的 `README.md`
 
-## 文档
+## 历史材料
 
-- 当前入口：`README.md`、`VERSION_MATRIX.md`、`ADAPTERS.md`、`SELFTEST.md`、`DESIGN.md`、`PORTING.md`、`BENCHMARKS.md`
-- 历史材料：`docs/archive/`（旧审查、旧基准、草稿）
+- `docs/archive/`：旧审查、旧基准、草稿。
+- `RC1_BUILD_STATUS.md`、`RELEASE_NOTES_1.0.0-rc.1.md`、`KNOWN_ISSUES.md`
+  是 rc.1 的阶段性记录；rc.2 的状态以本文件和 `RC2_*` 为准。

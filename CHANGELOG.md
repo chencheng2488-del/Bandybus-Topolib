@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.0-rc.2 — 2026-12-06
+
+### Added
+
+- **GUI/Stack 方向 16/16**：NeoForge 1.20.1/1.20.4/1.20.6/1.21.4/1.21.8/1.21.11/
+  26.1.2/26.2/26.3，Forge 1.12.2/1.16.5/1.18.2/1.19.2，Fabric 1.16.5/1.18.2/1.19.2。
+  每个版本真实客户端点击 `Stack: src` -> `/topolib stackmode` -> 服务端回包 ->
+  截图；证据 `RC2_EVIDENCE.md`。
+- **持久化 22/22**：全部适配器真实停服重启，启动日志
+  `Topolib loaded N nodes from save`；证据 `RC2_PERSISTENCE.md`。
+- **Forge 1.21.1 完整线**：GUI/网络/Stack 方向/8 字段过滤/链接器；独立服务端 +
+  本地客户端启动脚本。
+- **Forge 1.6.4 客户端 GUI/网络/链接器**：真实客户端 OpenGui + Ping + 链接器
+  两次右键建链；仅过滤器 UI 未接。
+- rc.2 验收脚本放 `tools/rc2-persist/`。
+
+### Fixed
+
+- 测试节点类型改为模组初始化时注册，避免重启读档时被当成未知类型丢弃。
+- 各服务端启动打印读档节点数，便于重启验收。
+- 1.7.10 服务端 tick 处理器改为注册实例；自测结束前显式 `saveTo`。
+- Forge 1.6.4：客户端官方 jar/隐藏 server jar；发布 jar 必须 reobf；
+  截图改到客户端 tick 线程；链接器坐标经自定义包传递。
+- Forge 1.21.1：补 `pack.mcmeta`、语言文件和 linker 物品模型。
+
 ## 0.2.0-beta.4 — 2026-12-05
 
 ### Added
