@@ -42,6 +42,14 @@ public final class TopolibNetwork {
         PacketDistributor.sendToPlayer(player, new TopolibPayloads.OpenGui(pos));
     }
 
+    /** 服务端状态变化后主动推一份最新状态，界面不用等下一次请求。 */
+    public static void pushState(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        TopolibPayloads.State state = stateOf(player, pos);
+        if (state != null) {
+            PacketDistributor.sendToPlayer(player, state);
+        }
+    }
+
     private static void handleRequest(TopolibPayloads.RequestState payload,
                                       net.neoforged.neoforge.network.handling.IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -90,10 +98,13 @@ public final class TopolibNetwork {
         NodeType type = topology.typeAt(node);
         Network network = topology.networkAt(node);
         NodeFilterSpec filter = topology.nodeFilterSpec(node);
+        com.bandybus.topolib.api.StackDirection direction = topology.stackDirectionAt(node);
         return new TopolibPayloads.State(pos, type == null ? "unknown" : type.id().toString(),
                 network == null ? -1L : network.id().value(),
                 topology.nodeBuffer(node), topology.nodeBufferCapacity(node),
-                topology.linksFrom(node).size(), fromSpec(filter));
+                topology.linksFrom(node).size(),
+                direction == null ? "NONE" : direction.name(),
+                fromSpec(filter));
     }
 
     private static TopolibPayloads.FilterData fromSpec(NodeFilterSpec spec) {

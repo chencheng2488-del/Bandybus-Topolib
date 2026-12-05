@@ -153,6 +153,31 @@ quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` �
 - `docs/gui-stack-26.1.2-neoforge.png`
 - `docs/chat-stack-26.1.2-neoforge.png`
 
+## NeoForge 26.2
+
+```text
+[TopolibGui262] command_sent
+[CHAT] test node at -4 72 -2
+[TopolibGui262] stackmode_button=source
+[TopolibGui262] stack_click_sent=source
+[CHAT] stackmode=SOURCE
+[TopolibGui262] state=State[pos=BlockPos{x=-4, y=72, z=-2}, typeId=bandybus_topolib_test:ui,
+  network=-1, buffer=0, capacity=10000, links=0, stackDirection=SOURCE, filter=FilterData[...]]
+[TopolibGui262] screenshot: Saved screenshot as 2026-12-06_01.18.12.png
+[TopolibGui262] chat_screenshot: Saved screenshot as 2026-12-06_01.18.14.png
+```
+
+证据：独立 NeoForge `26.2.0.95` 服务端（`127.0.0.1:25572`）+ 真实客户端
+quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` 并推回
+`stackDirection=SOURCE`，GUI 显示「方向: SOURCE」。26.2 删除
+`Minecraft#getMainRenderTarget`，截图改走 `gameRenderer.mainRenderTarget()` 后恢复，
+不再跳过自动截图。
+
+截图：
+
+- `docs/gui-stack-26.2-neoforge.png`
+- `docs/chat-stack-26.2-neoforge.png`
+
 ## Fabric 1.18.2
 
 ```text

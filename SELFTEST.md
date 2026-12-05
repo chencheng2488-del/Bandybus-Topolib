@@ -961,8 +961,29 @@ state=State[... typeId=bandybus_topolib_test:source, network=4, links=1,
 screenshot_skipped
 ```
 
-26.2 移除了 `Minecraft.screen` / `getMainRenderTarget`，自动截图代码改为记录
-`screenshot_skipped`，不伪造截图。
+26.2 移除了 `Minecraft.screen` / `getMainRenderTarget`；rc.2 已改用
+`minecraft.gui.screen()` 与 `gameRenderer.mainRenderTarget()`，自动截图恢复。
+
+rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25572` + 真实客户端）：
+
+```text
+command_sent
+[CHAT] test node at -4 72 -2
+stackmode_button=source
+stack_click_sent=source
+[CHAT] stackmode=SOURCE
+state=State[pos=BlockPos{x=-4, y=72, z=-2}, typeId=bandybus_topolib_test:ui,
+  network=-1, buffer=0, capacity=10000, links=0, stackDirection=SOURCE, filter=...]
+screenshot_saved
+chat_screenshot_saved
+```
+
+`/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
+`/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
+
+![NeoForge 26.2 Stack 方向 GUI](docs/gui-stack-26.2-neoforge.png)
+
+![NeoForge 26.2 stackmode 聊天回包](docs/chat-stack-26.2-neoforge.png)
 
 产物：
 
