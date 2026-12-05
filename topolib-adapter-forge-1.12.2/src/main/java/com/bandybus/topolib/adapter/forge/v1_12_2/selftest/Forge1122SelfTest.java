@@ -39,6 +39,7 @@ public final class Forge1122SelfTest {
             failures += worldAccessCheck(server, worldAccess);
             failures += transferScenario(server, topology, worldAccess);
             failures += containerScenario(server);
+            failures += fluidDiscovery(server);
             failures += fluidScenario(server);
         } catch (RuntimeException exception) {
             log("exception=" + exception);
@@ -269,4 +270,34 @@ public final class Forge1122SelfTest {
             return com.bandybus.topolib.api.LocalizedText.literal("自测容器");
         }
     }
+    private static int fluidDiscovery(MinecraftServer server) {
+        int failures = 0;
+        try {
+            net.minecraft.block.Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("infwhat", "inf_fluid_generator"));
+            if (block == null) { log("fluid_discovery_skip=infwhat_missing"); return 0; }
+            net.minecraft.world.WorldServer world = server.getWorld(0);
+            net.minecraft.util.math.BlockPos fa = new net.minecraft.util.math.BlockPos(70, 100, 10);
+            net.minecraft.util.math.BlockPos fb = new net.minecraft.util.math.BlockPos(72, 100, 10);
+            world.setBlockState(fa, block.getDefaultState()); world.setBlockState(fb, block.getDefaultState());
+            net.minecraft.tileentity.TileEntity ta = world.getTileEntity(fa); net.minecraft.tileentity.TileEntity tb = world.getTileEntity(fb);
+            net.minecraftforge.fluids.capability.IFluidHandler ha = ta.getCapability(net.minecraftforge.fluids.capability.CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null);
+            ha.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 3), true);
+            NodePos na = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, fa);
+            NodePos nb = com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeBindings.nodePos(world, fb);
+            Topology local = new Topology(Forge1122Api.nodeTypes(), com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE,
+                new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(NodePos p) { return true; }
+                    @Override public ResourceStorage storageAt(NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            NodeType type = Forge1122Api.nodeTypes().require(com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.bindStorage(local, na, world, fa);
+            com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.bindStorage(local, nb, world, fb);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE); local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
+            failures += check("fluid_discovery=" + r.moved(), r.moved() > 0L);
+        } catch (Throwable t) { log("fluid_discovery_error=" + t); failures++; }
+        return failures;
+}
 }
