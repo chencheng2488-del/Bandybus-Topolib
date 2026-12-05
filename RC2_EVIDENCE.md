@@ -11,3 +11,14 @@
 ```
 
 证据：真实客户端 quickPlay 单世界，打开 EndpointScreen，点击 Stack:src，服务端回包 stackmode=SOURCE，截图 3 张。
+
+## Fabric 1.18.2
+
+```text
+[AUTOSHOT] test_command_sent
+[CHAT] test node at -10 76 -5
+[AUTOSHOT] stack_click_sent
+[CHAT] stackmode=SOURCE
+[AUTOSHOT] screenshot 2026-12-05_23.13.54.png
+```
+

@@ -19,7 +19,11 @@ public final class FabricTopolibCommand {
         dispatcher.register(Commands.literal("topolib")
                 .executes(context -> status(context.getSource()))
                 .then(Commands.literal("status").executes(context -> status(context.getSource())))
-                .then(Commands.literal("test").executes(context -> test(context.getSource()))));
+                .then(Commands.literal("test").executes(context -> test(context.getSource())))
+                .then(Commands.literal("stackmode")
+                        .then(Commands.literal("source").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SOURCE)))
+                        .then(Commands.literal("sink").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SINK)))
+                        .then(Commands.literal("both").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.BOTH)))));
     }
 
     private static int status(CommandSourceStack source) {
@@ -39,6 +43,14 @@ public final class FabricTopolibCommand {
         com.bandybus.topolib.fabric.net.FabricNetwork.sendOpenGui(player, pos);
         source.sendSuccess(new TextComponent("test node at " + pos.getX()
                 + " " + pos.getY() + " " + pos.getZ()), false);
+        return 1;
+    }
+    private static int stackmode(CommandSourceStack source, com.bandybus.topolib.api.StackDirection direction) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        var topology = TopolibFabricServer.topology(source.getServer());
+        var node = TopolibFabricServer.posOf(player.getLevel(), player.blockPosition());
+        topology.setStackDirection(node, direction);
+        source.sendSuccess(new TextComponent("stackmode=" + direction), false);
         return 1;
     }
 }

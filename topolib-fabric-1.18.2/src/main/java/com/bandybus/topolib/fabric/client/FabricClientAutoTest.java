@@ -17,6 +17,8 @@ public final class FabricClientAutoTest {
     private static int ticks;
     private static boolean connectStarted;
     private static boolean filterSent;
+    private static boolean stackClick;
+    private static boolean testSent;
     private static int filterTicks;
 
     private FabricClientAutoTest() {
@@ -39,6 +41,21 @@ public final class FabricClientAutoTest {
                         new ServerData("test", "127.0.0.1:25567", false));
                 LOGGER.warn("connect_started");
             }
+            return;
+        }
+        if (!testSent) {
+            testSent = true;
+            minecraft.player.chat("/topolib test");
+            LOGGER.warn("test_command_sent");
+            return;
+        }
+        if (!stackClick && minecraft.screen instanceof FabricEndpointScreen) {
+            stackClick = true;
+            FabricEndpointScreen screen = (FabricEndpointScreen) minecraft.screen;
+            int left = screen.width / 2 - 170;
+            int top = screen.height / 2 - 105;
+            screen.mouseClicked(left + 8 + 40, top + 196 + 10, 0);
+            LOGGER.warn("stack_click_sent");
             return;
         }
         if (!filterSent && minecraft.screen instanceof FabricEndpointScreen) {

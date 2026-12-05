@@ -34,6 +34,12 @@ public final class FabricEndpointScreen extends Screen {
         }
         addRenderableWidget(new Button(left + 220, top + 170, 100, 20,
                 new TextComponent("应用过滤"), button -> apply()));
+        addRenderableWidget(new Button(left + 8, top + 196, 80, 20,
+                new TextComponent("Stack: src"), button -> command("source")));
+        addRenderableWidget(new Button(left + 92, top + 196, 80, 20,
+                new TextComponent("Stack: sink"), button -> command("sink")));
+        addRenderableWidget(new Button(left + 176, top + 196, 80, 20,
+                new TextComponent("Stack: both"), button -> command("both")));
         addRenderableWidget(new Button(left + 100, top + 170, 100, 20,
                 new TextComponent("关闭"), button -> onClose()));
         FabricClientHooks.request(pos);
@@ -115,5 +121,10 @@ public final class FabricEndpointScreen extends Screen {
                 filter.allowResources(), filter.denyResources(),
                 filter.allowDimensions(), filter.denyDimensions(),
                 filter.allowOwners(), filter.denyOwners()};
+    }
+    private void command(String mode) {
+        if (net.minecraft.client.Minecraft.getInstance().player != null) {
+            net.minecraft.client.Minecraft.getInstance().player.chat("/topolib stackmode " + mode);
+        }
     }
 }
