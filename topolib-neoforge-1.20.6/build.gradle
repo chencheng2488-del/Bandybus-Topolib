@@ -8,6 +8,8 @@ group = 'com.bandybus.topolib'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
+    maven { url = 'https://repo1.maven.org/maven2' }
     maven { url = 'https://maven.neoforged.net/releases' }
 }
 
@@ -55,4 +57,11 @@ sourceSets {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.named('jar', Jar) {
     archiveFileName = "BandyBus_Topolib_1.20.6-NeoForge-${project.version}.jar"
+}
+configurations.all {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == "org.apache.logging.log4j") {
+            if (details.requested.name == "log4j-slf4j2-impl") { details.useVersion "2.19.0" } else { details.useVersion "2.11.2" }
+        }
+    }
 }
