@@ -136,6 +136,36 @@ public final class TopolibSelfTest {
             log("command_stackmode=" + commandStackmode + " dir=" + gtopo.stackDirectionAt(cnode));
         } catch (Throwable t) { log("command_stackmode_error=" + t); }
         log("command_stackmode_ok=" + commandStackmode);
+        boolean fluidDiscovery = false;
+        try {
+            net.minecraft.core.BlockPos fa = new net.minecraft.core.BlockPos(70, 100, 10);
+            net.minecraft.core.BlockPos fb = new net.minecraft.core.BlockPos(72, 100, 10);
+            level.setBlockAndUpdate(fa, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            level.setBlockAndUpdate(fb, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            var bea = level.getBlockEntity(fa);
+            var beb = level.getBlockEntity(fb);
+            var ta = TestFluidCapability.TANKS.computeIfAbsent(bea, ignored -> new net.neoforged.neoforge.fluids.capability.templates.FluidTank(1000));
+            var tb = TestFluidCapability.TANKS.computeIfAbsent(beb, ignored -> new net.neoforged.neoforge.fluids.capability.templates.FluidTank(1000));
+            ta.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 3), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            com.bandybus.topolib.api.NodePos na = TopolibServer.posOf(level, fa);
+            com.bandybus.topolib.api.NodePos nb = TopolibServer.posOf(level, fb);
+            com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(TopolibApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            var type = TopolibApi.nodeTypes().require(com.bandybus.topolib.neoforge.discovery.ContainerDiscovery.CONTAINER);
+            local.register(na, type, null); local.register(nb, type, null);
+            com.bandybus.topolib.neoforge.discovery.ContainerDiscovery.bindStorage(local, na, level, fa);
+            com.bandybus.topolib.neoforge.discovery.ContainerDiscovery.bindStorage(local, nb, level, fb);
+            local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE);
+            local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
+            local.connect(na, nb);
+            var r = com.bandybus.topolib.core.StackTransport.settle(local);
+            fluidDiscovery = r.moved() == 3L && tb.getFluidAmount() == 3 && local.stackStorageAt(na) != null;
+            log("fluid_discovery=" + fluidDiscovery + " moved=" + r.moved());
+        } catch (Throwable t) { log("fluid_discovery_error=" + t); failures++; }
+        log("fluid_discovery_ok=" + fluidDiscovery);
         return failures;
     }
 
