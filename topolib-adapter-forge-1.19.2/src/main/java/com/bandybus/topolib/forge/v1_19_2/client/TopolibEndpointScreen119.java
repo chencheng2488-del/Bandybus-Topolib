@@ -11,6 +11,9 @@ import net.minecraft.network.chat.Component;
 /** Forge 1.19.2 节点过滤界面。 */
 public final class TopolibEndpointScreen119 extends Screen {
 
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGuiForge1192");
+
     private final BlockPos pos;
     private final EditBox[] boxes = new EditBox[8];
     private int ticks;
@@ -34,6 +37,12 @@ public final class TopolibEndpointScreen119 extends Screen {
         }
         addRenderableWidget(new Button(left + 220, top + 170, 100, 20,
                 Component.literal("应用过滤"), button -> apply()));
+        addRenderableWidget(new Button(left + 8, top + 196, 80, 20,
+                Component.literal("Stack: src"), button -> command("source")));
+        addRenderableWidget(new Button(left + 96, top + 196, 80, 20,
+                Component.literal("Stack: sink"), button -> command("sink")));
+        addRenderableWidget(new Button(left + 184, top + 196, 80, 20,
+                Component.literal("Stack: both"), button -> command("both")));
         addRenderableWidget(new Button(left + 100, top + 170, 100, 20,
                 Component.literal("关闭"), button -> onClose()));
         request();
@@ -73,6 +82,7 @@ public final class TopolibEndpointScreen119 extends Screen {
             font.draw(pose, "网络: " + state.network(), left + 8, top + 18, 0xFFAAAAAA);
             font.draw(pose, "缓冲: " + state.buffer() + " / " + state.capacity()
                     + "   连接: " + state.links(), left + 8, top + 30, 0xFFAAAAAA);
+            font.draw(pose, "方向: " + state.stackDirection(), left + 8, top + 178, 0xFFCCCCCC);
         }
         font.draw(pose, "允许", left + 70, top + 42, 0xFFCCCCCC);
         font.draw(pose, "禁止", left + 220, top + 42, 0xFFCCCCCC);
@@ -85,6 +95,28 @@ public final class TopolibEndpointScreen119 extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Stack 按钮走真实的聊天命令通道；1.19.2 需要手动写 ServerboundChatCommandPacket。 */
+    private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        net.minecraft.network.FriendlyByteBuf buf =
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        buf.writeUtf("topolib stackmode " + mode);
+        buf.writeInstant(java.time.Instant.now());
+        buf.writeLong(0L);
+        new net.minecraft.commands.arguments.ArgumentSignatures(java.util.Collections.emptyList())
+                .write(buf);
+        buf.writeBoolean(false);
+        new net.minecraft.network.chat.LastSeenMessages.Update(
+                new net.minecraft.network.chat.LastSeenMessages(java.util.Collections.emptyList()),
+                java.util.Optional.empty()).write(buf);
+        minecraft.player.connection.send(
+                new net.minecraft.network.protocol.game.ServerboundChatCommandPacket(buf));
     }
 
     private void request() {

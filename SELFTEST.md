@@ -299,6 +299,27 @@ screenshot_saved
 
 ![1.19.2 Forge 过滤回包](docs/gui-filter-1.19.2-forge.png)
 
+rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
+
+```text
+connect_started
+stackmode_button=source
+stack_click_sent=source
+[CHAT] stackmode=SOURCE
+state=State[pos=BlockPos{x=1, y=63, z=38}, typeId=bandybus_topolib_test:source,
+  network=6, buffer=0, capacity=10000, links=1, stackDirection=SOURCE, filter=...]
+screenshot_saved
+chat_screenshot_saved
+```
+
+`TOPOLIB_AUTOTEST1192=true` 让服务端在玩家登录时建节点并开界面；真实点击
+`Stack: src` 按钮经手写的 `ServerboundChatCommandPacket` 走
+`/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
+
+![1.19.2 Forge Stack 方向 GUI](docs/gui-stack-1.19.2-forge.png)
+
+![1.19.2 Forge stackmode 聊天回包](docs/chat-stack-1.19.2-forge.png)
+
 链接器真实鼠标/消费者链路尚未验收。
 
 ## 1.16.5 Fabric
