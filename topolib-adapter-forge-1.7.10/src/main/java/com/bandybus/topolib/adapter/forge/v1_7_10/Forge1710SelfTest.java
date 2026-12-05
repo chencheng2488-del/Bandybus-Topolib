@@ -67,6 +67,7 @@ public final class Forge1710SelfTest {
         failures += check("nodes=2", Forge1710TestNodes.nodeCount() == 2);
         failures += check("discovery_place", Forge1710TestNodes.discoveryPlace(world, server));
         failures += check("linker_item", com.bandybus.topolib.adapter.forge.v1_7_10.item.Forge1710Items.LINKER != null);
+        failures += stackViews(server);
         return failures;
     }
 
@@ -78,4 +79,18 @@ public final class Forge1710SelfTest {
     private static void log(String message) {
         org.apache.logging.log4j.LogManager.getLogger("TopolibSelfTest1710").warn(PREFIX + message);
     }
+    private static int stackViews(MinecraftServer server) {
+        int failures = 0;
+        try {
+            net.minecraft.world.WorldServer world = server.worldServerForDimension(0);
+            world.setBlock(50, 100, 10, net.minecraft.init.Blocks.chest);
+            net.minecraft.inventory.IInventory inv = (net.minecraft.inventory.IInventory) world.getTileEntity(50, 100, 10);
+            com.bandybus.topolib.adapter.forge.v1_7_10.stack.InventoryStackStorageView items = new com.bandybus.topolib.adapter.forge.v1_7_10.stack.InventoryStackStorageView(inv);
+            long inserted = items.insert(new com.bandybus.topolib.api.ResourceStack(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 3L), false);
+            long extracted = items.extract(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 3L, false).amount();
+            log("item_stack_view inserted=" + inserted + " extracted=" + extracted);
+            failures += check("item_stack_view", inserted == 3L && extracted == 3L);
+        } catch (Throwable t) { log("stack_views_error=" + t); failures++; }
+        return failures;
+}
 }
