@@ -12,6 +12,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /** 1.21.1 极简节点界面：状态 + 类型过滤。 */
 public final class FabricEndpointScreen extends Screen {
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGuiFabric1211");
+
 
     private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
     private static final String[] KEYS = {
@@ -123,6 +126,7 @@ public final class FabricEndpointScreen extends Screen {
     }
 
     private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
         if (Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.connection.sendCommand("topolib stackmode " + mode);
         }
