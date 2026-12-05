@@ -66,7 +66,12 @@ public final class FabricClientAutoTest {
             return;
         }
         ticks++;
-        if (ticks == 20) {
+        if (ticks == 5) {
+            int left = minecraft.screen.width / 2 - 170;
+            int top = minecraft.screen.height / 2 - 105;
+            minecraft.screen.mouseClicked(left + 8 + 40, top + 196 + 10, 0);
+            LOGGER.warn("real_stack_click");
+        } else if (ticks == 20) {
             FabricPayloads.State state = FabricClientHooks.state();
             if (state != null) {
                 ClientPlayNetworking.send(new FabricPayloads.SetFilter(state.pos(),
