@@ -21,6 +21,9 @@ public final class TopolibNeo1206Mod {
         NeoForge.EVENT_BUS.addListener(NeoForge1206SelfTest::onServerTick);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TopolibCommand.register(event.getDispatcher()));
         com.bandybus.topolib.neoforge1206.discovery.ContainerDiscovery.init();
+        if (Boolean.getBoolean("topolib.selftest")) {
+            com.bandybus.topolib.neoforge1206.selftest.TestFluidCapability.register(modBus);
+        }
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onBlockPlace);
         NeoForge.EVENT_BUS.addListener(NodeDiscovery::onBlockBreak);
