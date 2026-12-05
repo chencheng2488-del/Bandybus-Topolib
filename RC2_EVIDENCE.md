@@ -33,3 +33,13 @@
 [AUTOSHOT] screenshot 2026-12-05_23.36.49.png
 ```
 
+
+## Fabric 1.16.5（独立 JDK17 构建）
+
+```text
+[CHAT] test node: BlockPos{x=44, y=67, z=-198}
+stack_click_sent
+[CHAT] stackmode=SOURCE
+[GUI1165] screenshot_saved 2026-12-06_00.33.09.png
+```
+

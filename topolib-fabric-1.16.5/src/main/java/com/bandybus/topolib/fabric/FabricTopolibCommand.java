@@ -22,7 +22,11 @@ public final class FabricTopolibCommand {
         dispatcher.register(CommandManager.literal("topolib")
                 .executes(context -> status(context.getSource()))
                 .then(CommandManager.literal("test")
-                        .executes(context -> test(context.getSource()))));
+                        .executes(context -> test(context.getSource())))
+                .then(CommandManager.literal("stackmode")
+                        .then(CommandManager.literal("source").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SOURCE)))
+                        .then(CommandManager.literal("sink").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SINK)))
+                        .then(CommandManager.literal("both").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.BOTH)))));
     }
 
     private static int test(ServerCommandSource source) {
@@ -66,6 +70,15 @@ public final class FabricTopolibCommand {
         com.bandybus.topolib.core.Topology topology = TopolibFabricServer.topology(source.getMinecraftServer());
         source.sendFeedback(new LiteralText("nodes=" + topology.nodeCount()
                 + " networks=" + topology.networks().size()), false);
+        return 1;
+    }
+    private static int stackmode(ServerCommandSource source, com.bandybus.topolib.api.StackDirection direction) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.network.ServerPlayerEntity player = source.getPlayer();
+        if (player == null) return 0;
+        com.bandybus.topolib.core.Topology topology = TopolibFabricServer.topology(source.getMinecraftServer());
+        com.bandybus.topolib.api.NodePos node = TopolibFabricServer.posOf(player.getServerWorld(), player.getBlockPos());
+        topology.setStackDirection(node, direction);
+        source.sendFeedback(new net.minecraft.text.LiteralText("stackmode=" + direction), false);
         return 1;
     }
 }

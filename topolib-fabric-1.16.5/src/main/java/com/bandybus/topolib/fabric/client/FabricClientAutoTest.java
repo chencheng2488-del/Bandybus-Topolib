@@ -13,7 +13,7 @@ public final class FabricClientAutoTest {
 
     private static final Logger LOGGER = LogManager.getLogger("TopolibGui1165");
     private static int ticks;
-    private static boolean connectStarted, commandSent, filterSent, shot;
+    private static boolean connectStarted, commandSent, filterSent, shot, stackClick;
 
     private FabricClientAutoTest() {
     }
@@ -34,7 +34,15 @@ public final class FabricClientAutoTest {
                 return;
             }
             FabricNetwork.State state = FabricClientHooks.state();
-            if (commandSent && !filterSent && state != null && ticks >= 100) {
+            if (commandSent && !stackClick && client.currentScreen instanceof com.bandybus.topolib.fabric.client.FabricEndpointScreen) {
+            stackClick = true;
+            int left = client.currentScreen.width / 2 - 150;
+            int top = 34;
+            client.currentScreen.mouseClicked(left + 10 + 35, top + 8 * 18 + 6 + 10, 0);
+            LOGGER.warn("stack_click_sent");
+            return;
+        }
+        if (commandSent && !filterSent && state != null && ticks >= 100) {
                 filterSent = true;
                 FabricClientHooks.sendFilter(state.pos, new FabricNetwork.FilterData(
                         "", "bandybus_topolib_test:ui", "", "", "", "", "", ""));

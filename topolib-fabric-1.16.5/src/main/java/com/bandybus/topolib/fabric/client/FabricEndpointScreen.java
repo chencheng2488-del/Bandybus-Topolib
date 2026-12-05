@@ -34,6 +34,9 @@ public final class FabricEndpointScreen extends Screen {
             fields[i].setMaxLength(512);
             addChild(fields[i]);
         }
+        addButton(new ButtonWidget(left + 10, top + 8 * 18 + 6, 70, 20, new net.minecraft.text.LiteralText("Stack: src"), button -> command("source")));
+        addButton(new ButtonWidget(left + 90, top + 8 * 18 + 6, 70, 20, new net.minecraft.text.LiteralText("Stack: sink"), button -> command("sink")));
+        addButton(new ButtonWidget(left + 170, top + 8 * 18 + 6, 70, 20, new net.minecraft.text.LiteralText("Stack: both"), button -> command("both")));
         addButton(new ButtonWidget(width / 2 - 50, top + 8 * 18 + 6, 100, 20,
                 new LiteralText("应用过滤"), button -> apply()));
         FabricClientHooks.request(pos);
@@ -89,5 +92,10 @@ public final class FabricEndpointScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+    private void command(String mode) {
+        if (net.minecraft.client.MinecraftClient.getInstance().player != null) {
+            net.minecraft.client.MinecraftClient.getInstance().player.sendChatMessage("/topolib stackmode " + mode);
+        }
     }
 }
