@@ -7,7 +7,7 @@
 - 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`
 - 分支：`main`，最新提交以 `git log -1` 为准
 - **Forge 1.7.10 已完成真实客户端 GUI/网络/过滤回包验证**
-- **Forge 1.6.4 最小工具链/入口已完成；完整功能线未接**
+- **Forge 1.6.4 客户端 GUI/网络已完成真实客户端验收；链接器真实鼠标/过滤界面仍未接**
 - 不要提交/上传：
   - `docs/MOD_INTRO_zh_CN.md`
   - `docs/MOD_INTRO_en.md`
@@ -67,11 +67,11 @@ NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 未完成：
 
 ```text
-Forge 1.6.4    服务端/命令/发现/存档/链接器物品已跑通；GUI/客户端网络未接
+Forge 1.6.4    服务端/命令/发现/存档/链接器物品、GUI/网络已跑通；链接器真实鼠标/过滤未接
 Forge 1.21.1   独立服务端/命令已跑通；GUI/网络/链接器未接
 ```
 
-## 3. Forge 1.6.4 最小工具链已完成（不是完整功能线）
+## 3. Forge 1.6.4：GUI/网络已真实客户端验收（链接器/过滤仍缺）
 
 结果（2026-12-04）：Java8 + Gradle 2.14 + 官方 universal 安装器 + 手工 classpath，
 最小 `@Mod` 已编译、服务端已加载并触发 `FMLServerStartingEvent`，日志：
@@ -84,7 +84,7 @@ Forge Mod Loader has successfully loaded 4 mods
 [SELFTEST164] core_failures=0
 ```
 
-core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通；真实 `/topolib here` 注册了 `minecraft:dim_0@0,0,0`，`/topolib stats` 返回 `nodes=1`；`/topolib scan` 走真实 `World.getBlockTileEntity`。存档已用 1.6.4 `WorldSavedData` 通过重启验证；GUI/网络仍未接。
+core 注册/连接 selftest 已通过（`core_failures=0`）；MCP 8.11 + SpecialSource 重混淆链路已跑通；真实 `/topolib here` 注册了 `minecraft:dim_0@0,0,0`，`/topolib stats` 返回 `nodes=1`；`/topolib scan` 走真实 `World.getBlockTileEntity`。存档已用 1.6.4 `WorldSavedData` 通过重启验证；2026-12-06 真实客户端 GUI/网络已通过：`screen_open` -> `[CHAT] gui requested` -> `client_screen=GuiTopolib164` -> 服务端 `ping 0 64 0` + 截图 `docs/gui-1.6.4-forge.png`。链接器真实鼠标和过滤器界面仍未接。
 
 可用缓存：
 
@@ -145,11 +145,11 @@ Gradle 2.14:
 ## 6. 当前阻塞
 
 ```text
-1.6.4 客户端 GUI/payload：需要可启动的 1.6.4 客户端环境（LWJGL2/旧 Forge launchwrapper）
+1.6.4 链接器真实鼠标/过滤界面：GUI/网络已通，剩余交互未接
 1.21.1 GUI/网络：1.20.1 表现层 API 与 1.21.1 不兼容，需按实际类重写
 测试内存：15.2GB 机器不要同时起多个客户端/服务端
 ```
 
 ## 7. 一句话
 
-**1.7.10 已穿完；1.6.4 MCP 重混淆与真实命令已跑通；存档/发现/网络仍缺。**
+**1.7.10 已穿完；1.6.4 MCP 重混淆、真实命令、GUI/网络已跑通；链接器鼠标/过滤仍缺；1.21.1 GUI/网络是下一块。**

@@ -32,4 +32,5 @@ commands.txt
 crash-reports/
 
 client-libs/
-client/
+/client/
+

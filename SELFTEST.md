@@ -1212,6 +1212,41 @@ server: [SELFTEST1211] gui_ping 0 64 0
 
 
 
+## 1.6.4 Forge
+
+Forge `1.6.4-9.11.1.1345`，Java 8，手工 classpath（不用 ForgeGradle）。
+2026-12-06 真实客户端验收：
+
+```text
+[CLIENT] Dev joined the game                         （服务端）
+[CLIENT] [SELFTEST164] screen_open                   （客户端）
+[CHAT] [topolib] gui requested                       （客户端）
+[CLIENT] [SELFTEST164] client_screen=GuiTopolib164   （客户端）
+[CLIENT] [SELFTEST164] screenshot_saved              （客户端）
+[SERVER] [SELFTEST164] ping 0 64 0                   （服务端）
+```
+
+![Forge 1.6.4 真实客户端 GUI](docs/gui-1.6.4-forge.png)
+
+启动方式：
+
+```text
+服务端：topolib-adapter-forge-1.6.4\run_server_164.bat（端口 25579）
+客户端：topolib-adapter-forge-1.6.4\run_client_164.bat（自动 --server 进服）
+```
+
+关键修复：
+
+- 发布 jar 必须用 SpecialSource 按 `mcp-combined.srg` 反向重混淆（`-r`），
+  否则 `CommandHandler` 注册命令时 `AbstractMethodError`；
+- 客户端必须用官方 1.6.4 client jar；`libs/` 下不能放 server jar，否则 FML
+  按 server 类打 binpatch，全部 checksum 不符；
+- 截图必须在客户端 tick 线程（`ITickHandler`）里调 `ScreenShotHelper`，
+  普通线程会抛 `No OpenGL context found`；
+- 客户端启动参数加 `--server 127.0.0.1 --port 25579` 自动进服。
+
+边界：当前 GUI 只有 Ping 按钮；链接器真实鼠标连接与过滤器界面尚未验收。
+
 ## 1.0.0-rc.1 分阶段验收（2026-12-05）
 
 - 22 个适配器构建成功，SHA256 见 `rc1_jars.json`。
