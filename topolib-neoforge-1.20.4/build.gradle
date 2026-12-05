@@ -62,7 +62,7 @@ tasks.named('jar', Jar) {
 configurations.all {
     resolutionStrategy.eachDependency { details ->
         if (details.requested.group == "org.apache.logging.log4j") {
-            if (details.requested.name == "log4j-slf4j2-impl") { details.useVersion "2.19.0" } else { details.useVersion "2.11.2" }
+            if (details.requested.name == "log4j-slf4j2-impl") { details.useVersion "2.19.0" } else { details.useVersion "2.19.0" }
         }
     }
 }
