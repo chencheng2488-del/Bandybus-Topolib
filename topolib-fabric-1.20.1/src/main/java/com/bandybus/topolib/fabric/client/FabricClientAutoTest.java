@@ -36,6 +36,13 @@ public final class FabricClientAutoTest {
                     FabricPayloads.FilterData.empty()));
             minecraft.setScreen(new FabricEndpointScreen(BlockPos.ZERO));
             LOGGER.warn("screen_opened");
+        } else if (ticks == 80) {
+            if (minecraft.screen instanceof FabricEndpointScreen screen) {
+                int left = screen.width / 2 - 170;
+                int top = screen.height / 2 - 105;
+                screen.mouseClicked(left + 8 + 40, top + 196 + 10, 0);
+                LOGGER.warn("stack_button_clicked");
+            }
         } else if (ticks == 100) {
             Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
                     message -> LOGGER.warn("screenshot: {}", message.getString()));

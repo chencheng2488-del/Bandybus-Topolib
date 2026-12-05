@@ -12,6 +12,9 @@ import net.minecraft.network.chat.Component;
 
 /** Fabric 1.20.1 基础节点界面。 */
 public final class FabricEndpointScreen extends Screen {
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGuiFabric");
+
 
     private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
     private final BlockPos pos;
@@ -114,6 +117,7 @@ public final class FabricEndpointScreen extends Screen {
     }
 
     private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
         if (Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.connection.sendCommand("topolib stackmode " + mode);
         }
