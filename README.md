@@ -120,7 +120,8 @@ Forge 1.7.10 已完成发现、链接器物品、GUI、`SimpleNetworkWrapper` �
 
 - 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 - Forge 1.7.10：存档、命令、自测、发现、链接器物品、GUI、网络、真实客户端过滤回包
-- 未完成：Forge 1.6.4、Forge 1.21.1、其余 NeoForge LTS / 26.x
+- Forge 1.21.1：物品/容器能力可用（真实 jar 服务端 `[STACKTEST1211] moved=3 sink=3`）；**标准流体不可用**，因为 Forge 1.21.1 的 `net.minecraftforge.fluids` 没有 `IFluidHandler`/`FluidStack`/`FluidTank` 这一套 API。该版本的流体能力明确标为 N/A，不是未发现的问题；1.0.0-rc.1 只承诺物品/容器与拓扑基础能力。
+- 未完成：Forge 1.6.4、Forge 1.21.1 的完整 GUI/网络；其余 NeoForge LTS / 26.x 不在本仓库范围
 - 多资源网络：未实现（一网一资源）
 
 Forge 1.18.2 / 1.19.2 / 1.7.10 已经补齐 GUI/网络并完成真实客户端回包；Forge 1.7.10 的 jar 尚未进入 GitHub Release。具体状态以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准。
@@ -147,7 +148,7 @@ Forge 1.18.2 / 1.19.2 / 1.7.10 已经补齐 GUI/网络并完成真实客户端�
 | NeoForge 1.21.1 | 完整代码 + 真实客户端回包；消费者待接 |
 | Forge 1.7.10 | 服务端、发现、链接器物品、GUI、网络、真实客户端过滤回包 |
 | Forge 1.6.4 | 最小工具链/入口已跑通；功能未接 |
-| Forge 1.21.1 / NeoForge LTS | 未完成 |
+| Forge 1.21.1 | 物品/容器 + 拓扑基础；真实 jar 服务端 `[STACKTEST1211] moved=3 sink=3`；标准流体 N/A（Forge 1.21.1 无 `IFluidHandler` 等 API） |
 | 多资源网络 | 未实现（一网一资源） |
 
 接入手册：[USAGE.md](USAGE.md)；版本清单：[VERSION_MATRIX.md](VERSION_MATRIX.md)；多版本/加载器：[PORTING.md](PORTING.md) + [ADAPTERS.md](ADAPTERS.md)；公共 API：[API.md](API.md)；事件：[EVENTS.md](EVENTS.md)；性能：[BENCHMARKS.md](BENCHMARKS.md)；设计：[DESIGN.md](DESIGN.md)；百科介绍：[docs/MOD_INTRO_zh_CN.md](docs/MOD_INTRO_zh_CN.md)。
@@ -227,6 +228,6 @@ The core is split into four layers, and the first three contain **no Minecraft c
 
 This makes the engine testable without launching the game, and keeps a single copy of the core across all Minecraft versions — only the adapter layer forks per generation.
 
-**Status: 0.2.0-beta.4, public API frozen (2026-11-29).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3; Forge 1.7.10 is complete; Forge 1.6.4 has a minimal runnable adapter; Forge 1.21.1 and further NeoForge LTS versions are not done. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
+**Status: 1.0.0-rc.1, public API frozen (2026-12-05).** Current source has full lines for Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1, Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 and NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3; Forge 1.7.10 is complete; Forge 1.6.4 has a minimal runnable adapter; Forge 1.21.1 supports items/containers but standard fluids are N/A because Forge 1.21.1 has no `IFluidHandler`/`FluidStack`/`FluidTank` API. The current GitHub release may lag the source. See [VERSION_MATRIX.md](VERSION_MATRIX.md) for exact evidence.
 
 Licensed under Apache License 2.0.
