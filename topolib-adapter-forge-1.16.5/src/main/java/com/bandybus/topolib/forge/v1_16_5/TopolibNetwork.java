@@ -49,6 +49,14 @@ public final class TopolibNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenGui(pos));
     }
 
+    /** 服务端状态变化后主动推一份最新状态；界面不用等下一次请求。 */
+    public static void sendState(ServerPlayerEntity player, BlockPos pos) {
+        State state = stateOf(player, pos);
+        if (state != null) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), state);
+        }
+    }
+
     private static State stateOf(ServerPlayerEntity player, BlockPos pos) {
         Topology topology = TopolibServer.topology(player.server);
         NodePos node = TopolibServer.posOf(player.getLevel(), pos);
@@ -57,10 +65,13 @@ public final class TopolibNetwork {
         }
         NodeType type = topology.typeAt(node);
         Network network = topology.networkAt(node);
+        com.bandybus.topolib.api.StackDirection direction = topology.stackDirectionAt(node);
         return new State(pos, type == null ? "unknown" : type.id().toString(),
                 network == null ? -1L : network.id().value(),
                 topology.nodeBuffer(node), topology.nodeBufferCapacity(node),
-                topology.linksFrom(node).size(), FilterData.from(topology.nodeFilterSpec(node)));
+                topology.linksFrom(node).size(),
+                direction == null ? "NONE" : direction.name(),
+                FilterData.from(topology.nodeFilterSpec(node)));
     }
 
     public static final class RequestState {
@@ -142,16 +153,18 @@ public final class TopolibNetwork {
         final long buffer;
         final long capacity;
         final int links;
+        final String stackDirection;
         final FilterData filter;
 
         public State(BlockPos pos, String typeId, long network, long buffer,
-              long capacity, int links, FilterData filter) {
+              long capacity, int links, String stackDirection, FilterData filter) {
             this.pos = pos;
             this.typeId = typeId;
             this.network = network;
             this.buffer = buffer;
             this.capacity = capacity;
             this.links = links;
+            this.stackDirection = stackDirection;
             this.filter = filter;
         }
 
@@ -161,6 +174,7 @@ public final class TopolibNetwork {
         public long buffer() { return buffer; }
         public long capacity() { return capacity; }
         public int links() { return links; }
+        public String stackDirection() { return stackDirection; }
         public FilterData filter() { return filter; }
 
         static void encode(State msg, PacketBuffer buf) {
@@ -170,12 +184,14 @@ public final class TopolibNetwork {
             buf.writeLong(msg.buffer);
             buf.writeLong(msg.capacity);
             buf.writeVarInt(msg.links);
+            buf.writeUtf(msg.stackDirection);
             FilterData.encode(msg.filter, buf);
         }
 
         static State decode(PacketBuffer buf) {
             return new State(buf.readBlockPos(), buf.readUtf(), buf.readLong(),
-                    buf.readLong(), buf.readLong(), buf.readVarInt(), FilterData.decode(buf));
+                    buf.readLong(), buf.readLong(), buf.readVarInt(), buf.readUtf(),
+                    FilterData.decode(buf));
         }
 
         static void handle(State msg, Supplier<NetworkEvent.Context> supplier) {

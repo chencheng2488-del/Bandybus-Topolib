@@ -12,19 +12,18 @@ import net.minecraftforge.event.TickEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** 1.16.5 客户端缓存、界面入口与本地界面截图验收。 */
+/** 1.16.5 客户端缓存、界面入口与真实客户端验收。 */
 public final class TopolibClient {
 
     private static final Logger LOGGER = LogManager.getLogger("TopolibGui1165");
     private static TopolibNetwork.State state;
     private static int ticks;
-    private static boolean opened;
-    private static boolean shot;
-    private static BlockPos openedPos;
+    private static int screenTicks;
+    private static boolean fakeOpened;
+    private static boolean fakeShot;
     private static boolean commandSent;
-    private static boolean filterSent;
-    private static int filterAtTicks;
     private static boolean connectStarted;
+    private static boolean stackClicked;
 
     private TopolibClient() {
     }
@@ -44,40 +43,62 @@ public final class TopolibClient {
     }
 
     public static void open(BlockPos pos) {
-        openedPos = pos;
         Minecraft.getInstance().setScreen(new TopolibScreen(pos));
     }
 
+    private static void grab(Minecraft minecraft, String label) {
+        try {
+            ScreenShotHelper.grab(minecraft.gameDirectory,
+                    minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(),
+                    minecraft.getMainRenderTarget(),
+                    component -> LOGGER.warn(label + ": " + component.getString()));
+        } catch (RuntimeException exception) {
+            LOGGER.error(label + "_failed", exception);
+        }
+    }
+
+    /** 真实服务器链路：发 /topolib test -> 等 OpenGui -> 点 Stack 按钮 -> 等回包 -> 截图。 */
     private static void networkTick(Minecraft minecraft) {
         if (minecraft.player == null) {
             return;
         }
-        ticks++;
         if (!commandSent && ticks >= 60) {
             minecraft.player.connection.send(new CChatMessagePacket("/topolib test"));
             commandSent = true;
             LOGGER.warn("command_sent");
+            return;
         }
-        if (commandSent && !filterSent && ticks >= 100 && openedPos != null) {
-            TopolibNetwork.CHANNEL.sendToServer(new TopolibNetwork.SetFilter(openedPos,
-                    new TopolibNetwork.FilterData("", "bandybus_topolib_test:sink")));
-            filterSent = true;
-            filterAtTicks = ticks;
-            LOGGER.warn("filter_sent");
-        }
-        if (filterSent && !shot && state != null && ticks >= filterAtTicks + 40) {
-            shot = true;
-            LOGGER.warn("state=" + state.typeId() + " filter.deny=" + state.filter().denyTypes()
-                    + " buffer=" + state.buffer() + "/" + state.capacity());
-            try {
-                ScreenShotHelper.grab(minecraft.gameDirectory,
-                        minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(),
-                        minecraft.getMainRenderTarget(),
-                        component -> LOGGER.warn("screenshot: " + component.getString()));
-                LOGGER.warn("screenshot_saved");
-            } catch (RuntimeException exception) {
-                LOGGER.error("screenshot_failed", exception);
+        if (!stackClicked) {
+            if (!(minecraft.screen instanceof TopolibScreen)) {
+                if (commandSent && ticks >= 500) {
+                    LOGGER.warn("screen_timeout");
+                    minecraft.stop();
+                }
+                return;
             }
+            TopolibScreen screen = (TopolibScreen) minecraft.screen;
+            stackClicked = true;
+            int left = screen.width / 2 - 150;
+            int top = screen.height / 2 - 60;
+            screen.mouseClicked(left + 8 + 40, top + 134 + 10, 0);
+            LOGGER.warn("stack_click_sent=source");
+            return;
+        }
+        screenTicks++;
+        if (screenTicks == 40) {
+            TopolibNetwork.State snapshot = state;
+            LOGGER.warn("state=" + (snapshot == null ? "null" : "type=" + snapshot.typeId()
+                    + " stackDirection=" + snapshot.stackDirection())
+                    + " buffer=" + (snapshot == null ? "-" : snapshot.buffer() + "/" + snapshot.capacity()));
+            grab(minecraft, "screenshot");
+            LOGGER.warn("screenshot_saved");
+        } else if (screenTicks == 60) {
+            minecraft.setScreen(null);
+            LOGGER.warn("screen_closed");
+        } else if (screenTicks == 80) {
+            grab(minecraft, "chat_screenshot");
+            LOGGER.warn("chat_screenshot_saved");
+        } else if (screenTicks == 120) {
             minecraft.stop();
         }
     }
@@ -97,27 +118,21 @@ public final class TopolibClient {
             connectStarted = true;
             LOGGER.warn("connect_started");
         }
-        if (!opened && minecraft.player == null && connectStarted && ticks >= 200) {
+        // 连不上服务器时的本地 UI 冒烟：只验证界面能画，不冒充真实回包。
+        if (!fakeOpened && minecraft.player == null && connectStarted && ticks >= 200) {
             accept(new TopolibNetwork.State(BlockPos.ZERO,
-                    "bandybus_topolib_test:source", 7L, 42L, 100L, 2,
+                    "bandybus_topolib_test:source", 7L, 42L, 100L, 2, "NONE",
                     new TopolibNetwork.FilterData("", "bandybus_topolib_test:sink")));
             open(BlockPos.ZERO);
-            opened = true;
-            LOGGER.warn("screen_opened");
+            fakeOpened = true;
+            LOGGER.warn("screen_opened_fake");
         }
-        if (opened && !shot && ticks >= 80) {
-            shot = true;
-            try {
-                ScreenShotHelper.grab(minecraft.gameDirectory,
-                        minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(),
-                        minecraft.getMainRenderTarget(),
-                        component -> LOGGER.warn("screenshot: " + component.getString()));
-                LOGGER.warn("screenshot_saved");
-            } catch (RuntimeException exception) {
-                LOGGER.error("screenshot_failed", exception);
-            }
+        if (fakeOpened && !fakeShot && ticks >= 260) {
+            fakeShot = true;
+            grab(minecraft, "screenshot");
+            LOGGER.warn("screenshot_saved");
         }
-        if (shot && ticks >= 120) {
+        if (fakeShot && ticks >= 300) {
             minecraft.stop();
         }
     }

@@ -12,6 +12,9 @@ import net.minecraft.util.text.StringTextComponent;
 /** 1.16.5 最小节点过滤界面。 */
 public final class TopolibScreen extends Screen {
 
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGui1165");
+
     private final BlockPos pos;
     private final TextFieldWidget[] fields = new TextFieldWidget[2];
 
@@ -34,6 +37,12 @@ public final class TopolibScreen extends Screen {
         }
         addButton(new Button(left + 100, top + 90, 100, 20,
                 new StringTextComponent("应用过滤"), button -> apply()));
+        addButton(new Button(left + 8, top + 134, 80, 20,
+                new StringTextComponent("Stack: src"), button -> command("source")));
+        addButton(new Button(left + 96, top + 134, 80, 20,
+                new StringTextComponent("Stack: sink"), button -> command("sink")));
+        addButton(new Button(left + 184, top + 134, 80, 20,
+                new StringTextComponent("Stack: both"), button -> command("both")));
         addButton(new Button(left + 210, top + 90, 80, 20,
                 new StringTextComponent("关闭"), button -> onClose()));
     }
@@ -58,7 +67,7 @@ public final class TopolibScreen extends Screen {
         renderBackground(pose);
         int left = width / 2 - 150;
         int top = height / 2 - 60;
-        fill(pose, left - 8, top - 8, left + 318, top + 120, 0xE0101010);
+        fill(pose, left - 8, top - 8, left + 318, top + 162, 0xE0101010);
         font.draw(pose, "Topolib: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ(),
                 left, top, 0xFFFFFF);
         TopolibNetwork.State state = TopolibClient.state();
@@ -67,6 +76,7 @@ public final class TopolibScreen extends Screen {
             font.draw(pose, "网络: " + state.network() + "   缓冲: "
                     + state.buffer() + "/" + state.capacity() + "   连接: " + state.links(),
                     left, top + 12, 0xAAAAAA);
+            font.draw(pose, "方向: " + state.stackDirection(), left + 8, top + 116, 0xCCCCCC);
         }
         font.draw(pose, "允许类型", left, top + 24, 0xCCCCCC);
         font.draw(pose, "禁止类型", left, top + 48, 0xCCCCCC);
@@ -108,6 +118,17 @@ public final class TopolibScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Stack 按钮走真实的聊天命令通道（1.16.5 用带斜杠的聊天包触发命令）。 */
+    private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.connection.send(
+                    new net.minecraft.network.play.client.CChatMessagePacket(
+                            "/topolib stackmode " + mode));
+        }
     }
 
     private void apply() {

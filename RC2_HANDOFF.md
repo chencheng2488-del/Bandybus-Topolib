@@ -3,7 +3,7 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 14/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
+- rc.2 GUI 已完成 15/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
   这里按实际待办 16 个计）：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
@@ -14,6 +14,7 @@
   - NeoForge 26.1.2
   - NeoForge 26.2
   - NeoForge 26.3
+  - Forge 1.16.5
   - Forge 1.18.2
   - Forge 1.19.2
   - Fabric 1.16.5
@@ -28,10 +29,10 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 2 个 GUI 版本（全部 Forge）
+## 剩余 1 个 GUI 版本
 
 ```text
-Forge 1.12.2 / 1.16.5
+Forge 1.12.2
 ```
 
 这些版本目前缺 Stack 方向 UI/命令本身，不是只缺测试。
@@ -149,6 +150,17 @@ $env:JAVA_HOME="D:\Java\jdk 17"
   不需要 1.19 的手写签名包
 - 证据：`docs/gui-stack-1.18.2-forge.png`、`docs/chat-stack-1.18.2-forge.png`
 
+### Forge 1.16.5
+
+- 模块 `topolib-adapter-forge-1.16.5`（独立构建，Forge `1.16.5-36.2.42`，Java 8），端口 `25565`
+- 构建/运行必须用 **JDK 8**（`D:\Java\jdk8u504-b01`）+ `--offline`：JDK 8 在联网校验
+  Forge maven 证书时会报 `Failed to validate certificate`，`--offline` 可跳过
+- 服务端 `run/server.properties` 需要 `online-mode=false`，dev 客户端才能登录
+- 客户端 `TOPOLIB_GUI1165=true`，点 Stack 按钮用 `CChatMessagePacket("/topolib stackmode source")`
+- 客户端停服时 Gradle 报 `Could not receive a message from the daemon`，但游戏已正常
+  退出、日志与截图已落盘（不是测试失败）
+- 证据：`docs/gui-stack-1.16.5-forge.png`、`docs/chat-stack-1.16.5-forge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -171,7 +183,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **Forge 1.16.5** 开始：
+从 **Forge 1.12.2** 开始（最后一个 GUI）：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮

@@ -217,6 +217,28 @@ GUI 已实际显示 `禁止类型 = bandybus_topolib_test:sink`。
 
 ![1.16.5 Forge 过滤回包](docs/gui-filter-1.16.5-forge.png)
 
+rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
+
+```text
+connect_started
+command_sent
+[CHAT] test node at 229 64 138
+stackmode_button=source
+stack_click_sent=source
+[CHAT] stackmode=SOURCE
+state=type=bandybus_topolib_test:source stackDirection=SOURCE buffer=0/10000
+screenshot_saved
+chat_screenshot_saved
+```
+
+客户端点 `Stack: src` 按钮经 `CChatMessagePacket("/topolib stackmode source")` 走命令；
+服务端回包并推回 `stackDirection=SOURCE`。注意 1.16.5 的构建/运行要用 Java 8 且加
+`--offline`（JDK 8 的 Forge maven 证书校验会失败）。
+
+![1.16.5 Forge Stack 方向 GUI](docs/gui-stack-1.16.5-forge.png)
+
+![1.16.5 Forge stackmode 聊天回包](docs/chat-stack-1.16.5-forge.png)
+
 2026-12-02 `0.2.0-beta.1`（Topology 拆分后）在相同独立服务器上复测：
 
 ```text

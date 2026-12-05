@@ -22,7 +22,7 @@
 | 1.6.4 | Forge | ✅ | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib here/scan/stats`、区块/右键/拆除发现、WorldSavedData 存档、链接器物品注册、`/topolib link` 真实建链 OK（nodes=4 networks=1）通过；真实客户端可启动并加载 mod；GUI/网络代码已编译但未做客户端回包验收 |
 | 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；鼠标链接未单独验收 |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用 |
-| 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包 |
+| 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
 | 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
 | 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
 | 1.20.1 | Forge | ✅ | 参考实现；Ars 消费者；GUI/网络/链接器完整 |
