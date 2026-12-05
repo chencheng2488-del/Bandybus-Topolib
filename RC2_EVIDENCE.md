@@ -84,6 +84,29 @@ quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` �
 - `docs/gui-stack-1.21.4-neoforge.png`
 - `docs/chat-stack-1.21.4-neoforge.png`
 
+## NeoForge 1.21.8
+
+```text
+[TopolibGui1218] command_sent
+[CHAT] test node at 150 64 189
+[TopolibGui1218] stackmode_button=source
+[TopolibGui1218] stack_click_sent=source
+[CHAT] stackmode=SOURCE
+[TopolibGui1218] state=State[pos=BlockPos{x=150, y=64, z=189}, typeId=bandybus_topolib_test:ui,
+  network=-1, buffer=0, capacity=10000, links=0, stackDirection=SOURCE, filter=FilterData[...]]
+[TopolibGui1218] screenshot: Saved screenshot as 2026-12-06_01.06.28.png
+[TopolibGui1218] chat_screenshot: Saved screenshot as 2026-12-06_01.06.30.png
+```
+
+证据：独立 NeoForge `21.8.57` 服务端（`127.0.0.1:25569`）+ 真实客户端
+quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` 并推回
+`stackDirection=SOURCE`，GUI 显示「方向: SOURCE」。
+
+截图：
+
+- `docs/gui-stack-1.21.8-neoforge.png`
+- `docs/chat-stack-1.21.8-neoforge.png`
+
 ## Fabric 1.18.2
 
 ```text

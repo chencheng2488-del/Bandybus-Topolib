@@ -3,11 +3,12 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 7/18：
+- rc.2 GUI 已完成 8/18：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
   - NeoForge 1.20.6
   - NeoForge 1.21.4
+  - NeoForge 1.21.8
   - Fabric 1.16.5
   - Fabric 1.18.2
   - Fabric 1.19.2
@@ -20,10 +21,10 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 11 个 GUI 版本
+## 剩余 10 个 GUI 版本
 
 ```text
-NeoForge 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+NeoForge 1.21.11 / 26.1.2 / 26.2 / 26.3
 Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
 ```
 
@@ -80,6 +81,14 @@ $env:JAVA_HOME="D:\Java\jdk 17"
   `fromNamespaceAndPath`，不能写 `new ResourceLocation(...)`
 - 证据：`docs/gui-stack-1.21.4-neoforge.png`、`docs/chat-stack-1.21.4-neoforge.png`
 
+### NeoForge 1.21.8
+
+- 模块 `topolib-neoforge-1.21.8`，NeoForge `21.8.57`，Java 21，端口 `25569`
+- 客户端发 payload 用 `net.neoforged.neoforge.client.network.ClientPacketDistributor`
+  （不是 `PacketDistributor`）；服务端仍是 `PacketDistributor` 的 `sendToPlayer`
+- 1.21.8 的 Screen 不再自己 `renderBackground`/铺面板底色，只加按钮和文字即可
+- 证据：`docs/gui-stack-1.21.8-neoforge.png`、`docs/chat-stack-1.21.8-neoforge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -102,7 +111,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **NeoForge 1.21.8** 开始：
+从 **NeoForge 1.21.11** 开始：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮
