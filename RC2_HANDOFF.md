@@ -3,10 +3,11 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 6/18：
+- rc.2 GUI 已完成 7/18：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
   - NeoForge 1.20.6
+  - NeoForge 1.21.4
   - Fabric 1.16.5
   - Fabric 1.18.2
   - Fabric 1.19.2
@@ -19,10 +20,10 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 12 个 GUI 版本
+## 剩余 11 个 GUI 版本
 
 ```text
-NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+NeoForge 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
 ```
 
@@ -72,6 +73,13 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 - 客户端事件是 `ClientTickEvent.Post`；`State` 加字段要同步改 `CODEC`
 - 证据：`docs/gui-stack-1.20.6-neoforge.png`、`docs/chat-stack-1.20.6-neoforge.png`
 
+### NeoForge 1.21.4
+
+- 模块 `topolib-neoforge-1.21.4`，NeoForge `21.4.161`，Java 21，端口 `25568`
+- 与 1.20.6 同一套 `StreamCodec` payload 结构；1.21+ 的 `ResourceLocation` 用
+  `fromNamespaceAndPath`，不能写 `new ResourceLocation(...)`
+- 证据：`docs/gui-stack-1.21.4-neoforge.png`、`docs/chat-stack-1.21.4-neoforge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -94,7 +102,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **NeoForge 1.21.4** 开始：
+从 **NeoForge 1.21.8** 开始：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮
