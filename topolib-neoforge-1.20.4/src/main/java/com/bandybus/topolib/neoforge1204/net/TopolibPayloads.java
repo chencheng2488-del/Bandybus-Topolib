@@ -62,10 +62,11 @@ public final class TopolibPayloads {
     }
 
     public record State(BlockPos pos, String typeId, long network, long buffer, long capacity,
-                        int links, FilterData filter) implements CustomPacketPayload {
+                        int links, String stackDirection, FilterData filter)
+            implements CustomPacketPayload {
         public static State read(FriendlyByteBuf buf) {
             return new State(buf.readBlockPos(), buf.readUtf(), buf.readLong(),
-                    buf.readLong(), buf.readLong(), buf.readVarInt(),
+                    buf.readLong(), buf.readLong(), buf.readVarInt(), buf.readUtf(),
                     FilterData.read(buf));
         }
 
@@ -77,6 +78,7 @@ public final class TopolibPayloads {
             buf.writeLong(buffer);
             buf.writeLong(capacity);
             buf.writeVarInt(links);
+            buf.writeUtf(stackDirection);
             FilterData.write(buf, filter);
         }
 

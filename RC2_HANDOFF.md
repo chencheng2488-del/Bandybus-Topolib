@@ -1,0 +1,99 @@
+# Topolib rc.2 Handoff
+
+## 当前状态
+
+- `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
+- rc.2 GUI 已完成 5/18：
+  - NeoForge 1.20.1
+  - NeoForge 1.20.4
+  - Fabric 1.16.5
+  - Fabric 1.18.2
+  - Fabric 1.19.2
+- 以上均有真实 `stackmode=SOURCE` 回包 + 截图，证据在 `RC2_EVIDENCE.md`。
+- rc.2 持久化：0/22。
+- 1.6.4：SKIPPED，未开始。
+- 1.0.0 正式版：未开始。
+
+## 仓库
+
+`D:\JavaYY\InfWh Transplant\libraries\Topolib`
+
+## 剩余 13 个 GUI 版本
+
+```text
+NeoForge 1.20.6 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
+```
+
+这些版本目前缺 Stack 方向 UI/命令本身，不是只缺测试。
+
+## 已完成版本的实现参考
+
+### Fabric 1.18.2 / 1.19.2
+
+- `FabricTopolibCommand` 增加 `/topolib stackmode source|sink|both`
+- `FabricEndpointScreen` 增加三个按钮
+- `FabricClientAutoTest` 自动打开 GUI/点击/截图
+- 1.19.2 使用 `ServerboundChatCommandPacket` + `FriendlyByteBuf` 手动写字段
+
+### Fabric 1.16.5
+
+- 独立构建，必须用 JDK17：
+
+```powershell
+cd topolib-fabric-1.16.5
+$env:JAVA_HOME="D:\Java\jdk 17"
+..\gradlew.bat -p . runServer
+..\gradlew.bat -p . runClient
+```
+
+- 根项目 1.21.1 的 Java21 工具链会阻止 JDK17，必须走模块 `-p .`。
+- 客户端环境变量：`TOPOLIB_GUI1165=true`。
+
+### NeoForge 1.20.4
+
+- 模块 `topolib-neoforge-1.20.4`，NeoForge `20.4.253`，Java 17
+- `TopolibCommand` 增加 `/topolib stackmode source|sink|both`
+- `/topolib test` 改为先在玩家脚下登记 `bandybus_topolib_test:ui` 节点再开界面：
+  `stackmode` 按玩家方块位置找节点，命令建的节点与界面打开的节点必须同一个
+- `TopolibEndpointScreen` 增加 Stack: src / sink / both 三个按钮；`State` 载荷新增
+  `stackDirection`，服务端在 `stackmode` 后主动 `pushState`，界面显示「方向: SOURCE」
+- `TopolibClientAutoTest` 用真实 `mouseClicked` 点按钮，等回包后拍 GUI 和聊天两张图
+- 启动方式：服务端 `:topolib-neoforge-1.20.4:runServer`（不要开 selftest）；
+  客户端 `TOPOLIB_GUI1204=true TOPOLIB_QUICKPLAY=1 ...:runClient`，连 `127.0.0.1:25566`
+- 证据：`docs/gui-stack-1.20.4-neoforge.png`、`docs/chat-stack-1.20.4-neoforge.png`
+
+### Fabric 1.19.2 命令包
+
+```java
+FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+buf.writeUtf("topolib stackmode source");
+buf.writeInstant(Instant.now());
+buf.writeLong(0L);
+new ArgumentSignatures(Collections.emptyList()).write(buf);
+buf.writeBoolean(false);
+new LastSeenMessages.Update(new LastSeenMessages(Collections.emptyList()), Optional.empty()).write(buf);
+player.connection.send(new ServerboundChatCommandPacket(buf));
+```
+
+### NeoForge 1.20.1
+
+- 测试模块 `topolib-test-1.20.1`
+- 服务端禁止 selftest：环境变量 `TOPOLIB_SELFTEST=false`
+- 客户端 `TOPOLIB_GUI1201=true`，quickplay 进入
+- `TopolibAutoShot` 自动打开 GUI/点击/截图
+
+## 下一个建议
+
+从 **NeoForge 1.20.6** 开始：
+
+- `TopolibCommand` 增加 `stackmode`
+- `TopolibEndpointScreen` 加 Stack 按钮
+- `TopolibClientAutoTest` 点击并等待回包
+- 用真实服务端 + 客户端跑 `stackmode=SOURCE` + 截图
+
+## 注意
+
+- 不要把 fake GUI 截图当作真实服务端回包。
+- 每个版本必须有：点击日志、`stackmode=SOURCE` 回包、截图。
+- 1.6.4 的 MCP/SRG/reobf 是独立问题，排在 rc.2 之后。
