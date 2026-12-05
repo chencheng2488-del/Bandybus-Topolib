@@ -26,14 +26,14 @@
 | 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器真实鼠标未验收 |
 | 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；链接器真实鼠标未验收 |
 | 1.20.1 | Forge | ✅ | 参考实现；Ars 消费者；GUI/网络/链接器完整 |
-| 1.21.1 | Forge | 🟡 | Forge 52.1.21：独立服务端 + 真实客户端 `/topolib gui` -> OpenGui -> GUI -> Ping 回服务端通过（`gui_ping 0 64 0`）；GUI 截图与 Ping 回包通过；GUI 截图与 Ping 回包通过；链接器物品已注册；过滤界面/真实鼠标未验收 |
+| 1.21.1 | Forge | 🟡 | Forge 52.1.21：独立服务端 + 真实客户端 `/topolib gui` -> OpenGui -> GUI -> Ping 回服务端通过（`gui_ping 0 64 0`）；GUI 截图与 Ping 回包通过；链接器物品已注册；过滤界面/真实鼠标未验收。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（平台无 IFluidHandler/FluidStack/FluidTank） |
 
 ## Fabric
 
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
 | 1.14.4 | Fabric | — | 不计划 |
-| 1.16.5 | Fabric | ✅ | 存档/命令/自测 + 发现/链接器；真实客户端 GUI/SetFilter 回包与截图；链接器真实鼠标未验收 |
+| 1.16.5 | Fabric | ✅ | 存档/命令/自测 + 发现/链接器；真实客户端 GUI/SetFilter 回包与截图；链接器真实鼠标未验收。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（Fabric API 0.42.0+1.16 无 Transfer API） |
 | 1.18.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器服务端 useOn 链路已验证（linker_test=true）；真实鼠标/消费者未验收 |
 | 1.19.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器服务端 useOn 链路已验证（linker_test=true）；真实鼠标/消费者未验收 |
 | 1.20.1 | Fabric | ✅ | 真实客户端 `/topolib test` + SetFilter 回包 |
