@@ -37,6 +37,13 @@ public final class NeoForgeGui1201 {
             LOGGER.warn("[GUI1201] command_sent");
             return;
         }
+        if (commandSent && ticks == 120 && client.screen instanceof com.bandybus.topolib.forge.client.EndpointScreen) {
+            com.bandybus.topolib.forge.client.EndpointScreen screen = (com.bandybus.topolib.forge.client.EndpointScreen) client.screen;
+            int left = screen.width / 2 - 170;
+            int top = screen.height / 2 - 105;
+            screen.mouseClicked(left + 8 + 40, top + 196 + 10, 0);
+            LOGGER.warn("[GUI1201] stackmode_click_sent");
+        }
         if (commandSent && !shot && ticks >= 320) {
             shot = true;
             LOGGER.warn("[GUI1201] screen=" + (client.screen == null

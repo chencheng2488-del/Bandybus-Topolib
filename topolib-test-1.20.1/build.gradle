@@ -26,11 +26,11 @@ legacyForge {
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'topolib.selftest', 'true'
+            systemProperty 'topolib.selftest', System.getenv('TOPOLIB_SELFTEST') ?: 'false'
         }
         client {
             client()
-            systemProperty 'topolib.autoshot', 'true'
+            systemProperty 'topolib.autoshot', System.getenv('TOPOLIB_AUTOSHOT') ?: 'true'
             // 直接进一个已存在的世界，否则客户端停在标题界面，自动截图永远触发不了
             programArgument '--quickPlaySingleplayer'
             programArgument 'autoshot'
