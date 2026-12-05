@@ -97,6 +97,8 @@ public final class LinkerItem extends Item {
         }
 
         ConnectResult result = topology.connect(first, pos);
+        org.apache.logging.log4j.LogManager.getLogger("Topolib1211").warn(
+                "[SELFTEST1211] linker {} {} -> {}", first, pos, result);
         if (result.isSuccess()) {
             message(player, Component.translatable("topolib.linker.connected",
                     describe(first), describe(pos)));

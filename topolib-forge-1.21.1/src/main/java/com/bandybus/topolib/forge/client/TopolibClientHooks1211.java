@@ -49,26 +49,24 @@ public final class TopolibClientHooks1211 {
 
         @Override
         protected void init() {
-            int left = width / 2 - 160;
+            int left = width / 2 - 170;
             int top = height / 2 - 110;
             for (int i = 0; i < boxes.length; i++) {
-                int column = i % 2;
-                int row = i / 2;
-                EditBox box = new EditBox(font, left + 66 + column * 120, top + 40 + row * 18,
-                        112, 14, Component.empty());
+                EditBox box = new EditBox(font, left + 100, top + 56 + i * 14,
+                        200, 12, Component.empty());
                 box.setMaxLength(1024);
                 boxes[i] = addRenderableWidget(box);
             }
             apply = addRenderableWidget(Button.builder(Component.literal("应用"),
-                    b -> sendFilter()).bounds(left + 70, top + 150, 70, 20).build());
+                    b -> sendFilter()).bounds(left + 70, top + 174, 70, 20).build());
             close = addRenderableWidget(Button.builder(Component.literal("关闭"),
-                    b -> onClose()).bounds(left + 180, top + 150, 70, 20).build());
+                    b -> onClose()).bounds(left + 180, top + 174, 70, 20).build());
             stackSrc = addRenderableWidget(Button.builder(Component.literal("Stack: src"),
-                    b -> stackmode("source")).bounds(left + 20, top + 178, 90, 20).build());
+                    b -> stackmode("source")).bounds(left + 20, top + 196, 90, 20).build());
             stackSink = addRenderableWidget(Button.builder(Component.literal("Stack: sink"),
-                    b -> stackmode("sink")).bounds(left + 116, top + 178, 90, 20).build());
+                    b -> stackmode("sink")).bounds(left + 116, top + 196, 90, 20).build());
             stackBoth = addRenderableWidget(Button.builder(Component.literal("Stack: both"),
-                    b -> stackmode("both")).bounds(left + 212, top + 178, 90, 20).build());
+                    b -> stackmode("both")).bounds(left + 212, top + 196, 90, 20).build());
             request();
         }
 
@@ -83,29 +81,33 @@ public final class TopolibClientHooks1211 {
         }
 
         @Override
-        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            int left = width / 2 - 160;
+        public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.renderBackground(graphics, mouseX, mouseY, partialTick);
+            int left = width / 2 - 170;
             int top = height / 2 - 110;
-            graphics.fill(left, top, left + 320, top + 210, 0xC0101010);
-            graphics.drawCenteredString(font, "Topolib 1.21.1", width / 2, top + 8, 0xFFFFFF);
+            graphics.fill(left, top, left + 340, top + 220, 0xC0101010);
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            int left = width / 2 - 170;
+            int top = height / 2 - 110;
+            super.render(graphics, mouseX, mouseY, partialTick);
+            graphics.drawString(font, "Topolib 1.21.1", left + 12, top + 4, 0xFFFFFF);
             TopolibSimpleNetwork.StateSnapshot snapshot = snapshot();
             if (snapshot == null) {
-                graphics.drawString(font, "等待服务端状态……", left + 12, top + 24, 0xAAAAAA);
+                graphics.drawString(font, "等待服务端状态……", left + 12, top + 20, 0xAAAAAA);
             } else {
-                graphics.drawString(font, "类型: " + snapshot.typeId(), left + 12, top + 24, 0xCCCCCC);
+                graphics.drawString(font, "类型: " + snapshot.typeId(), left + 12, top + 20, 0xCCCCCC);
                 graphics.drawString(font, "网络: " + snapshot.networkId()
                         + "  缓冲: " + snapshot.buffer() + "/" + snapshot.capacity()
-                        + "  连接: " + snapshot.links(), left + 12, top + 108, 0xCCCCCC);
+                        + "  连接: " + snapshot.links(), left + 12, top + 32, 0xCCCCCC);
                 graphics.drawString(font, "方向: " + snapshot.stackDirection(),
-                        left + 12, top + 128, 0xCCCCCC);
+                        left + 12, top + 44, 0xCCCCCC);
             }
             for (int i = 0; i < LABELS.length; i++) {
-                int column = i % 2;
-                int row = i / 2;
-                graphics.drawString(font, LABELS[i], left + 12 + column * 120,
-                        top + 43 + row * 18, 0xAAAAAA);
+                graphics.drawString(font, LABELS[i], left + 12, top + 58 + i * 14, 0xAAAAAA);
             }
-            super.render(graphics, mouseX, mouseY, partialTick);
         }
 
         private void request() {

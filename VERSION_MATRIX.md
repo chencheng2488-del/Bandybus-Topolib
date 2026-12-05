@@ -29,7 +29,7 @@
 | 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
 | 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
 | 1.20.1 | Forge | ✅ | 参考实现；Ars 消费者；GUI/网络/链接器完整 |
-| 1.21.1 | Forge | 🟡 | Forge 52.1.21：独立服务端 + 本地真实客户端；GUI/网络/Stack 方向/8 字段过滤已通过（`stack_click_sent` -> `stackmode=SOURCE` -> 快照 `stackDirection=SOURCE`，`filter_set allowTypes=[sink]`，截图 `docs/gui-stack-1.21.1-forge.png`）；链接器真实鼠标未验收。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（平台无 IFluidHandler/FluidStack/FluidTank） |
+| 1.21.1 | Forge | ✅ | Forge 52.1.21：独立服务端 + 本地真实客户端；GUI/网络/Stack 方向/8 字段过滤/链接器已通过（`stackmode=SOURCE` 快照 `stackDirection=SOURCE`，`filter_set allowTypes=[sink]`，客户端 `useItemOn` 两次右键 -> 服务端 `linker ... -> OK`，`网络 1 / 节点 2`）；截图 `docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（平台无 IFluidHandler/FluidStack/FluidTank） |
 
 ## Fabric
 

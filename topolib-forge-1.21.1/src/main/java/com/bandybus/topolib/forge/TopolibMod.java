@@ -19,12 +19,21 @@ import net.minecraftforge.fml.common.Mod;
 public final class TopolibMod {
     public static final com.bandybus.topolib.api.TypeId TEST_TYPE =
             com.bandybus.topolib.api.TypeId.of("bandybus_topolib_test", "source");
+    public static final com.bandybus.topolib.api.TypeId TEST_SINK =
+            com.bandybus.topolib.api.TypeId.of("bandybus_topolib_test", "sink");
     static {
         com.bandybus.topolib.api.NodeTypes types = TopolibApi.nodeTypes();
         if (types.get(TEST_TYPE) == null) {
             TopolibApi.registerNodeType(com.bandybus.topolib.api.NodeType.builder(TEST_TYPE,
                     com.bandybus.topolib.api.LocalizedText.literal("test node"))
-                    .roles(com.bandybus.topolib.api.NodeRole.OFFER).build());
+                    .roles(com.bandybus.topolib.api.NodeRole.OFFER)
+                    .linkRule(com.bandybus.topolib.api.LinkRule.outbound(TEST_SINK)).build());
+        }
+        if (types.get(TEST_SINK) == null) {
+            TopolibApi.registerNodeType(com.bandybus.topolib.api.NodeType.builder(TEST_SINK,
+                    com.bandybus.topolib.api.LocalizedText.literal("test sink"))
+                    .roles(com.bandybus.topolib.api.NodeRole.ACCEPT)
+                    .linkRule(com.bandybus.topolib.api.LinkRule.inbound(TEST_TYPE)).build());
         }
     }
 

@@ -81,7 +81,7 @@ public final class TopolibClientAutoTest1211 {
             next();
             return;
         }
-        if (stage == 4 && ticks > 30) {
+        if (stage == 4 && ticks > 100) {
             screenshot(minecraft);
             log("screenshot_saved");
             next();
@@ -94,15 +94,46 @@ public final class TopolibClientAutoTest1211 {
             return;
         }
         if (stage == 6 && ticks > 20) {
-            screenshot(minecraft);
-            log("chat_screenshot_saved");
+            minecraft.player.connection.sendCommand("topolib linkertest");
+            log("linkertest_sent");
             next();
             return;
         }
-        if (stage == 7 && ticks > 20) {
+        if (stage == 7 && ticks > 30) {
+            useLinker(minecraft, 1);
+            log("linker_click_a");
+            next();
+            return;
+        }
+        if (stage == 8 && ticks > 10) {
+            useLinker(minecraft, 3);
+            log("linker_click_b");
+            next();
+            return;
+        }
+        if (stage == 9 && ticks > 10) {
+            screenshot(minecraft);
+            log("linker_chat_screenshot_saved");
+            next();
+            return;
+        }
+        if (stage == 10 && ticks > 20) {
             log("DONE");
             finish(minecraft);
         }
+    }
+
+    private static void useLinker(Minecraft minecraft, int dx) {
+        if (minecraft.player == null || minecraft.gameMode == null) {
+            return;
+        }
+        net.minecraft.core.BlockPos pos = minecraft.player.blockPosition().offset(dx, -1, 0);
+        minecraft.gameMode.useItemOn(minecraft.player,
+                net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        new net.minecraft.world.phys.Vec3(pos.getX() + 0.5D,
+                                pos.getY() + 1.0D, pos.getZ() + 0.5D),
+                        net.minecraft.core.Direction.UP, pos, false));
     }
 
     private static void next() {

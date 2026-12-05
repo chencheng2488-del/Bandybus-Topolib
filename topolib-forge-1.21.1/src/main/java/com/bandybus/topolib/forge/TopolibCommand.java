@@ -47,6 +47,8 @@ public final class TopolibCommand {
                         .executes(context -> here(context.getSource())))
                 .then(Commands.literal("gui")
                         .executes(context -> gui(context.getSource())))
+                .then(Commands.literal("linkertest")
+                        .executes(context -> linkertest(context.getSource())))
                 .then(Commands.literal("stackmode")
                         .then(Commands.argument("mode",
                                         com.mojang.brigadier.arguments.StringArgumentType.word())
@@ -348,6 +350,39 @@ public final class TopolibCommand {
         boolean added = !topology.isRegistered(pos)
                 && topology.register(pos, TopolibApi.nodeTypes().require(TopolibMod.TEST_TYPE), null);
         source.sendSuccess(() -> literal("[topolib] here " + pos + " added=" + added), false);
+        return 1;
+    }
+
+    private static int linkertest(CommandSourceStack source) {
+        Topology topology = requireTopology(source);
+        if (topology == null) {
+            return 0;
+        }
+        if (!(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            source.sendFailure(literal("linkertest 只能由玩家执行"));
+            return 0;
+        }
+        net.minecraft.server.level.ServerLevel level =
+                (net.minecraft.server.level.ServerLevel) player.level();
+        net.minecraft.core.BlockPos a = player.blockPosition().offset(1, -1, 0);
+        net.minecraft.core.BlockPos b = player.blockPosition().offset(3, -1, 0);
+        level.setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        com.bandybus.topolib.api.NodePos na = TopolibServer.posOf(level, a);
+        com.bandybus.topolib.api.NodePos nb = TopolibServer.posOf(level, b);
+        com.bandybus.topolib.api.NodeType type =
+                TopolibApi.nodeTypes().require(TopolibMod.TEST_TYPE);
+        if (!topology.isRegistered(na)) {
+            topology.register(na, type, player.getUUID());
+        }
+        if (!topology.isRegistered(nb)) {
+            topology.register(nb, TopolibApi.nodeTypes().require(TopolibMod.TEST_SINK),
+                    player.getUUID());
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(
+                        com.bandybus.topolib.forge.item.TopolibItems.LINKER.get()));
+        source.sendSuccess(() -> literal("[topolib] linkertest a=" + a + " b=" + b), false);
         return 1;
     }
 

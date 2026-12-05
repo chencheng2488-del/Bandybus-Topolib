@@ -26,7 +26,7 @@
 完整完成：
 
 ```text
-Forge:    1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1
+Forge:    1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
 Fabric:   1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
 NeoForge: 1.20.4 / 1.20.6
 ```
@@ -68,7 +68,6 @@ NeoForge 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 
 ```text
 Forge 1.6.4    服务端/命令/发现/存档/链接器物品、GUI/网络已跑通；链接器真实鼠标/过滤未接
-Forge 1.21.1   独立服务端/命令、GUI/网络/Stack/过滤已跑通；链接器真实鼠标未接
 ```
 
 ## 3. Forge 1.6.4：GUI/网络已真实客户端验收（链接器/过滤仍缺）
@@ -125,14 +124,13 @@ Gradle 2.14:
 ❌ 做不到就明确写 BLOCKED，不写“进行中”
 ```
 
-## 4. 可选：Forge 1.21.1
+## 4. Forge 1.21.1：GUI/网络/Stack/过滤/链接器已完成
 
-诊断顺序：
-
-1. `runServer --info` 查 `-Dfml.modFolders` 是否含 `build/classes/java/main`
-2. 对比 ForgeGradle 6 官方 run 配置
-3. 构建 jar 放进 `run/mods` 做纯 jar 验证
-4. 仍不行就停
+Gradle `runServer` 仍不可用（`build/resources/main` 声明了不存在的 mod）；改用：
+- 服务端：`topolib-forge-1.21.1/server/start_persist.bat`（独立 Forge 1.21.1，25575/RCON 25576）
+- 客户端：`python topolib-forge-1.21.1/launch_1211_client.py --multiplayer`
+  （从已安装 version JSON 拼 classpath，`-Dtopolib.gui1211=true`）
+- 证据：`docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`
 
 ## 5. 硬约束
 
@@ -146,10 +144,9 @@ Gradle 2.14:
 
 ```text
 1.6.4 链接器真实鼠标/过滤界面：GUI/网络已通，剩余交互未接
-1.21.1 链接器真实鼠标：GUI/网络/Stack/过滤已通，剩余交互未接
 测试内存：15.2GB 机器不要同时起多个客户端/服务端
 ```
 
 ## 7. 一句话
 
-**1.7.10 已穿完；1.6.4 MCP 重混淆、真实命令、GUI/网络已跑通；链接器鼠标/过滤仍缺；1.21.1 GUI/网络是下一块。**
+**1.7.10 已穿完；1.6.4 MCP 重混淆、真实命令、GUI/网络已跑通；1.21.1 GUI/过滤/Stack/链接器已闭环；1.6.4 链接器/过滤是下一块。**
