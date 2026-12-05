@@ -99,7 +99,7 @@ public final class TopolibClientAutoTest {
             int top = screen.height / 2 - 105;
             screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(
                     left + 8 + 40, top + 196 + 10,
-                    new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+                    new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
             LOGGER.warn("stack_click_sent=source");
             return;
         }

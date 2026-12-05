@@ -178,6 +178,30 @@ quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` �
 - `docs/gui-stack-26.2-neoforge.png`
 - `docs/chat-stack-26.2-neoforge.png`
 
+## NeoForge 26.3
+
+```text
+[TopolibGui263] command_sent
+[CHAT] test node at -3 93 -10
+[TopolibGui263] stackmode_button=source
+[TopolibGui263] stack_click_sent=source
+[CHAT] stackmode=SOURCE
+[TopolibGui263] state=State[pos=BlockPos{x=-3, y=93, z=-10}, typeId=bandybus_topolib_test:ui,
+  network=-1, buffer=0, capacity=10000, links=0, stackDirection=SOURCE, filter=FilterData[...]]
+[TopolibGui263] screenshot: Saved screenshot as 2026-12-06_01.23.16.png
+[TopolibGui263] chat_screenshot: Saved screenshot as 2026-12-06_01.23.18.png
+```
+
+证据：独立 NeoForge `26.3.0.119` 服务端（`127.0.0.1:25573`）+ 真实客户端
+quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` 并推回
+`stackDirection=SOURCE`，GUI 显示「方向: SOURCE」。26.3 把鼠标左键常量改成 1，
+自动点击必须用 `InputConstants.MOUSE_BUTTON_LEFT`，写死 0 会点不动按钮。
+
+截图：
+
+- `docs/gui-stack-26.3-neoforge.png`
+- `docs/chat-stack-26.3-neoforge.png`
+
 ## Fabric 1.18.2
 
 ```text

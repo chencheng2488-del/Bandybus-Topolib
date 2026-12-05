@@ -52,7 +52,7 @@
 | 1.21.11 | NeoForge | ✅ | NeoForge 21.11.48：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility）；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
 | 26.1.2 | NeoForge | ✅ | NeoForge 26.1.2.115：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility）；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
 | 26.2 | NeoForge | ✅ | NeoForge 26.2.0.95：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图，并恢复自动截图（`gameRenderer.mainRenderTarget()`） |
-| 26.3 | NeoForge | ✅ | NeoForge 26.3.0.119：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过（自动截图跳过） |
+| 26.3 | NeoForge | ✅ | NeoForge 26.3.0.119：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图（鼠标左键常量 26.3 改为 1） |
 | 26.1.2 / 26.2 / 26.3 | NeoForge | ✅ | 三条 26.x 线均已完成真实客户端 GUI/网络验证 |
 
 ## 当前开发顺序

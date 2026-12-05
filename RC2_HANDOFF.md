@@ -3,7 +3,7 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 11/18：
+- rc.2 GUI 已完成 12/18：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
   - NeoForge 1.20.6
@@ -12,6 +12,7 @@
   - NeoForge 1.21.11
   - NeoForge 26.1.2
   - NeoForge 26.2
+  - NeoForge 26.3
   - Fabric 1.16.5
   - Fabric 1.18.2
   - Fabric 1.19.2
@@ -24,10 +25,9 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 7 个 GUI 版本
+## 剩余 6 个 GUI 版本（全部 Forge）
 
 ```text
-NeoForge 26.3
 Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
 ```
 
@@ -118,6 +118,14 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 - 26.2 的自动截图已恢复（旧文档说“截图跳过”是因为没有跟着改 API）
 - 证据：`docs/gui-stack-26.2-neoforge.png`、`docs/chat-stack-26.2-neoforge.png`
 
+### NeoForge 26.3
+
+- 模块 `topolib-neoforge-26.3`，NeoForge `26.3.0.119`，Java 25，端口 `25573`
+- 与 26.2 同一套改法；**26.3 的 `InputConstants.MOUSE_BUTTON_LEFT` 变成 1**，
+  自动点击要传常量，不能写死 0，否则按钮不响应
+- 26.2 / 26.1.2 / 1.21.11 的自动点击也统一改成传常量（那几个版本里常量就是 0）
+- 证据：`docs/gui-stack-26.3-neoforge.png`、`docs/chat-stack-26.3-neoforge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -140,7 +148,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **NeoForge 26.3** 开始：
+从 **Forge 1.12.2** 开始：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮
