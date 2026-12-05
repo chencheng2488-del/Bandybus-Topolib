@@ -69,7 +69,7 @@
 
 | 加载器 / MC | 物品容器 | 流体容器 | 证据 |
 |---|---|---|---|
-| Forge 1.12.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
+| Forge 1.12.2 | ✅ 真实箱子 | ✅ 真实 FluidTank + 方块发现 | `container_discovery`, `fluid_transport`, `fluid_discovery` |
 | Forge 1.16.5 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
 | Forge 1.18.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
 | Forge 1.19.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |

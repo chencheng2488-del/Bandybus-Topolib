@@ -11,7 +11,7 @@
   Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1，NeoForge 1.20.1 ~ 26.3。
 - **流体适配器**：Forge 1.12.2 ~ 1.20.1，Fabric 1.18.2 ~ 1.21.1，
   NeoForge 1.20.4 / 1.20.6 / 1.21.1 ~ 26.3（1.21.11 / 26.x 走新 transfer API）。
-- **方块容器发现**：物品/流体双资源发现；Forge 1.16.5/1.18.2/1.19.2/1.20.1、
+- **方块容器发现**：物品/流体双资源发现；Forge 1.12.2/1.16.5/1.18.2/1.19.2/1.20.1、
   Fabric 1.18.2 ~ 1.21.1、NeoForge 1.20.1 ~ 26.3 有真实 `fluid_discovery=true` 证据。
 - **方向控制/GUI**：`/topolib stackmode source|sink|both`；Forge 1.20.1、
   Fabric 1.20.1/1.21.1、NeoForge 1.21.1 完成真实玩家点击 -> 命令 -> 回包截图验收。
@@ -22,7 +22,6 @@
 
 - Forge 1.21.1+ 标准流体：jar 中无 `IFluidHandler`/`FluidStack`/`FluidTank`，明确不支持。
 - Fabric 1.16.5 标准流体：`fabric-api 0.42.0+1.16` 无 Transfer API，明确不支持。
-- Forge 1.12.2 流体方块自动发现：尚未取得运行证据；物品发现与流体直接 tank 搬运已通过。
 
 ## 0.2.0-beta.3 — 2026-12-02
 
