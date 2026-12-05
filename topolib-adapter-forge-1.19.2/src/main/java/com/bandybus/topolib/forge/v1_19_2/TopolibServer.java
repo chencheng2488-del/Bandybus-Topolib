@@ -114,6 +114,7 @@ public final class TopolibServer {
         boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
+            org.apache.logging.log4j.LogManager.getLogger().info("Topolib loaded {} nodes from save", topology.nodeCount());
         } catch (RuntimeException exception) {
             failed = true;
             org.apache.logging.log4j.LogManager.getLogger().error(

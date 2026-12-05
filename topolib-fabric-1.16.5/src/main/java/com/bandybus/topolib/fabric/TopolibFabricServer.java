@@ -75,6 +75,7 @@ public final class TopolibFabricServer {
         boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
+            org.apache.logging.log4j.LogManager.getLogger().info("Topolib loaded {} nodes from save", topology.nodeCount());
         } catch (RuntimeException exception) {
             failed = true;
             TopolibFabricMod.LOGGER.error("读取拓扑存档失败，已禁止自动保存", exception);

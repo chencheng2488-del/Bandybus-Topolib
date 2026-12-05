@@ -10,6 +10,7 @@ public final class TopolibMod {
     public static final String MOD_ID = "bandybus_topolib";
 
     public TopolibMod() {
+        TopolibTestNodes.ensureTypes();
         net.minecraftforge.eventbus.api.IEventBus modBus =
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         com.bandybus.topolib.forge.v1_18_2.item.TopolibItems.register(modBus);

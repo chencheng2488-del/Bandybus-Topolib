@@ -50,6 +50,9 @@ public final class Forge1710Server {
         }
     }
 
+    /** 事件总线按实例注册（静态方法不会被扫描到）。 */
+    public static final Forge1710Server INSTANCE = new Forge1710Server();
+
     private Forge1710Server() {
     }
 
@@ -68,7 +71,7 @@ public final class Forge1710Server {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
+    public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = MinecraftServer.getServer();
         if (server == null) return;
@@ -100,6 +103,7 @@ public final class Forge1710Server {
         boolean failed = false;
         try {
             topology.loadFrom(store, SAVE_NAME);
+            org.apache.logging.log4j.LogManager.getLogger().info("Topolib loaded {} nodes from save", topology.nodeCount());
         } catch (RuntimeException exception) {
             failed = true;
             org.apache.logging.log4j.LogManager.getLogger().error(

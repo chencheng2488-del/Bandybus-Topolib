@@ -13,6 +13,7 @@ public final class TopolibMod {
     public static final String MOD_ID = "bandybus_topolib";
 
     public TopolibMod() {
+        TopolibTestNodes.ensureTypes();
         ContainerDiscovery.init();
         TopolibItems.register();
         TopolibNetwork.register();

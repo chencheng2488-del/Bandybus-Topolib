@@ -98,7 +98,7 @@ public final class FabricSelfTest {
         return failures;
     }
 
-    private static void ensureTypes() {
+    public static void ensureTypes() {
         if (TopolibFabricApi.nodeTypes().get(SOURCE) == null) {
             TopolibFabricApi.registerNodeType(NodeType.builder(SOURCE,
                             LocalizedText.literal("selftest source"))

@@ -88,7 +88,7 @@ public final class Forge1710TestNodes {
         return pos.dimension() + ":" + pos.x() + "," + pos.y() + "," + pos.z();
     }
 
-    private static void ensureTypes() {
+    public static void ensureTypes() {
         if (Forge1710Api.nodeTypes().get(SOURCE) == null) {
             Forge1710Api.registerNodeType(NodeType.builder(SOURCE,
                             LocalizedText.literal("selftest source"))

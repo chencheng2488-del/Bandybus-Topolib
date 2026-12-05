@@ -28,6 +28,11 @@ public final class Forge1710SelfTest {
         try {
             Forge1710Server.ensureStarted(server);
             int failures = run(server);
+            Forge1710Server.topology(server).saveTo(
+                    com.bandybus.topolib.adapter.forge.v1_7_10.data.Forge1710SavedData.get(
+                            server.worldServerForDimension(0)),
+                    Forge1710Server.SAVE_NAME);
+            log("saved");
             log("failures=" + failures);
             log("DONE");
         } catch (RuntimeException exception) {
@@ -44,6 +49,11 @@ public final class Forge1710SelfTest {
         try {
             Forge1710Server.ensureStarted(server);
             int failures = run(server);
+            Forge1710Server.topology(server).saveTo(
+                    com.bandybus.topolib.adapter.forge.v1_7_10.data.Forge1710SavedData.get(
+                            server.worldServerForDimension(0)),
+                    Forge1710Server.SAVE_NAME);
+            log("saved");
             log("failures=" + failures);
             log("DONE");
         } catch (RuntimeException exception) {

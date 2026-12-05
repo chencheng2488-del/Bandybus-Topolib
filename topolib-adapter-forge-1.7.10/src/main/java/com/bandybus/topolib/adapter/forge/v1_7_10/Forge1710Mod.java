@@ -10,10 +10,11 @@ public final class Forge1710Mod {
     public static final String MOD_ID = "bandybus_topolib";
 
     public Forge1710Mod() {
+        com.bandybus.topolib.adapter.forge.v1_7_10.Forge1710TestNodes.ensureTypes();
         com.bandybus.topolib.adapter.forge.v1_7_10.net.Forge1710Network.init();
         com.bandybus.topolib.adapter.forge.v1_7_10.item.Forge1710Items.register();
         cpw.mods.fml.common.FMLCommonHandler.instance().bus()
-                .register(Forge1710Server.class);
+                .register(Forge1710Server.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance().bus()
                 .register(Forge1710SelfTest.class);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS

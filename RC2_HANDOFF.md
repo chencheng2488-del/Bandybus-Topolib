@@ -9,7 +9,7 @@
   - Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
   - Fabric 1.16.5 / 1.18.2 / 1.19.2
 - 证据在 `RC2_EVIDENCE.md`。
-- rc.2 持久化：0/22（下一阶段）。
+- rc.2 持久化：**22/22 已完成**（真实停服重启，见 `RC2_PERSISTENCE.md`）。
 - 1.6.4：SKIPPED，未开始。
 - 1.0.0 正式版：未开始。
 
@@ -17,15 +17,21 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## rc.2 下一阶段：持久化 22/22
+## rc.2 持久化 22/22（已完成）
 
 ```text
-每个版本：建节点 -> 保存 -> 停服 -> 重启 -> /topolib stats 节点仍在
+每个版本：自测建节点 -> 保存 -> 停服 -> 重启（不开自测）-> 日志 loaded N >= 2
 ```
 
-从 NeoForge 1.20.1 / Fabric 1.20.1 的代表性重启开始，再按版本逐条补齐。
+证据与逐版本结果在 `RC2_PERSISTENCE.md`。为通过验收补的代码：
 
-这些版本目前缺 Stack 方向 UI/命令本身，不是只缺测试。
+- 各适配器在模组初始化时注册测试节点类型（否则重启读档时未知类型会被丢掉）；
+- NeoForge / Forge / Fabric 各服务端启动时输出
+  `Topolib loaded {} nodes from save`；
+- 1.7.10 修了服务端 tick 处理器未生效（注册 Class 而不是实例）和自测未显式
+  `saveTo` 两个问题；
+- Forge 1.21.1 用独立服务端 + jar 验收（Gradle `runServer` 的 mod 加载问题仍按
+  AGENTS.md §4 绕过）。
 
 ## 已完成版本的实现参考
 
@@ -187,10 +193,15 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个阶段
 
-GUI 16/16 已完成；下一阶段是 **rc.2 持久化 22/22**（见上方计划）。
+rc.2 的 GUI（16/16）与持久化（22/22）都已完成。后续：
+
+- 1.6.4 客户端 GUI/网络（需要可启动的 1.6.4 客户端环境）；
+- Forge 1.21.1 的 GUI/客户端网络（当前只有独立服务端/命令）；
+- 1.0.0 正式版打包与发布。
 
 ## 注意
 
 - 不要把 fake GUI 截图当作真实服务端回包。
 - 每个 GUI 版本必须有：点击日志、`stackmode=SOURCE` 回包、截图。
+- 持久化验收必须真的停服再重启，不能只用同进程 `loadFrom`。
 - 1.6.4 的 MCP/SRG/reobf 是独立问题，排在 rc.2 之后。

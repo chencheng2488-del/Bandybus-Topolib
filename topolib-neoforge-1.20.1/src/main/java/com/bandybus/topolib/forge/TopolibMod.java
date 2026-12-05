@@ -28,6 +28,7 @@ public final class TopolibMod {
      */
     @SuppressWarnings("removal")
     public TopolibMod() {
+        NeoForgeSelfTest.ensureTypes();
         net.minecraftforge.eventbus.api.IEventBus modBus =
                 net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         // 配置要先注册：服务端启动时会读它

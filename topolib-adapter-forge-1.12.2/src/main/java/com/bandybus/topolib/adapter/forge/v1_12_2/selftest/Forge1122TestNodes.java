@@ -65,7 +65,7 @@ public final class Forge1122TestNodes {
         player.sendStatusMessage(new TextComponentString(text), false);
     }
 
-    private static void ensureTypes() {
+    public static void ensureTypes() {
         if (Forge1122Api.nodeTypes().get(SOURCE) == null) {
             Forge1122Api.registerNodeType(NodeType.builder(SOURCE,
                             LocalizedText.literal("自测源"))

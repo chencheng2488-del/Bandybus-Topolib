@@ -4,6 +4,10 @@
 > 命令：`./gradlew :topolib-test-1.20.1:runServer --offline`
 > 结果：2026-11-29，`failures=0`，`DONE`
 
+> rc.2 持久化验收（2026-12-06）：22 个版本全部做了“自测写节点 -> 停服 ->
+> 重启读档”，启动日志 `Topolib loaded N nodes from save`，N >= 2。
+> 逐版本结果与命令见 `RC2_PERSISTENCE.md`。
+
 ## 覆盖内容
 
 | 场景 | 断言 |

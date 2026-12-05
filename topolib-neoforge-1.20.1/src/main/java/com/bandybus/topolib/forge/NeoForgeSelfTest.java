@@ -202,7 +202,7 @@ public final class NeoForgeSelfTest {
         return failures;
     }
 
-    private static void ensureTypes() {
+    public static void ensureTypes() {
         if (TopolibApi.nodeTypes().get(SOURCE) == null) {
             TopolibApi.registerNodeType(NodeType.builder(SOURCE,
                             LocalizedText.literal("selftest source"))

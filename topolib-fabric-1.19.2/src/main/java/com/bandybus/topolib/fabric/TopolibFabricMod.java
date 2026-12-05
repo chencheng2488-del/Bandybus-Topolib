@@ -16,6 +16,7 @@ public final class TopolibFabricMod implements ModInitializer {
     @Override
     public void onInitialize() {
         LOGGER.info("Topolib Fabric 1.19.2 init");
+        FabricTestNodes.ensureTypes();
         ServerLifecycleEvents.SERVER_STARTED.register(TopolibFabricServer::onServerStarted);
         ServerLifecycleEvents.SERVER_STOPPING.register(TopolibFabricServer::onServerStopping);
         ServerTickEvents.END_SERVER_TICK.register(server -> {

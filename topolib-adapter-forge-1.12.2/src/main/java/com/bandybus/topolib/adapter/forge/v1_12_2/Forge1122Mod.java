@@ -66,6 +66,7 @@ public final class Forge1122Mod {
     public void preInit(FMLPreInitializationEvent event) {
         this.logger = event.getModLog();
         com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122ContainerDiscovery.init();
+        com.bandybus.topolib.adapter.forge.v1_12_2.selftest.Forge1122TestNodes.ensureTypes();
         Forge1122Items.register();
         MinecraftForge.EVENT_BUS.register(Forge1122Items.class);
         Forge1122Network.register();
