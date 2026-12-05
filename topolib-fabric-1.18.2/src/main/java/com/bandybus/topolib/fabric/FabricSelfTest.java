@@ -105,6 +105,34 @@ public final class FabricSelfTest {
             log("container_discovery=" + ok + " moved=" + r.moved());
             if (!ok) failures++;
         } catch (Throwable t) { log("container_discovery_error=" + t); failures++; }
+        boolean tankTransport = false;
+        try {
+            var fa = new net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage() {
+                @Override protected long getCapacity(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant v) { return 1000L; }
+            };
+            var fb = new net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage() {
+                @Override protected long getCapacity(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant v) { return 1000L; }
+            };
+            fa.fluidVariant = net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(net.minecraft.world.level.material.Fluids.WATER);
+            fa.amount = 3L;
+            var n1 = TopolibFabricServer.posOf(level, new net.minecraft.core.BlockPos(70, 100, 10));
+            var n2 = TopolibFabricServer.posOf(level, new net.minecraft.core.BlockPos(72, 100, 10));
+            var tt = new com.bandybus.topolib.core.Topology(TopolibFabricApi.nodeTypes(),
+                com.bandybus.topolib.api.DeclarativeConnectPolicy.INSTANCE, new com.bandybus.topolib.core.WorldAccess() {
+                    @Override public boolean isLoaded(com.bandybus.topolib.api.NodePos p) { return true; }
+                    @Override public com.bandybus.topolib.api.ResourceStorage storageAt(com.bandybus.topolib.api.NodePos p) { return null; }
+                }, com.bandybus.topolib.core.TopologySettings.DEFAULT);
+            var ct = TopolibFabricApi.nodeTypes().require(FabricContainerDiscovery.CONTAINER);
+            tt.register(n1, ct, null); tt.register(n2, ct, null);
+            tt.setStackStorage(n1, new com.bandybus.topolib.fabric.fluid.FluidStackStorageView(fa));
+            tt.setStackStorage(n2, new com.bandybus.topolib.fabric.fluid.FluidStackStorageView(fb));
+            tt.setStackDirection(n1, com.bandybus.topolib.api.StackDirection.SOURCE); tt.setStackDirection(n2, com.bandybus.topolib.api.StackDirection.SINK);
+            tt.connect(n1, n2);
+            var tr = com.bandybus.topolib.core.StackTransport.settle(tt);
+            tankTransport = tr.moved() == 3L && fb.amount == 3L;
+            log("tank_transport=" + tankTransport + " moved=" + tr.moved());
+        } catch (Throwable t) { log("tank_transport_error=" + t); }
+        log("tank_transport_ok=" + tankTransport);
         return failures;
     }
 

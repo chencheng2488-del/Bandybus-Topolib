@@ -29,13 +29,15 @@ public final class FluidStackStorageView implements StackStorage {
     @Override
     public List<ResourceStack> contents() {
         List<ResourceStack> result = new ArrayList<ResourceStack>();
-        java.util.Iterator<? extends StorageView<FluidVariant>> iterator = storage.iterator(null);
-        while (iterator.hasNext()) {
-            StorageView<FluidVariant> view = iterator.next();
-            if (view.isResourceBlank() || view.getAmount() <= 0L) {
-                continue;
+        try (Transaction transaction = Transaction.openOuter()) {
+            java.util.Iterator<? extends StorageView<FluidVariant>> iterator = storage.iterator(transaction);
+            while (iterator.hasNext()) {
+                StorageView<FluidVariant> view = iterator.next();
+                if (view.isResourceBlank() || view.getAmount() <= 0L) {
+                    continue;
+                }
+                result.add(new ResourceStack(keyOf(view.getResource().getFluid()), "", view.getAmount()));
             }
-            result.add(new ResourceStack(keyOf(view.getResource().getFluid()), "", view.getAmount()));
         }
         return result;
     }
