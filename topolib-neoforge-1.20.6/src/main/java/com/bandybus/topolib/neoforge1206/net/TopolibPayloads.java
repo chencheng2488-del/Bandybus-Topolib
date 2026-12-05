@@ -48,7 +48,8 @@ public final class TopolibPayloads {
     }
 
     public record State(BlockPos pos, String typeId, long network, long buffer, long capacity,
-                        int links, FilterData filter) implements CustomPacketPayload {
+                        int links, String stackDirection, FilterData filter)
+            implements CustomPacketPayload {
         public static final Type<State> TYPE =
                 new Type<>(new ResourceLocation("bandybus_topolib", "state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC =
@@ -59,9 +60,10 @@ public final class TopolibPayloads {
                     buf.writeLong(value.buffer);
                     buf.writeLong(value.capacity);
                     buf.writeVarInt(value.links);
+                    buf.writeUtf(value.stackDirection);
                     FilterData.CODEC.encode(buf, value.filter);
                 }, buf -> new State(buf.readBlockPos(), buf.readUtf(), buf.readLong(),
-                        buf.readLong(), buf.readLong(), buf.readVarInt(),
+                        buf.readLong(), buf.readLong(), buf.readVarInt(), buf.readUtf(),
                         FilterData.CODEC.decode(buf)));
 
         @Override

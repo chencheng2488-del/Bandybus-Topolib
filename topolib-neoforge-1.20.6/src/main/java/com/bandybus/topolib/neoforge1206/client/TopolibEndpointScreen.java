@@ -10,8 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** 1.21.1 极简节点界面：状态 + 类型过滤。 */
+/** 1.20.6 极简节点界面：状态 + Stack 方向 + 类型过滤。 */
 public final class TopolibEndpointScreen extends Screen {
+
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGui1206");
 
     private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
     private static final String[] KEYS = {
@@ -43,6 +46,12 @@ public final class TopolibEndpointScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("应用过滤"), button -> applyFilter())
                 .bounds(left + 220, top + 170, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: src"), button -> command("source"))
+                .bounds(left + 8, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: sink"), button -> command("sink"))
+                .bounds(left + 96, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: both"), button -> command("both"))
+                .bounds(left + 184, top + 196, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
                 .bounds(left + 100, top + 170, 100, 20).build());
         try {
@@ -73,7 +82,7 @@ public final class TopolibEndpointScreen extends Screen {
         int left = width / 2 - 170;
         int top = height / 2 - 105;
         graphics.fill(left - 8, top - 8, left + 348, top + 220, 0xE0101010);
-        // 先让 Screen 画背景/控件，再画文字；1.21 的 Screen.render 会重新铺背景，
+        // 先让 Screen 画背景/控件，再画文字；1.20.6 的 Screen.render 会重新铺背景，
         // 先画文字会被背景层盖暗。
         super.render(graphics, mouseX, mouseY, partialTick);
         TopolibPayloads.State state = TopolibClientHooks.state();
@@ -83,6 +92,8 @@ public final class TopolibEndpointScreen extends Screen {
             graphics.drawString(font, "网络: " + state.network(), left + 8, top + 18, 0xFFAAAAAA, false);
             graphics.drawString(font, "缓冲: " + state.buffer() + " / " + state.capacity()
                     + "   连接: " + state.links(), left + 8, top + 30, 0xFFAAAAAA, false);
+            graphics.drawString(font, "方向: " + state.stackDirection(),
+                    left + 8, top + 178, 0xFFCCCCCC, false);
         }
         graphics.drawString(font, "允许", left + 70, top + 42, 0xFFCCCCCC, false);
         graphics.drawString(font, "禁止", left + 220, top + 42, 0xFFCCCCCC, false);
@@ -114,6 +125,15 @@ public final class TopolibEndpointScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Stack 按钮走真实的聊天命令通道，不是客户端本地改状态。 */
+    private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.connection.sendCommand("topolib stackmode " + mode);
+        }
     }
 
     private void applyFilter() {
