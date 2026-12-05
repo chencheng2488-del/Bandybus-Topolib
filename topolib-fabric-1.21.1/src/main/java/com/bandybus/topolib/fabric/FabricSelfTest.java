@@ -177,6 +177,22 @@ public final class FabricSelfTest {
             log("tank_transport=" + tankTransport + " moved=" + tr.moved());
         } catch (Throwable t) { log("tank_transport_error=" + t); }
         log("tank_transport_ok=" + tankTransport);
+        boolean commandStackmode = false;
+        try {
+            var cp = new net.minecraft.core.BlockPos(60, 100, 10);
+            level.setBlockAndUpdate(cp, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            var gtopo = TopolibFabricServer.topology(server);
+            var cnode = TopolibFabricServer.posOf(level, cp);
+            gtopo.register(cnode, TopolibFabricApi.nodeTypes().require(FabricContainerDiscovery.CONTAINER), null);
+            var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "stackmode_test");
+            var fake = new net.minecraft.server.level.ServerPlayer(server, level, profile,
+                net.minecraft.server.level.ClientInformation.createDefault());
+            fake.setPos(cp.getX() + 0.5, cp.getY(), cp.getZ() + 0.5);
+            int result = server.getCommands().getDispatcher().execute("topolib stackmode source", fake.createCommandSourceStack().withSuppressedOutput());
+            commandStackmode = result > 0 && gtopo.stackDirectionAt(cnode) == com.bandybus.topolib.api.StackDirection.SOURCE;
+            log("command_stackmode=" + commandStackmode + " dir=" + gtopo.stackDirectionAt(cnode));
+        } catch (Throwable t) { log("command_stackmode_error=" + t); }
+        log("command_stackmode_ok=" + commandStackmode);
         return failures;
     }
 
