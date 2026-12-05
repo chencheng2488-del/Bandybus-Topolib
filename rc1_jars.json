@@ -2,74 +2,74 @@
     {
         "Module":  "topolib-adapter-forge-1.12.2",
         "Jar":  "BandyBus_Topolib_1.12.2-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "D01347FA6710CA8C4C774C485914019A78027C1462176495E302507EB82C4DC3",
+        "SHA256":  "88F2A8847613EBC2051B94124338D2EDAD2A450770DD43B59531B26F4225C228",
         "Bytes":  264500
     },
     {
         "Module":  "topolib-adapter-forge-1.16.5",
         "Jar":  "BandyBus_Topolib_1.16.5-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "E18D074A8980805E80A977B8765EBCA3860516A716521F01050DFA2E8C26AF5C",
-        "Bytes":  259604
+        "SHA256":  "BB0687FB715BEAA7C4574A2F15DC80C6932CDEF1B17F272E7FBC797904D06037",
+        "Bytes":  259603
     },
     {
         "Module":  "topolib-adapter-forge-1.18.2",
         "Jar":  "BandyBus_Topolib_1.18.2-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "7C49D4E276421F0FE5AC9319C24BC24E12BAB8018CDA826105ADB0D497DA166A",
-        "Bytes":  263451
+        "SHA256":  "81288D7CC077F3EEBA2C5EC9C294F420D51876DA6D552CBCE55BD40F69A7EB8C",
+        "Bytes":  263450
     },
     {
         "Module":  "topolib-adapter-forge-1.19.2",
         "Jar":  "BandyBus_Topolib_1.19.2-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "D22245EE8021672DACC40535EC34427C737FC36D90B9FA456E2EF99756F0D4B9",
-        "Bytes":  264078
-    },
-    {
-        "Module":  "topolib-adapter-forge-1.6.4",
-        "Jar":  "BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "8DA7F871592B0012FCBADF8333E8C6FE313A4B31AF66EC3449436791351C6F0E",
-        "Bytes":  199836
-    },
-    {
-        "Module":  "topolib-adapter-forge-1.7.10",
-        "Jar":  "BandyBus_Topolib_1.7.10-Forge-1.0.0-rc.1-dev.jar",
-        "SHA256":  "EDFA19C176CAB8858B1529A0DA9EEE24583BAE9589DCF0A49093D3C8BFF4B2B6",
-        "Bytes":  236150
+        "SHA256":  "96C5FB3D55128CC045E6410279CB611990089BB9FD3A1962E1E9A81062E9F9C9",
+        "Bytes":  264077
     },
     {
         "Module":  "topolib-adapter-forge-1.7.10",
         "Jar":  "BandyBus_Topolib_1.7.10-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "2A0F2E445C397FCBD01C3A4F327BDE65F6293C7497768633B96E56172511DF7C",
-        "Bytes":  237454
+        "SHA256":  "691FB4C73261204BDFBA3426089A2EF0F3A0764FBC0E3F38C32F1F46BBB45A4B",
+        "Bytes":  244594
+    },
+    {
+        "Module":  "topolib-api",
+        "Jar":  "topolib-api-1.0.0-rc.1.jar",
+        "SHA256":  "BAC90B172C5A29D579B6EB86CAE03EAD4719E92048597B04EFC99A5E66928AE3",
+        "Bytes":  68534
+    },
+    {
+        "Module":  "topolib-core",
+        "Jar":  "topolib-core-1.0.0-rc.1.jar",
+        "SHA256":  "0C36DF3BBD0F7A375DFE82EB96B446350D1E2CDD5004D0B41A817EB65E15DD48",
+        "Bytes":  80024
     },
     {
         "Module":  "topolib-fabric-1.16.5",
         "Jar":  "BandyBus_Topolib_1.16.5-Fabric-1.0.0-rc.1.jar",
-        "SHA256":  "36E9BF243E3AA68452BF7EE1490528F2C6CA1650351EC5F84854118BF64384A5",
-        "Bytes":  243742
+        "SHA256":  "AD5694ABC60F0E4B2BC11D1AB02C53C2E1831A20E94917EE49059A32FBDCD5BD",
+        "Bytes":  243740
     },
     {
         "Module":  "topolib-fabric-1.18.2",
         "Jar":  "BandyBus_Topolib_1.18.2-Fabric-1.0.0-rc.1.jar",
-        "SHA256":  "BB8E6B77D124CB28515B11C63D6B437BC22F88058EC44432A38E889FB11F9A56",
-        "Bytes":  257900
+        "SHA256":  "233D65B0B0021CF5954BD55730D08CD7A8A7D514ABAF23377B2E2720D1DF3AFE",
+        "Bytes":  257898
     },
     {
         "Module":  "topolib-fabric-1.19.2",
         "Jar":  "BandyBus_Topolib_1.19.2-Fabric-1.0.0-rc.1.jar",
-        "SHA256":  "4AEB4ECB02D6F3DEDC4546318AB9E647212DA952FE87E3D6A55C359F54463A27",
-        "Bytes":  261499
+        "SHA256":  "4503F40531A068C6DECB7E5D9459E17EBF05F8F7C7F5D83E6C61C82B55E39277",
+        "Bytes":  261497
     },
     {
         "Module":  "topolib-fabric-1.20.1",
         "Jar":  "BandyBus_Topolib_1.20.1-Fabric-1.0.0-rc.1.jar",
-        "SHA256":  "4DB7C8C067F48165BC24DEB21194464893DB4E0F3161695395DD0896294A489C",
-        "Bytes":  268321
+        "SHA256":  "1D99E9BD75E6873B78607522C32742A3BA4627CB81920ECD6321C09A9E28437A",
+        "Bytes":  268319
     },
     {
         "Module":  "topolib-fabric-1.21.1",
         "Jar":  "BandyBus_Topolib_1.21.1-Fabric-1.0.0-rc.1.jar",
-        "SHA256":  "24393732BC5C877AE2F3F0BB1F143D7083BBAA14E00B6FE5868B49138A8DA8F3",
-        "Bytes":  271960
+        "SHA256":  "ABE230199378F61843239D9EBBE9AD2AED3A95531903155F7D6CA209A5EFD6F3",
+        "Bytes":  271958
     },
     {
         "Module":  "topolib-forge-1.20.1",
@@ -80,8 +80,26 @@
     {
         "Module":  "topolib-forge-1.21.1",
         "Jar":  "BandyBus_Topolib_1.21.1-Forge-1.0.0-rc.1.jar",
-        "SHA256":  "45A6DF0A36581B21EBF55A5B8521B4F6CA536204B23CEC7FBEA8C39E58F38BC5",
-        "Bytes":  246040
+        "SHA256":  "B0491A568FE9258233D91F5AF58169F0F02C038A1A8234F3D305FA393995E19C",
+        "Bytes":  246036
+    },
+    {
+        "Module":  "topolib-graph",
+        "Jar":  "topolib-graph-1.0.0-rc.1.jar",
+        "SHA256":  "9201A10BA7C2026066F9FF87EC8CE8F6B1FBFF54CDFAB0F78EC08BC87C5277EB",
+        "Bytes":  32089
+    },
+    {
+        "Module":  "topolib-mc-1.20.1",
+        "Jar":  "topolib-mc-1.20.1-1.0.0-rc.1.jar",
+        "SHA256":  "CE7E0474A2CB854CCD9E6BDA70A41A4824E8F92DE23BF49DE8B4C2C8833D641C",
+        "Bytes":  14782
+    },
+    {
+        "Module":  "topolib-mc-1.21.1",
+        "Jar":  "topolib-mc-1.21.1-1.0.0-rc.1.jar",
+        "SHA256":  "79501A47549DC5A47F71E1CD2035E76B940DCA8115BF2B448DE15DBACF76CFA9",
+        "Bytes":  14699
     },
     {
         "Module":  "topolib-neoforge-1.20.1",
@@ -92,55 +110,61 @@
     {
         "Module":  "topolib-neoforge-1.20.4",
         "Jar":  "BandyBus_Topolib_1.20.4-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "E9DEAF2403ADCCDB699D7AE18DA305134A355852C80820603246C0DAA08DB5CA",
-        "Bytes":  266097
+        "SHA256":  "FC7FE41BCCF1EC010761CBB633438E9935F64AC3DDBF9A4EFE39AD08A27ABCAD",
+        "Bytes":  266095
     },
     {
         "Module":  "topolib-neoforge-1.20.6",
         "Jar":  "BandyBus_Topolib_1.20.6-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "2AE8F4A7FBFBEB38DF5E4D64187BE8FE5BB53E7573DF32FAE97EFF2E6366B1C9",
-        "Bytes":  269217
+        "SHA256":  "BE33E1DEAB961DF0B6EF622F8C38DDBAD6EB15F6552F5CA316FA2CC919ABB66E",
+        "Bytes":  269213
     },
     {
         "Module":  "topolib-neoforge-1.21.1",
         "Jar":  "BandyBus_Topolib_1.21.1-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "0BF9566B628060A18BB9FCEF32F3026A639E7E54C3D1B71AD0DA6A2786CA4484",
-        "Bytes":  284233
+        "SHA256":  "9DE80FA1E496100AFD90AB664183A1769AFB093E49EADDDA9608BE004915656B",
+        "Bytes":  284231
     },
     {
         "Module":  "topolib-neoforge-1.21.11",
         "Jar":  "BandyBus_Topolib_1.21.11-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "A7761612A5563D800ADBF581F42ED3784BECA3B5592BA774AE3F0324F8AD7707",
-        "Bytes":  271295
+        "SHA256":  "208B0590F70114E9EED7AB84545F36D3489F0ED546E7BA54894E7B93B0EE5F5E",
+        "Bytes":  271292
     },
     {
         "Module":  "topolib-neoforge-1.21.4",
         "Jar":  "BandyBus_Topolib_1.21.4-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "84087ACD804F1F2924707BD78FB94B0A653C47DDD6D402A2144DA8937A871A8B",
-        "Bytes":  271304
+        "SHA256":  "B812A008603079EE620E4011947A37976009896E588D9DEDB1A149FD4A8137AD",
+        "Bytes":  271301
     },
     {
         "Module":  "topolib-neoforge-1.21.8",
         "Jar":  "BandyBus_Topolib_1.21.8-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "4261069140C4A804AED1F71BC80501914F20FA6E733DF71F4E91DD5766C47315",
-        "Bytes":  271590
+        "SHA256":  "B7D11ED8F9E0882899E8F2F77EE10A2641C354C540CCD95DDBDAFEB1FC570B2D",
+        "Bytes":  271589
     },
     {
         "Module":  "topolib-neoforge-26.1.2",
         "Jar":  "BandyBus_Topolib_26.1.2-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "FDCD363FBC3A0D38348A454C29ED6850D4F102CAF4A50D1BE7E3204CBAF55808",
-        "Bytes":  271336
+        "SHA256":  "54B48C12EC8438855A558BF2C6897F47D2FC34163D416EFA69313086E78F615D",
+        "Bytes":  271333
     },
     {
         "Module":  "topolib-neoforge-26.2",
         "Jar":  "BandyBus_Topolib_26.2-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "82F427DD994FBB51771F9D2659241C149739F0B07E6D1509909B23EE925BB3A2",
-        "Bytes":  270563
+        "SHA256":  "3DEC625FDCC363FCF80F454572CC179BC66C2545BA5B2ED63BCBF113A6CBE7B0",
+        "Bytes":  270564
     },
     {
         "Module":  "topolib-neoforge-26.3",
         "Jar":  "BandyBus_Topolib_26.3-NeoForge-1.0.0-rc.1.jar",
-        "SHA256":  "C3FF97207AB93AAFA587DD515E82B37E86C567B3D9ED6C684EEA3829E2EF79C7",
-        "Bytes":  270572
+        "SHA256":  "2CEE79FDC82D305C471DBE0A9DE244FB7C62057402B7A22CB09D81965C157E28",
+        "Bytes":  270571
+    },
+    {
+        "Module":  "topolib-test-1.20.1",
+        "Jar":  "topolib-test-1.20.1-1.0.0-rc.1.jar",
+        "SHA256":  "F06DA14C0BA985DA28F129E3A8463881CE8BA2F80B2C81645E813225036A91B3",
+        "Bytes":  39943
     }
 ]
