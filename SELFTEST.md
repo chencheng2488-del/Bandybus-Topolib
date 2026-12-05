@@ -1146,71 +1146,45 @@ BandyBus_Topolib_26.3-NeoForge-0.2.0-beta.3.jar
 
 ## 1.21.1 Forge
 
-Forge `52.1.21`，Minecraft 1.21.1，Java 21。实测 2026-12-04：
+Forge `52.1.21`，Minecraft 1.21.1，Java 21。2026-12-06 真实客户端（独立服务端
+25575 + 本地 Forge 1.21.1 客户端）：
 
 ```text
-Forge mod loading, version 52.1.21, for MC 1.21.1
-Incorrect key ... bandybus_topolib-common.toml corrected
-Done (6.570s)! For help, type "help"
-[SELFTEST1211] server_started command_dispatched
+client: here_sent
+client: command_sent
+client: stack_click_sent=source
+client: state=type=bandybus_topolib_test:source stackDirection=SOURCE
+client: filter_click_sent
+client: screenshot_saved
+client: screen_closed
+client: chat_screenshot_saved
+client: DONE
+server: [SELFTEST1211] filter_set minecraft:overworld@-124,73,-294 allowTypes=[bandybus_topolib_test:sink] denyTypes=[]
 ```
 
-独立安装服务器（非 Gradle runServer）：
+聊天回包：
 
 ```text
-java @user_jvm_args.txt @libraries/net/minecraftforge/forge/1.21.1-52.1.21/win_args.txt --nogui
+[topolib] here minecraft:overworld@-124,73,-294 added=false
+[topolib] gui requested
+[topolib] stackmode=SOURCE
 ```
 
-产物：
+![Forge 1.21.1 Stack 方向 GUI](docs/gui-stack-1.21.1-forge.png)
 
-```text
-BandyBus_Topolib_1.21.1-Forge-0.2.0-beta.3.jar
-212966 bytes
-```
+![Forge 1.21.1 stackmode 聊天回包](docs/chat-stack-1.21.1-forge.png)
 
-边界：这是服务端/命令/存档适配器；GUI、网络、链接器未接，不能标 ✅。
-新增最小 GUI/网络骨架（Forge `SimpleChannel`，`/topolib gui`），服务端初始化无崩溃；真实客户端尚未验收。
+启动：
 
+- 服务端：`topolib-forge-1.21.1/server/start_persist.bat`（RCON 25576）
+- 客户端：`python topolib-forge-1.21.1/launch_1211_client.py --multiplayer`
+  （从已安装的 1.21.1-forge 版本 JSON 拼 classpath，`-Dtopolib.gui1211=true`）
 
-真实客户端（2026-12-04，独立 Forge 1.21.1 客户端 + 服务端 25575）：
+GUI：节点状态（类型/网络/缓冲/连接/方向）、8 个过滤字段（允许/禁止 ×
+类型/资源/维度/Owner）、应用/关闭、Stack src/sink/both。自动测试真实点击
+`Stack: src` 与「应用」；服务端回 `stackmode=SOURCE` 并推回快照，过滤写入服务端。
 
-```text
-command_sent
-screen_open ping_sent
-DONE
-```
-
-服务端收到：
-
-```text
-[SELFTEST1211] gui_ping 0 64 0
-```
-
-没有截图；GUI 通过 OpenGui/Ping 回包验证。过滤界面和链接器仍未接。
-
-
-链接器物品 `bandybus_topolib:linker` 已注册并随服务端启动；真实鼠标连接未验收。
-
-
-截图：`docs/gui-1.21.1-forge.png`（真实客户端 Screen，Ping 回包已验证）。
-
-
-截图：`docs/gui-1.21.1-forge.png`（真实客户端 Screen，Ping 回包已验证）。
-
-
-过滤：
-
-```text
-client: here_sent command_sent screen_open ping_sent filter_sent
-server: [SELFTEST1211] gui_ping 0 64 0
-        [SELFTEST1211] filter_set minecraft:overworld@-124,73,-294
-```
-
-![Forge 1.21.1 过滤界面](docs/gui-filter-1.21.1-forge.png)
-
-链接器物品已注册；真实鼠标连接未验收。
-
-
+边界：链接器物品已注册；真实鼠标连接仍未验收。
 
 ## 1.6.4 Forge
 

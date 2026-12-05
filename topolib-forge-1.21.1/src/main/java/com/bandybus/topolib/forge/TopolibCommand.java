@@ -47,6 +47,12 @@ public final class TopolibCommand {
                         .executes(context -> here(context.getSource())))
                 .then(Commands.literal("gui")
                         .executes(context -> gui(context.getSource())))
+                .then(Commands.literal("stackmode")
+                        .then(Commands.argument("mode",
+                                        com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(context -> stackmode(context.getSource(),
+                                        com.mojang.brigadier.arguments.StringArgumentType
+                                                .getString(context, "mode")))))
                 .then(Commands.literal("stats")
                         .requires(source -> source.hasPermission(2))
                         .executes(context -> stats(context.getSource())))
@@ -342,6 +348,40 @@ public final class TopolibCommand {
         boolean added = !topology.isRegistered(pos)
                 && topology.register(pos, TopolibApi.nodeTypes().require(TopolibMod.TEST_TYPE), null);
         source.sendSuccess(() -> literal("[topolib] here " + pos + " added=" + added), false);
+        return 1;
+    }
+
+    private static int stackmode(CommandSourceStack source, String mode) {
+        Topology topology = requireTopology(source);
+        if (topology == null) {
+            return 0;
+        }
+        if (!(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            source.sendFailure(literal("stackmode 只能由玩家执行"));
+            return 0;
+        }
+        com.bandybus.topolib.api.StackDirection direction;
+        try {
+            direction = com.bandybus.topolib.api.StackDirection.valueOf(
+                    mode.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            source.sendFailure(literal("方向只能是 source / sink / both"));
+            return 0;
+        }
+        net.minecraft.core.BlockPos at = player.blockPosition();
+        com.bandybus.topolib.api.NodePos pos = TopolibServer.posOf(
+                (net.minecraft.server.level.ServerLevel) player.level(), at);
+        if (!topology.isRegistered(pos)) {
+            source.sendFailure(literal("该位置没有已登记的节点：" + pos));
+            return 0;
+        }
+        if (!topology.setStackDirection(pos, direction)) {
+            source.sendFailure(literal("设置 Stack 方向失败"));
+            return 0;
+        }
+        source.sendSuccess(() -> literal("[topolib] stackmode=" + direction.name()), false);
+        com.bandybus.topolib.forge.net.TopolibSimpleNetwork.sendState(player,
+                at.getX(), at.getY(), at.getZ());
         return 1;
     }
 

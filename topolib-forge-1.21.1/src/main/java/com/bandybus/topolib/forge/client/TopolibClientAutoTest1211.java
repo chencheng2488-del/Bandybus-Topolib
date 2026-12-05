@@ -2,18 +2,21 @@ package com.bandybus.topolib.forge.client;
 
 import com.bandybus.topolib.forge.net.TopolibSimpleNetwork;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.event.TickEvent;
+import net.minecraft.client.gui.components.Button;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import org.apache.logging.log4j.LogManager;
 
-/** 1.21.1 客户端自动验收：/topolib gui -> OpenGui -> Screen -> Ping。 */
+/**
+ * 1.21.1 客户端自动验收：进服 -> /topolib here -> /topolib gui ->
+ * 点 Stack: src -> 填过滤并点应用 -> 截图 -> 关界面截聊天 -> 停客户端。
+ */
 public final class TopolibClientAutoTest1211 {
 
+
+    private static int stage;
     private static int ticks;
-    private static boolean commandSent;
-    private static boolean guiSent;
-    private static boolean pingSent;
-    private static boolean screenshotSent;
+    private static boolean done;
 
     private TopolibClientAutoTest1211() {
     }
@@ -22,44 +25,99 @@ public final class TopolibClientAutoTest1211 {
         MinecraftForge.EVENT_BUS.addListener(TopolibClientAutoTest1211::onTick);
     }
 
+    private static void log(String message) {
+        LogManager.getLogger("TopolibGui1211").warn(message);
+    }
+
     private static void onTick(TickEvent.ClientTickEvent event) {
-        if (!Boolean.getBoolean("topolib.gui1211")) {
+        if (event.phase != TickEvent.Phase.END || done
+                || !Boolean.getBoolean("topolib.gui1211")) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen == null) {
-            return;
-        }
-        if (!commandSent) {
-            commandSent = true;
-            minecraft.player.connection.sendCommand("topolib here");
-            LogManager.getLogger("TopolibGui1211").warn("here_sent");
-            return;
-        }
-        if (!guiSent) {
-            guiSent = true;
-            minecraft.player.connection.sendCommand("topolib gui");
-            LogManager.getLogger("TopolibGui1211").warn("command_sent");
+        if (minecraft.player == null || minecraft.player.connection == null) {
             return;
         }
         ticks++;
-        if (!(minecraft.screen instanceof TopolibClientHooks1211.TopolibScreen1211)) {
+        if (stage == 0) {
+            minecraft.player.connection.sendCommand("topolib here");
+            log("here_sent");
+            next();
             return;
         }
-        if (!pingSent) {
-            pingSent = true;
-            TopolibSimpleNetwork.ping(0, 64, 0);
-            TopolibSimpleNetwork.setFilter("sink", true);
-            LogManager.getLogger("TopolibGui1211").warn("screen_open ping_sent filter_sent");
-        } else if (!screenshotSent) {
-            screenshotSent = true;
-            net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,
-                    minecraft.getMainRenderTarget(), message -> LogManager.getLogger("TopolibGui1211")
-                            .warn("screenshot: {}", message.getString()));
-            LogManager.getLogger("TopolibGui1211").warn("screenshot_saved");
-        } else if (ticks > 80) {
-            LogManager.getLogger("TopolibGui1211").warn("DONE");
-            minecraft.stop();
+        if (stage == 1 && ticks > 20) {
+            minecraft.player.connection.sendCommand("topolib gui");
+            log("command_sent");
+            next();
+            return;
         }
+        if (stage == 2) {
+            if (!(minecraft.screen instanceof TopolibClientHooks1211.TopolibScreen1211 screen)) {
+                if (ticks > 200) {
+                    log("screen_timeout");
+                    finish(minecraft);
+                }
+                return;
+            }
+            if (ticks < 20) {
+                return;
+            }
+            Button source = screen.stackSourceButton();
+            screen.mouseClicked(source.getX() + 2, source.getY() + 2, 0);
+            log("stack_click_sent=source");
+            next();
+            return;
+        }
+        if (stage == 3 && ticks > 20) {
+            TopolibSimpleNetwork.StateSnapshot snapshot = ClientStateCache1211.current();
+            log("state=" + (snapshot == null ? "null"
+                    : "type=" + snapshot.typeId() + " stackDirection=" + snapshot.stackDirection()));
+            if (minecraft.screen instanceof TopolibClientHooks1211.TopolibScreen1211 screen) {
+                screen.box(0).setValue("bandybus_topolib_test:sink");
+                Button apply = screen.applyButton();
+                screen.mouseClicked(apply.getX() + 2, apply.getY() + 2, 0);
+                log("filter_click_sent");
+            }
+            next();
+            return;
+        }
+        if (stage == 4 && ticks > 30) {
+            screenshot(minecraft);
+            log("screenshot_saved");
+            next();
+            return;
+        }
+        if (stage == 5 && ticks > 30) {
+            minecraft.setScreen(null);
+            log("screen_closed");
+            next();
+            return;
+        }
+        if (stage == 6 && ticks > 20) {
+            screenshot(minecraft);
+            log("chat_screenshot_saved");
+            next();
+            return;
+        }
+        if (stage == 7 && ticks > 20) {
+            log("DONE");
+            finish(minecraft);
+        }
+    }
+
+    private static void next() {
+        stage++;
+        ticks = 0;
+    }
+
+    private static void finish(Minecraft minecraft) {
+        done = true;
+        minecraft.stop();
+    }
+
+    private static void screenshot(Minecraft minecraft) {
+        net.minecraft.client.Screenshot.grab(minecraft.gameDirectory,
+                minecraft.getMainRenderTarget(), message -> LogManager
+                        .getLogger("TopolibGui1211").warn("screenshot: {}", message.getString()));
     }
 }
