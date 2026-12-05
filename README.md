@@ -121,7 +121,8 @@ Forge 1.7.10 已完成发现、链接器物品、GUI、`SimpleNetworkWrapper` �
 - 完整线：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1；Fabric 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1；NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
 - Forge 1.7.10：存档、命令、自测、发现、链接器物品、GUI、网络、真实客户端过滤回包
 - Forge 1.21.1：物品/容器能力可用（真实 jar 服务端 `[STACKTEST1211] moved=3 sink=3`）；**标准流体不可用**，因为 Forge 1.21.1 的 `net.minecraftforge.fluids` 没有 `IFluidHandler`/`FluidStack`/`FluidTank` 这一套 API。该版本的流体能力明确标为 N/A，不是未发现的问题；1.0.0-rc.1 只承诺物品/容器与拓扑基础能力。
-- 未完成：Forge 1.6.4、Forge 1.21.1 的完整 GUI/网络；其余 NeoForge LTS / 26.x 不在本仓库范围
+- **Forge 1.6.4：SKIPPED（1.0.0-rc.1 不纳入验收）**。最小入口/命令/存档曾通过，但 1.6.4 的 `mcp-minecraft_server.jar` / `client.jar` 与运行期 Forge universal 的 `Item.setUnlocalizedName` 和 `ICommand` 描述符不一致，导致 `CommandHandler` 注册时 `AbstractMethodError`；重做 1.6.4 SRG/reobf 前不继续补栈能力，也不把 1.6.4 算作支持。
+- 未完成：Forge 1.21.1 的完整 GUI/网络；其余 NeoForge LTS / 26.x 不在本仓库范围
 - 多资源网络：未实现（一网一资源）
 
 Forge 1.18.2 / 1.19.2 / 1.7.10 已经补齐 GUI/网络并完成真实客户端回包；Forge 1.7.10 的 jar 尚未进入 GitHub Release。具体状态以 [VERSION_MATRIX.md](VERSION_MATRIX.md) 为准。
