@@ -49,7 +49,7 @@
 | 1.21.1 | NeoForge | ✅ | 服务端/存档/发现/命令/自测/payload/GUI/链接器；真实回包已验证，消费者待接 |
 | 1.21.4 | NeoForge | ✅ | NeoForge 21.4.161：服务端、发现、链接器、GUI、payload 过滤回包；真实客户端验证通过；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
 | 1.21.8 | NeoForge | ✅ | NeoForge 21.8.57：服务端、发现、链接器、GUI、payload 过滤回包；真实客户端验证通过；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
-| 1.21.11 | NeoForge | ✅ | NeoForge 21.11.48：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility） |
+| 1.21.11 | NeoForge | ✅ | NeoForge 21.11.48：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility）；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
 | 26.1.2 | NeoForge | ✅ | NeoForge 26.1.2.115：服务端、Identifier payload、发现、链接器、GUI、过滤回包；真实客户端验证通过（测试前关闭 onboardAccessibility） |
 | 26.2 | NeoForge | ✅ | NeoForge 26.2.0.95：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过（26.2 截图 API 变更，自动截图跳过） |
 | 26.3 | NeoForge | ✅ | NeoForge 26.3.0.119：服务端、发现、链接器、GUI、过滤回包；真实客户端验证通过（自动截图跳过） |
