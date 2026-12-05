@@ -23,4 +23,8 @@ public final class TopolibMod {
         MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onChunkLoad);
         MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onBlockBreak);
         MinecraftForge.EVENT_BUS.addListener(NodeDiscovery::onPlace);
+        if (Boolean.getBoolean("topolib.selftest")) {
+            MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.tileentity.TileEntity.class,
+                TestFluidCapability::attach);
+        }
     }}
