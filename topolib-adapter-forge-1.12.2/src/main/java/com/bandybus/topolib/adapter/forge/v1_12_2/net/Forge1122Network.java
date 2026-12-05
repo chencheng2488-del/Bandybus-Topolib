@@ -38,8 +38,13 @@ public final class Forge1122Network {
         }
         CHANNEL.registerMessage(RequestHandler.class, RequestState.class, 0, Side.SERVER);
         CHANNEL.registerMessage(FilterHandler.class, SetFilter.class, 2, Side.SERVER);
-        // StateHandler / OpenHandler 由客户端代理注册：它们引用客户端 GUI 类，
-        // 不能在专用服务端加载这个类时被解析。
+        // 服务端要能编码 State/Open，必须也有对应 discriminator；专用服务端用 no-op
+        // handler 占位，真实客户端 handler 由 Forge1122ClientNetwork 注册。
+        if (net.minecraftforge.fml.common.FMLCommonHandler.instance()
+                .getSide().isServer()) {
+            CHANNEL.registerMessage(NoopStateHandler.class, StateMessage.class, 1, Side.CLIENT);
+            CHANNEL.registerMessage(NoopOpenHandler.class, OpenGui.class, 3, Side.CLIENT);
+        }
     }
 
     public static final class RequestState implements IMessage {
@@ -70,19 +75,22 @@ public final class Forge1122Network {
         public long buffer;
         public long capacity;
         public int links;
+        public String stackDirection;
         public Forge1122FilterData filter;
 
         public StateMessage() {
         }
 
         public StateMessage(BlockPos pos, String typeId, long networkId, long buffer,
-                            long capacity, int links, Forge1122FilterData filter) {
+                            long capacity, int links, String stackDirection,
+                            Forge1122FilterData filter) {
             this.pos = pos;
             this.typeId = typeId;
             this.networkId = networkId;
             this.buffer = buffer;
             this.capacity = capacity;
             this.links = links;
+            this.stackDirection = stackDirection;
             this.filter = filter;
         }
 
@@ -94,6 +102,7 @@ public final class Forge1122Network {
             buffer = buf.readLong();
             capacity = buf.readLong();
             links = buf.readInt();
+            stackDirection = ByteBufUtils.readUTF8String(buf);
             filter = new Forge1122FilterData(
                     ByteBufUtils.readUTF8String(buf), ByteBufUtils.readUTF8String(buf),
                     ByteBufUtils.readUTF8String(buf), ByteBufUtils.readUTF8String(buf),
@@ -109,6 +118,7 @@ public final class Forge1122Network {
             buf.writeLong(buffer);
             buf.writeLong(capacity);
             buf.writeInt(links);
+            ByteBufUtils.writeUTF8String(buf, stackDirection == null ? "NONE" : stackDirection);
             ByteBufUtils.writeUTF8String(buf, filter.allowTypes);
             ByteBufUtils.writeUTF8String(buf, filter.denyTypes);
             ByteBufUtils.writeUTF8String(buf, filter.allowResources);
@@ -177,8 +187,21 @@ public final class Forge1122Network {
         }
     }
 
-    public static final class RequestHandler implements IMessageHandler<RequestState, IMessage> {
+    public static final class NoopStateHandler implements IMessageHandler<StateMessage, IMessage> {
         @Override
+        public IMessage onMessage(StateMessage message, MessageContext ctx) {
+            return null;
+        }
+    }
+
+    public static final class NoopOpenHandler implements IMessageHandler<OpenGui, IMessage> {
+        @Override
+        public IMessage onMessage(OpenGui message, MessageContext ctx) {
+            return null;
+        }
+    }
+
+    public static final class RequestHandler implements IMessageHandler<RequestState, IMessage> {        @Override
         public IMessage onMessage(RequestState message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().player;
             player.getServerWorld().addScheduledTask(() -> {
@@ -231,12 +254,22 @@ public final class Forge1122Network {
         }
         Network network = topology.networkAt(node);
         NodeFilterSpec spec = topology.nodeFilterSpec(node);
+        com.bandybus.topolib.api.StackDirection direction = topology.stackDirectionAt(node);
         return new StateMessage(pos, type.toString(),
                 network == null ? -1L : network.id().value(),
                 network == null ? 0L : network.buffer(),
                 network == null ? 0L : network.capacity(),
                 topology.linksFrom(node).size(),
+                direction == null ? "NONE" : direction.name(),
                 Forge1122FilterData.fromSpec(spec));
+    }
+
+    /** 服务端状态变化后主动推一份最新状态；界面不用等下一次请求。 */
+    public static void sendState(EntityPlayerMP player, BlockPos pos) {
+        StateMessage state = buildState(player, pos);
+        if (state != null) {
+            CHANNEL.sendTo(state, player);
+        }
     }
 
     private static boolean withinReach(EntityPlayerMP player, BlockPos pos) {

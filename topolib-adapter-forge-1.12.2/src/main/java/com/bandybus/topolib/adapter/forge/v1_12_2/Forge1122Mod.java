@@ -8,17 +8,21 @@ import com.bandybus.topolib.adapter.forge.v1_12_2.item.Forge1122Items;
 import com.bandybus.topolib.adapter.forge.v1_12_2.net.Forge1122Network;
 import com.bandybus.topolib.adapter.forge.v1_12_2.data.Forge1122SavedData;
 import com.bandybus.topolib.adapter.forge.v1_12_2.selftest.Forge1122SelfTest;
+import com.bandybus.topolib.adapter.forge.v1_12_2.selftest.Forge1122TestNodes;
 import com.bandybus.topolib.adapter.forge.v1_12_2.world.Forge1122WorldAccess;
 import com.bandybus.topolib.api.DeclarativeConnectPolicy;
 import com.bandybus.topolib.core.Topology;
 import com.bandybus.topolib.core.TopologySettings;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.apache.logging.log4j.Logger;
 
@@ -137,6 +141,26 @@ public final class Forge1122Mod {
         }
         topology.saveTo(savedData, Forge1122SavedData.DEFAULT_NAME);
         savedData.markDirty();
+    }
+
+    /**
+     * rc.2 真实客户端验收用：{@code -Dtopolib.autotest1122=true} 时，
+     * 玩家登录后临时给该玩家 op，客户端随后可以执行 {@code /topolib test} 与
+     * {@code /topolib stackmode}（命令自身仍要求权限等级 2）。
+     */
+    @SubscribeEvent
+    public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!Boolean.getBoolean("topolib.autotest1122") || topology == null) {
+            return;
+        }
+        if (!(event.player instanceof EntityPlayerMP)) {
+            return;
+        }
+        EntityPlayerMP player = (EntityPlayerMP) event.player;
+        if (server != null) {
+            server.getPlayerList().addOp(player.getGameProfile());
+            logger.info("Topolib 1.12.2 autotest: op granted to {}", player.getName());
+        }
     }
 
     public Topology topology() {

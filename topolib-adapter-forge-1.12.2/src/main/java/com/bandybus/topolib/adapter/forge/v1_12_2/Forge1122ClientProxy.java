@@ -15,6 +15,8 @@ public final class Forge1122ClientProxy extends Forge1122CommonProxy {
     public void preInit() {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new com.bandybus.topolib.adapter.forge.v1_12_2.client.Forge1122GuiAutoTest());
+        // 客户端注册 State/Open 的真实 handler；专用服务端在 Forge1122Network.register()
+        // 里用 no-op handler 占住同样的 discriminator。
         Forge1122ClientNetwork.register();
     }
 

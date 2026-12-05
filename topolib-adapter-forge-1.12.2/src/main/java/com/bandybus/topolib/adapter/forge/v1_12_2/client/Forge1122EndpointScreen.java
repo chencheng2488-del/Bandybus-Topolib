@@ -9,8 +9,11 @@ import net.minecraft.util.math.BlockPos;
 
 import java.io.IOException;
 
-/** 1.12.2 节点界面：状态 + 过滤规则。 */
+/** 1.12.2 节点界面：状态 + Stack 方向 + 过滤规则。 */
 public final class Forge1122EndpointScreen extends GuiScreen {
+
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGui1122");
 
     private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
     private static final String[] KEYS = {
@@ -22,6 +25,9 @@ public final class Forge1122EndpointScreen extends GuiScreen {
     private final GuiTextField[] fields = new GuiTextField[8];
     private GuiButton apply;
     private GuiButton close;
+    private GuiButton stackSrc;
+    private GuiButton stackSink;
+    private GuiButton stackBoth;
     private int ticks;
 
     public Forge1122EndpointScreen(BlockPos pos) {
@@ -42,6 +48,9 @@ public final class Forge1122EndpointScreen extends GuiScreen {
             fields[i] = field;
         }
         buttonList.add(apply = new GuiButton(0, left + 220, top + 170, 100, 20, "应用过滤"));
+        buttonList.add(stackSrc = new GuiButton(2, left + 8, top + 196, 80, 20, "Stack: src"));
+        buttonList.add(stackSink = new GuiButton(3, left + 96, top + 196, 80, 20, "Stack: sink"));
+        buttonList.add(stackBoth = new GuiButton(4, left + 184, top + 196, 80, 20, "Stack: both"));
         buttonList.add(close = new GuiButton(1, left + 100, top + 170, 100, 20, "关闭"));
         try {
             Forge1122Network.CHANNEL.sendToServer(new Forge1122Network.RequestState(pos));
@@ -86,6 +95,7 @@ public final class Forge1122EndpointScreen extends GuiScreen {
                     left + 8, top + 18, 0xAAAAAA);
             fontRenderer.drawString("缓冲: " + state.buffer + " / " + state.capacity
                     + "   连接: " + state.links, left + 8, top + 30, 0xAAAAAA);
+            fontRenderer.drawString("方向: " + state.stackDirection, left + 8, top + 178, 0xCCCCCC);
         }
         fontRenderer.drawString("允许", left + 70, top + 38, 0xCCCCCC);
         fontRenderer.drawString("禁止", left + 220, top + 38, 0xCCCCCC);
@@ -105,8 +115,24 @@ public final class Forge1122EndpointScreen extends GuiScreen {
         if (button == apply) {
             Forge1122Network.CHANNEL.sendToServer(
                     new Forge1122Network.SetFilter(pos, currentFilter()));
+        } else if (button == stackSrc) {
+            command("source");
+        } else if (button == stackSink) {
+            command("sink");
+        } else if (button == stackBoth) {
+            command("both");
         } else if (button == close) {
             mc.displayGuiScreen(null);
+        }
+    }
+
+    /** Stack 按钮走真实的聊天命令通道（1.12.2 带斜杠的聊天包即命令）。 */
+    private void command(String mode) {
+        LOGGER.info("[GUI1122] stackmode_button=" + mode);
+        if (mc.player != null) {
+            mc.player.sendChatMessage("/topolib stackmode " + mode);
+        } else {
+            LOGGER.warn("[GUI1122] stackmode_no_player");
         }
     }
 

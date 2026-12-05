@@ -274,6 +274,33 @@ quickPlayMultiplayer。点击 `Stack: src` 后服务端回 `stackmode=SOURCE` �
 - `docs/gui-stack-1.16.5-forge.png`
 - `docs/chat-stack-1.16.5-forge.png`
 
+## Forge 1.12.2
+
+```text
+[GUI1122] connect_started
+[GUI1122] test_command_sent
+[CHAT] [topolib] 已创建自测节点 -12 64 242；正在打开界面
+[GUI1122] stackmode_button=source
+[GUI1122] stack_click_sent=source
+[CHAT] [topolib] stackmode=SOURCE
+[GUI1122] state=type=bandybus_topolib_test:source stackDirection=SOURCE
+[GUI1122] screenshot_saved
+[GUI1122] screen_closed
+[GUI1122] chat_screenshot_saved
+[GUI1122] DONE
+```
+
+证据：独立 Forge `1.12.2-14.23.5.2860` 服务端（`127.0.0.1:25565`，Java 8，
+`online-mode=false`，`-Dtopolib.autotest1122=true` 在登录时给玩家 op）+ 真实客户端。
+客户端发 `/topolib test` 打开界面，真实点击 `Stack: src` 经聊天命令
+`/topolib stackmode source`；服务端回 `stackmode=SOURCE` 并推回
+`stackDirection=SOURCE`，GUI 显示「方向: SOURCE」。
+
+截图：
+
+- `docs/gui-stack-1.12.2-forge.png`
+- `docs/chat-stack-1.12.2-forge.png`
+
 ## Fabric 1.18.2
 
 ```text

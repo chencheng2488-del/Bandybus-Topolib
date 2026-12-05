@@ -139,6 +139,32 @@ cd topolib-adapter-forge-1.12.2
 - `storageAt` 返回真实容器，容量来自 `TilePool`；
 - 没有把 Botania 公共 API 不支持的 extract 伪造成成功。
 
+rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
+
+```text
+[GUI1122] connect_started
+[GUI1122] test_command_sent
+[CHAT] [topolib] 已创建自测节点 -12 64 242；正在打开界面
+[GUI1122] stackmode_button=source
+[GUI1122] stack_click_sent=source
+[CHAT] [topolib] stackmode=SOURCE
+[GUI1122] state=type=bandybus_topolib_test:source stackDirection=SOURCE
+[GUI1122] screenshot_saved
+[GUI1122] screen_closed
+[GUI1122] chat_screenshot_saved
+[GUI1122] DONE
+```
+
+构建/运行要点：JDK 8（`D:\Java\jdk8u504-b01`）、`--offline --no-daemon`、
+`GRADLE_OPTS=-Dnet.minecraftforge.gradle.test_certs=false`；服务端
+`online-mode=false` + `-Dtopolib.autotest1122=true`（登录时临时 op，命令仍要求权限 2）；
+客户端 `-Dtopolib.gui1122=true`。真实点击 `Stack: src` 经
+`/topolib stackmode source` 回包并推回 `stackDirection=SOURCE`。
+
+![1.12.2 Forge Stack 方向 GUI](docs/gui-stack-1.12.2-forge.png)
+
+![1.12.2 Forge stackmode 聊天回包](docs/chat-stack-1.12.2-forge.png)
+
 ## 1.20.1 Fabric 客户端
 
 `	ext

@@ -3,25 +3,13 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 15/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
-  这里按实际待办 16 个计）：
-  - NeoForge 1.20.1
-  - NeoForge 1.20.4
-  - NeoForge 1.20.6
-  - NeoForge 1.21.4
-  - NeoForge 1.21.8
-  - NeoForge 1.21.11
-  - NeoForge 26.1.2
-  - NeoForge 26.2
-  - NeoForge 26.3
-  - Forge 1.16.5
-  - Forge 1.18.2
-  - Forge 1.19.2
-  - Fabric 1.16.5
-  - Fabric 1.18.2
-  - Fabric 1.19.2
-- 以上均有真实 `stackmode=SOURCE` 回包 + 截图，证据在 `RC2_EVIDENCE.md`。
-- rc.2 持久化：0/22。
+- rc.2 GUI 已完成 16/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
+  这里按实际待办 16 个计）；每个版本都有真实 `stackmode=SOURCE` 回包 + 截图：
+  - NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
+  - Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
+  - Fabric 1.16.5 / 1.18.2 / 1.19.2
+- 证据在 `RC2_EVIDENCE.md`。
+- rc.2 持久化：0/22（下一阶段）。
 - 1.6.4：SKIPPED，未开始。
 - 1.0.0 正式版：未开始。
 
@@ -29,11 +17,13 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 1 个 GUI 版本
+## rc.2 下一阶段：持久化 22/22
 
 ```text
-Forge 1.12.2
+每个版本：建节点 -> 保存 -> 停服 -> 重启 -> /topolib stats 节点仍在
 ```
+
+从 NeoForge 1.20.1 / Fabric 1.20.1 的代表性重启开始，再按版本逐条补齐。
 
 这些版本目前缺 Stack 方向 UI/命令本身，不是只缺测试。
 
@@ -161,6 +151,20 @@ $env:JAVA_HOME="D:\Java\jdk 17"
   退出、日志与截图已落盘（不是测试失败）
 - 证据：`docs/gui-stack-1.16.5-forge.png`、`docs/chat-stack-1.16.5-forge.png`
 
+### Forge 1.12.2
+
+- 模块 `topolib-adapter-forge-1.12.2`（ForgeGradle 3 + Gradle 4.9，Forge
+  `1.12.2-14.23.5.2860`，Java 8），端口 `25565`
+- 构建/运行：`JAVA_HOME=D:\Java\jdk8u504-b01`、`GRADLE_OPTS=-Dnet.minecraftforge.gradle.test_certs=false`、
+  `--offline --no-daemon`（JDK 8 的 Forge maven 证书校验会失败）
+- 服务端 `run/server.properties` 需要 `online-mode=false`；`-Dtopolib.autotest1122=true`
+  在玩家登录时临时 op（命令仍要求权限 2）
+- `StateMessage`/`OpenGui` 的 discriminator 两端都要注册；专用服务端用 no-op handler
+  占位（客户端真实 handler 由 `Forge1122ClientNetwork` 注册），否则服务端 sendTo 会报
+  `Undefined discriminator`
+- 客户端 `-Dtopolib.gui1122=true`：发 `/topolib test`、点 Stack 按钮、截图、停服
+- 证据：`docs/gui-stack-1.12.2-forge.png`、`docs/chat-stack-1.12.2-forge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -181,17 +185,12 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 - 客户端 `TOPOLIB_GUI1201=true`，quickplay 进入
 - `TopolibAutoShot` 自动打开 GUI/点击/截图
 
-## 下一个建议
+## 下一个阶段
 
-从 **Forge 1.12.2** 开始（最后一个 GUI）：
-
-- `TopolibCommand` 增加 `stackmode`
-- `TopolibEndpointScreen` 加 Stack 按钮
-- `TopolibClientAutoTest` 点击并等待回包
-- 用真实服务端 + 客户端跑 `stackmode=SOURCE` + 截图
+GUI 16/16 已完成；下一阶段是 **rc.2 持久化 22/22**（见上方计划）。
 
 ## 注意
 
 - 不要把 fake GUI 截图当作真实服务端回包。
-- 每个版本必须有：点击日志、`stackmode=SOURCE` 回包、截图。
+- 每个 GUI 版本必须有：点击日志、`stackmode=SOURCE` 回包、截图。
 - 1.6.4 的 MCP/SRG/reobf 是独立问题，排在 rc.2 之后。

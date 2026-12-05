@@ -35,7 +35,8 @@ public final class Forge1122ClientNetwork {
         @Override
         public IMessage onMessage(Forge1122Network.OpenGui message, MessageContext ctx) {
             Minecraft.getMinecraft().addScheduledTask(() -> {
-                if (Minecraft.getMinecraft().currentScreen == null) {
+                // 登录后“正在下载地形”等界面还在时也要能打开；只要玩家实体已存在即可。
+                if (Minecraft.getMinecraft().player != null) {
                     Minecraft.getMinecraft().displayGuiScreen(
                             new Forge1122EndpointScreen(message.pos));
                 }

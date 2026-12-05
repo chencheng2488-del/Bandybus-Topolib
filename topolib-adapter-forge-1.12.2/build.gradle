@@ -36,7 +36,8 @@ minecraft {
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            property 'topolib.selftest1122', 'true'
+            property 'topolib.selftest1122', System.getProperty('topolib.selftest1122', 'false')
+            property 'topolib.autotest1122', System.getProperty('topolib.autotest1122', 'false')
         }
     }
 }
