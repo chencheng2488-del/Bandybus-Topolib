@@ -33,6 +33,12 @@ public final class FabricEndpointScreen extends Screen {
         }
         addRenderableWidget(new Button(left + 220, top + 170, 100, 20,
                 Component.literal("应用过滤"), button -> apply()));
+        addRenderableWidget(new Button(left + 8, top + 196, 80, 20,
+                net.minecraft.network.chat.Component.literal("Stack: src"), button -> command("source")));
+        addRenderableWidget(new Button(left + 92, top + 196, 80, 20,
+                net.minecraft.network.chat.Component.literal("Stack: sink"), button -> command("sink")));
+        addRenderableWidget(new Button(left + 176, top + 196, 80, 20,
+                net.minecraft.network.chat.Component.literal("Stack: both"), button -> command("both")));
         addRenderableWidget(new Button(left + 100, top + 170, 100, 20,
                 Component.literal("关闭"), button -> onClose()));
         FabricClientHooks.request(pos);
@@ -114,5 +120,17 @@ public final class FabricEndpointScreen extends Screen {
                 filter.allowResources(), filter.denyResources(),
                 filter.allowDimensions(), filter.denyDimensions(),
                 filter.allowOwners(), filter.denyOwners()};
+    }
+    private void command(String mode) {
+        if (net.minecraft.client.Minecraft.getInstance().player != null) {
+            net.minecraft.network.FriendlyByteBuf buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            buf.writeUtf("topolib stackmode " + mode);
+            buf.writeInstant(java.time.Instant.now());
+            buf.writeLong(0L);
+            new net.minecraft.commands.arguments.ArgumentSignatures(java.util.Collections.emptyList()).write(buf);
+            buf.writeBoolean(false);
+            new net.minecraft.network.chat.LastSeenMessages.Update(new net.minecraft.network.chat.LastSeenMessages(java.util.Collections.emptyList()), java.util.Optional.empty()).write(buf);
+            net.minecraft.client.Minecraft.getInstance().player.connection.send(new net.minecraft.network.protocol.game.ServerboundChatCommandPacket(buf));
+        }
     }
 }

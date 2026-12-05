@@ -22,3 +22,14 @@
 [AUTOSHOT] screenshot 2026-12-05_23.13.54.png
 ```
 
+
+## Fabric 1.19.2
+
+```text
+[AUTOSHOT] test_command_sent
+[CHAT] test node at 9 72 39
+[AUTOSHOT] stack_click_sent
+[CHAT] stackmode=SOURCE
+[AUTOSHOT] screenshot 2026-12-05_23.36.49.png
+```
+
