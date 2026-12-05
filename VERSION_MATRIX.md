@@ -81,7 +81,7 @@
 | Fabric 1.21.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
 | NeoForge 1.20.1 | ✅ 真实箱子 | 🟡 直接 tank 搬运；方块发现未验收 | `container_discovery`, `fluid_transport` |
 | NeoForge 1.20.4 | ✅ 真实箱子 | ✅ 直接 tank | `container_discovery`, `fluid_transport` |
-| NeoForge 1.20.6 | ✅ 真实箱子 | — 无 IFluidHandler | `container_discovery=3` |
+| NeoForge 1.20.6 | ✅ 真实箱子 | ✅ 真实 FluidTank | `fluid_transport=3` |
 | NeoForge 1.21.1 ~ 26.3 | ✅ 真实箱子 | ✅ 直接 tank（26.3 用 transfer API） | `fluid_transport=3` |
 
 过滤：源/目标 `denyResources` 有真实断言（`source_filter_moved=0`）。
