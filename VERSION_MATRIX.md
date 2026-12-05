@@ -12,6 +12,7 @@
 | ✅ | 代码、构建、服务端自测 + 真实客户端/网络已验证（或该版本无客户端需求） |
 | 🟡 | 服务端线可用；GUI/网络/链接器或客户端未完成 |
 | ☐ | 计划支持，尚未开始 |
+| ⛔ | 明确放弃：平台没有可用的标准 API，不再投入 |
 | — | 当前不计划该组合 |
 
 ## Forge
@@ -73,8 +74,8 @@
 | Forge 1.18.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
 | Forge 1.19.2 | ✅ 真实箱子 | ✅ 真实 FluidTank | `container_discovery`, `fluid_transport` |
 | Forge 1.20.1 | ✅ 真实箱子 | ✅ 真实 FluidTank | `item_ok`, `fluid_ok`, `fluid_discovery_ok` |
-| Forge 1.21.1 | ✅ 真实箱子 | — 平台无 IFluidHandler | `STACKTEST1211 moved=3` |
-| Fabric 1.16.5 | ✅ 真实箱子 | — 无 Transfer API | `container_discovery=true` |
+| Forge 1.21.1 | ✅ 真实箱子 | ⛔ 明确放弃：平台无 IFluidHandler | `STACKTEST1211 moved=3` |
+| Fabric 1.16.5 | ✅ 真实箱子 | ⛔ 明确放弃：平台无 Transfer API | `container_discovery=true` |
 | Fabric 1.18.2 | ✅ 真实箱子 | 🟡 适配器编译；事务未验收 | `container_discovery=true` |
 | Fabric 1.19.2 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
 | Fabric 1.20.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
@@ -85,6 +86,19 @@
 | NeoForge 1.21.1 ~ 26.3 | ✅ 真实箱子 | ✅ 直接 tank（26.3 用 transfer API） | `fluid_transport=3` |
 
 过滤：源/目标 `denyResources` 有真实断言（`source_filter_moved=0`）。
+
+## 明确放弃的平台能力
+
+| 版本 | 放弃的能力 | 原因 |
+|---|---|---|
+| Forge 1.21.1+ | 标准流体容器 | 1.21.1 服务端 jar 中没有 `IFluidHandler`、`FluidStack`、`FluidTank`，没有可对接的标准流体 capability；只保留物品容器支持 |
+| Fabric 1.16.5 | 标准流体容器 | 实际依赖 `fabric-api 0.42.0+1.16` 不包含 Transfer API（无 `FluidVariant` / `Storage`）；只保留物品容器支持 |
+
+说明：
+
+- 这里的“放弃”是放弃**标准流体 API 兼容**，不是删除已完成的物品能力。
+- 若以后指定某个具体流体模组的自定义接口，可以另做适配，但不再承诺平台标准兼容。
+- Fabric 1.18.2 不属于“无 API”：Transfer API 存在，仅事务桥未完成，状态保持 🟡。
 
 ## 说明
 
