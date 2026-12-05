@@ -1,6 +1,6 @@
 # Topolib 公共 API 清单
 
-> 状态：0.2.0-beta.0 · **公共 API 已冻结（2026-11-29）**
+> 状态：1.0.0-rc.1 · **公共 API 冻结（2026-12-05）**
 > 本文回答“哪些能依赖、哪些会变、冻结后怎么改”。使用教程见 [USAGE.md](USAGE.md)，事件见 [EVENTS.md](EVENTS.md)，性能见 [BENCHMARKS.md](BENCHMARKS.md)。
 
 ---
@@ -56,6 +56,20 @@
 | `PushContext` / `PushRule` | 自定义“推送”规则上下文 |
 | `ResourceStorage` | 适配器实现的外部容器接口 |
 
+### 2.3.1 多资源栈 API（1.0.0-rc.1 冻结）
+
+| 类型 | 用途 |
+|---|---|
+| `ResourceStack` | 一次多资源栈：`key` + `variant` + `amount` |
+| `StackStorage` | 多资源容器接口：`contents` / `insert` / `extract` / `valid` / `label` |
+| `StackDirection` | 节点栈方向：`SOURCE` / `SINK` / `BOTH` |
+
+`ResourceKey` / `ResourceStorage` 仍是单资源兼容层：
+
+- 已有第三方只需要单资源时，继续实现 `ResourceStorage` 即可；
+- 适配器可同时提供 `StackStorage`，由 `Topology.stackStorageAt` 暴露；
+- `StackDirection` 只影响多资源栈结算，旧单资源路径语义不变。
+
 ### 2.4 事件
 
 | 类型 | 用途 |
@@ -106,6 +120,10 @@
 - `topolib-core`：
   - `SimpleEventBus`、`NetworkReconciler`、`NodeState`、内部图/分配器；
   - `Topology` 的内部/包级方法不属于公共契约。
+- 各版本适配器包：`topolib-forge-*`、`topolib-fabric-*`、`topolib-neoforge-*`、
+  `topolib-adapter-forge-*` 中的 `TopolibApi` / `NodeBindings` / `ContainerDiscovery`
+  / `FluidStackStorageView` / `CombinedStackStorage` / `TopolibServer` 等加载器胶水：
+  随版本存在，**不承诺跨 MC 版本同签名**。
 
 ---
 
@@ -121,7 +139,10 @@
 
 ## 6. 兼容性策略
 
-**冻结起点：`v0.2.0-beta.0`（2026-11-29）。**
+**冻结起点：`v1.0.0-rc.1`（2026-12-05）。**
+
+`v0.2.0-beta.0` 起原有的稳定 API 保持兼容；`ResourceStack` / `StackStorage` /
+`StackDirection` 以及 `Topology` 的栈方向方法从 `v1.0.0-rc.1` 起纳入稳定 API。
 
 1. **稳定 API**：冻结后不做签名/语义破坏；新增事件类型、枚举值属于加法，但监听器要允许未知值；
 2. **实验 API**：可以随 minor 调整，变更必须写进 changelog；
@@ -141,6 +162,8 @@
 | 弃用策略 | ✅ 本文 §6 |
 | 性能基准 | ✅ 5k batch 目标达标；10k 结算 p95 68 ms 已记录 |
 | MC 集成测试 | ✅ `topolib-test-1.20.1` 无头自测 `failures=0` |
+| 多资源栈 API | ✅ `ResourceStack` / `StackStorage` / `StackDirection` 纳入稳定 |
+| 版本适配器边界 | ✅ 已标记为不跨 MC 版本稳定 |
 | 两个消费者编译 | ✅ Ars 编译通过；Botania 未接事件 |
 | 玩家实机 GUI/玩法验收 | ✅ 过滤入口、应用、拦截流程通过 |
 

@@ -1,4 +1,4 @@
-﻿// BandyBus's Topolib —— 根构建脚本
+// BandyBus's Topolib —— 根构建脚本
 //
 // 核心三层（graph / api / core）必须是 Java 8 字节码：
 // 只有这样才能用同一份代码覆盖 Minecraft 1.7.10 到 26.x。
@@ -12,7 +12,7 @@ subprojects {
     apply plugin: 'java-library'
 
     // jarJar 要求依赖带版本范围，所以版本号必须先定下来；否则打包会失败。
-    version = '0.2.0-beta.4'
+    version = '1.0.0-rc.1'
     group = 'com.bandybus.topolib'
 
     repositories {
