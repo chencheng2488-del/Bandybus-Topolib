@@ -11,11 +11,13 @@ public final class Forge164Mod {
 
     public static final String MOD_ID = "bandybus_topolib";
 
+    public static final com.bandybus.topolib.adapter.forge.v1_6_4.item.Forge164LinkerItem LINKER =
+            new com.bandybus.topolib.adapter.forge.v1_6_4.item.Forge164LinkerItem();
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.init();
-        GameRegistry.registerItem(new com.bandybus.topolib.adapter.forge.v1_6_4.item.Forge164LinkerItem(),
-                "bandybus_topolib_linker");
+        GameRegistry.registerItem(LINKER, "bandybus_topolib_linker");
         System.out.println("[SELFTEST164] linker_registered");
     }
 

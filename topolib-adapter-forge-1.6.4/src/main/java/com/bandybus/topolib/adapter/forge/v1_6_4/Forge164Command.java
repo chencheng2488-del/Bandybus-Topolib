@@ -51,6 +51,40 @@ public final class Forge164Command implements ICommand {
             System.out.println("[SELFTEST164] here " + message);
             return;
         }
+        if (args.length > 0 && "linkertest".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof net.minecraft.entity.player.EntityPlayerMP)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("linkertest 只能由玩家执行"));
+                return;
+            }
+            net.minecraft.entity.player.EntityPlayerMP player =
+                    (net.minecraft.entity.player.EntityPlayerMP) sender;
+            net.minecraft.util.ChunkCoordinates at = player.getPlayerCoordinates();
+            int ax = at.posX + 1;
+            int ay = at.posY - 1;
+            int az = at.posZ;
+            int bx = at.posX + 3;
+            int by = at.posY - 1;
+            int bz = at.posZ;
+            com.bandybus.topolib.api.NodePos a = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"), ax, ay, az);
+            com.bandybus.topolib.api.NodePos b = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"), bx, by, bz);
+            if (!Forge164Runtime.topology().isRegistered(a)) {
+                Forge164Runtime.topology().register(a, Forge164Core.sourceType(), null);
+            }
+            if (!Forge164Runtime.topology().isRegistered(b)) {
+                Forge164Runtime.topology().register(b, Forge164Core.sinkType(), null);
+            }
+            net.minecraft.entity.player.EntityPlayer base = player;
+            base.inventory.setInventorySlotContents(base.inventory.currentItem,
+                    new net.minecraft.item.ItemStack(Forge164Mod.LINKER));
+            com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.sendLinkPos(
+                    player, ax, ay, az, bx, by, bz);
+            String message = "[topolib] linkertest a=" + a + " b=" + b;
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] " + message);
+            return;
+        }
         if (args.length > 0 && "scan".equalsIgnoreCase(args[0])) {
             Forge164Runtime.bind(sender.getEntityWorld());
             net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();

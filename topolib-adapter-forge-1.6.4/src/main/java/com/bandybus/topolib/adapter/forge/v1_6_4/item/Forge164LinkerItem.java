@@ -54,9 +54,10 @@ public final class Forge164LinkerItem extends Item {
         } else {
             ConnectResult result = Forge164Runtime.topology().connect(first, pos);
             player.addChatMessage(result.isSuccess() ? "[topolib] 已连接" : "[topolib] 连接失败：" + result);
+            System.out.println("[SELFTEST164] linker " + first + " -> " + pos
+                    + " result=" + result.name());
         }
         Forge164Runtime.persist();
-        System.out.println("[SELFTEST164] linker " + first + " -> " + pos);
         return true;
     }
 }

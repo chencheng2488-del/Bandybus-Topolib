@@ -1239,7 +1239,23 @@ Forge `1.6.4-9.11.1.1345`，Java 8，手工 classpath（不用 ForgeGradle）。
   普通线程会抛 `No OpenGL context found`；
 - 客户端启动参数加 `--server 127.0.0.1 --port 25579` 自动进服。
 
-边界：当前 GUI 只有 Ping 按钮；链接器真实鼠标连接与过滤器界面尚未验收。
+链接器（同一真实客户端，2026-12-06）：
+
+```text
+client: link_positions 25 71 286 / 27 71 286
+client: linker_click_a
+client: linker_click_b
+server: [topolib] linkertest a=minecraft:dim_0@25,71,286 b=minecraft:dim_0@27,71,286
+server: [SELFTEST164] linker minecraft:dim_0@25,71,286 -> minecraft:dim_0@27,71,286 result=OK
+```
+
+`linkertest` 把两个坐标通过自定义包发给客户端（客户端不读自身位置字段），
+客户端用 `PlayerControllerMP.onPlayerRightClick` 走真实右键路径点击两次；
+服务端 `LinkerItem.onItemUse` 建链，聊天显示「已选择」「已连接」。
+
+![Forge 1.6.4 链接器连接](docs/gui-linker-1.6.4-forge.png)
+
+边界：链接器已通过客户端右键路径验收；过滤器界面仍未接。
 
 ## 1.0.0-rc.1 分阶段验收（2026-12-05）
 

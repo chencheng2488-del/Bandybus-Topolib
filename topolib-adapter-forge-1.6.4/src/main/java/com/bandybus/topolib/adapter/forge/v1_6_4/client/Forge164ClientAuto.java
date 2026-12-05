@@ -23,8 +23,33 @@ public final class Forge164ClientAuto {
     private static volatile boolean requested;
     private static volatile boolean captured;
     private static boolean started;
+    private static volatile boolean linkPosReady;
+    private static volatile int linkX1;
+    private static volatile int linkY1;
+    private static volatile int linkZ1;
+    private static volatile int linkX2;
+    private static volatile int linkY2;
+    private static volatile int linkZ2;
+
+    /** 由服务端 linkertest 包写入，客户端不读取自身位置字段。 */
+    public static void setLinkPositions(int x1, int y1, int z1, int x2, int y2, int z2) {
+        linkX1 = x1;
+        linkY1 = y1;
+        linkZ1 = z1;
+        linkX2 = x2;
+        linkY2 = y2;
+        linkZ2 = z2;
+        linkPosReady = true;
+    }
 
     private Forge164ClientAuto() {
+    }
+
+    private static void rightClick(Minecraft minecraft, int x, int y, int z) {
+        net.minecraft.entity.player.EntityPlayer player = minecraft.thePlayer;
+        minecraft.playerController.onPlayerRightClick(player, minecraft.theWorld,
+                player.getCurrentEquippedItem(), x, y, z, 1,
+                net.minecraft.util.Vec3.createVectorHelper(x + 0.5D, y + 1.0D, z + 0.5D));
     }
 
     public static void start() {
@@ -86,6 +111,25 @@ public final class Forge164ClientAuto {
                         if (!captured) {
                             System.out.println("[SELFTEST164] screenshot_timeout");
                         }
+                        minecraft.displayGuiScreen(null);
+                        minecraft.thePlayer.sendChatMessage("/topolib linkertest");
+                        Thread.sleep(3000L);
+                        if (!linkPosReady) {
+                            System.out.println("[SELFTEST164] link_positions_missing");
+                        } else {
+                            rightClick(minecraft, linkX1, linkY1, linkZ1);
+                            System.out.println("[SELFTEST164] linker_click_a");
+                            Thread.sleep(500L);
+                            rightClick(minecraft, linkX2, linkY2, linkZ2);
+                            System.out.println("[SELFTEST164] linker_click_b");
+                        }
+                        Thread.sleep(1000L);
+                        requested = true;
+                        captured = false;
+                        for (int i = 0; i < 50 && !captured; i++) {
+                            Thread.sleep(100L);
+                        }
+                        System.out.println("[SELFTEST164] linker_chat_screenshot_saved");
                     }
                     Thread.sleep(500L);
                     minecraft.shutdown();
