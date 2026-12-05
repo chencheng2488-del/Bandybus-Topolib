@@ -72,6 +72,23 @@ public final class Forge1710NodeDiscovery {
         if (resolved == null) return false;
         NodePos node = Forge1710NodeBindings.nodePos(world, x, y, z);
         if (topology.isRegistered(node)) return false;
-        return topology.register(node, resolved, owner);
+        if (!topology.register(node, resolved, owner)) return false;
+        bindStack(world, topology, node, x, y, z);
+        return true;
+    }
+    private static void bindStack(WorldServer world, Topology topology, NodePos node, int x, int y, int z) {
+        TileEntity tile = world.getTileEntity(x, y, z);
+        if (tile == null) return;
+        com.bandybus.topolib.api.StackStorage items = tile instanceof net.minecraft.inventory.IInventory
+                ? new com.bandybus.topolib.adapter.forge.v1_7_10.stack.InventoryStackStorageView((net.minecraft.inventory.IInventory) tile) : null;
+        com.bandybus.topolib.api.StackStorage fluids = tile instanceof net.minecraftforge.fluids.IFluidHandler
+                ? new com.bandybus.topolib.adapter.forge.v1_7_10.stack.FluidStackStorageView((net.minecraftforge.fluids.IFluidHandler) tile) : null;
+        if (items != null && fluids != null) {
+            topology.setStackStorage(node, new com.bandybus.topolib.adapter.forge.v1_7_10.stack.CombinedStackStorage(items, fluids, com.bandybus.topolib.api.LocalizedText.literal("item/fluid container")));
+        } else if (items != null) {
+            topology.setStackStorage(node, items);
+        } else if (fluids != null) {
+            topology.setStackStorage(node, fluids);
+        }
     }
 }

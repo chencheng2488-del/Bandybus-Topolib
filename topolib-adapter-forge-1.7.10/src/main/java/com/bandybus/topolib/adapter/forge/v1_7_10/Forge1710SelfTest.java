@@ -88,6 +88,11 @@ public final class Forge1710SelfTest {
             com.bandybus.topolib.adapter.forge.v1_7_10.stack.InventoryStackStorageView items = new com.bandybus.topolib.adapter.forge.v1_7_10.stack.InventoryStackStorageView(inv);
             long inserted = items.insert(new com.bandybus.topolib.api.ResourceStack(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 3L), false);
             long extracted = items.extract(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 3L, false).amount();
+            boolean discovered = com.bandybus.topolib.adapter.forge.v1_7_10.discovery.Forge1710NodeDiscovery.handlePlace(world, 50, 100, 10, null);
+            com.bandybus.topolib.api.NodePos node = com.bandybus.topolib.adapter.forge.v1_7_10.discovery.Forge1710NodeBindings.nodePos(world, 50, 100, 10);
+            boolean stackBound = Forge1710Server.topology(server).stackStorageAt(node) != null;
+            log("stack_discovery=" + discovered + " bound=" + stackBound);
+            failures += check("stack_discovery", stackBound);
             log("item_stack_view inserted=" + inserted + " extracted=" + extracted);
             failures += check("item_stack_view", inserted == 3L && extracted == 3L);
             final net.minecraftforge.fluids.FluidTank tank = new net.minecraftforge.fluids.FluidTank(1000);
