@@ -88,15 +88,15 @@ public final class TopolibNetwork118 {
     }
 
     public record State(BlockPos pos, String typeId, long network, long buffer,
-                        long capacity, int links, FilterData filter) {
+                        long capacity, int links, String stackDirection, FilterData filter) {
         static void encode(State value, FriendlyByteBuf buf) {
             buf.writeBlockPos(value.pos); buf.writeUtf(value.typeId);
             buf.writeLong(value.network); buf.writeLong(value.buffer); buf.writeLong(value.capacity);
-            buf.writeVarInt(value.links); value.filter.write(buf);
+            buf.writeVarInt(value.links); buf.writeUtf(value.stackDirection); value.filter.write(buf);
         }
         static State decode(FriendlyByteBuf buf) {
             return new State(buf.readBlockPos(), buf.readUtf(), buf.readLong(), buf.readLong(),
-                    buf.readLong(), buf.readVarInt(), FilterData.read(buf));
+                    buf.readLong(), buf.readVarInt(), buf.readUtf(), FilterData.read(buf));
         }
         static void handle(State value, Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
@@ -149,18 +149,21 @@ public final class TopolibNetwork118 {
         }
     }
 
-    private static void sendState(ServerPlayer player, BlockPos pos) {
+    /** 服务端状态变化后主动推一份最新状态；界面不用等下一次请求。 */
+    public static void sendState(ServerPlayer player, BlockPos pos) {
         Topology topology = TopolibServer.topology(player.getServer());
         NodePos node = TopolibServer.posOf(player.getLevel(), pos);
         if (!topology.isRegistered(node)) return;
         NodeType type = topology.typeAt(node);
         Network network = topology.networkAt(node);
         FilterData filter = FilterDataHelper.of(topology.nodeFilterSpec(node));
+        com.bandybus.topolib.api.StackDirection direction = topology.stackDirectionAt(node);
         channel.send(PacketDistributor.PLAYER.with(() -> player),
                 new State(pos, type == null ? "unknown" : type.id().toString(),
                         network == null ? -1L : network.id().value(),
                         topology.nodeBuffer(node), topology.nodeBufferCapacity(node),
-                        topology.linksFrom(node).size(), filter));
+                        topology.linksFrom(node).size(),
+                        direction == null ? "NONE" : direction.name(), filter));
     }
 
     private static void parseTypes(String text, java.util.function.Consumer<TypeId[]> consumer) {

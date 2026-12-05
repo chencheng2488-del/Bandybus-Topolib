@@ -3,7 +3,7 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 13/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
+- rc.2 GUI 已完成 14/16（旧文写 18 是把 rc.1 已完成的 Fabric 1.20.1/1.21.1 又算了一遍，
   这里按实际待办 16 个计）：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
@@ -14,6 +14,7 @@
   - NeoForge 26.1.2
   - NeoForge 26.2
   - NeoForge 26.3
+  - Forge 1.18.2
   - Forge 1.19.2
   - Fabric 1.16.5
   - Fabric 1.18.2
@@ -27,10 +28,10 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 3 个 GUI 版本（全部 Forge）
+## 剩余 2 个 GUI 版本（全部 Forge）
 
 ```text
-Forge 1.12.2 / 1.16.5 / 1.18.2
+Forge 1.12.2 / 1.16.5
 ```
 
 这些版本目前缺 Stack 方向 UI/命令本身，不是只缺测试。
@@ -139,6 +140,15 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 - `State` 载荷加 `stackDirection`，`stackmode` 后服务端主动 `sendState`
 - 证据：`docs/gui-stack-1.19.2-forge.png`、`docs/chat-stack-1.19.2-forge.png`
 
+### Forge 1.18.2
+
+- 模块 `topolib-adapter-forge-1.18.2`（独立构建，Forge `1.18.2-40.3.12`，Java 17），端口 `25565`
+- 服务端 `TOPOLIB_AUTOTEST1182=true` 在玩家登录时建节点并开界面；客户端
+  `TOPOLIB_GUI1182=true`
+- 1.18.2 用 `player.chat("/topolib stackmode source")` 发命令（带斜杠的聊天包即命令），
+  不需要 1.19 的手写签名包
+- 证据：`docs/gui-stack-1.18.2-forge.png`、`docs/chat-stack-1.18.2-forge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -161,7 +171,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **Forge 1.18.2** 开始：
+从 **Forge 1.16.5** 开始：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮

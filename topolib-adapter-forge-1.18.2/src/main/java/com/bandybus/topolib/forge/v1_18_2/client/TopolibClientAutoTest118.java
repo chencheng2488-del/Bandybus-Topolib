@@ -14,16 +14,17 @@ import net.minecraftforge.fml.common.Mod;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Forge 1.19.2 真实客户端 GUI/网络验收。 */
+/** Forge 1.18.2 真实客户端 GUI/网络验收（rc.2：点 Stack 按钮并等回包）。 */
 @Mod.EventBusSubscriber(modid = TopolibMod.MOD_ID, value = Dist.CLIENT,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TopolibClientAutoTest118 {
 
     private static final Logger LOGGER = LogManager.getLogger("TopolibGuiForge1182");
     private static int ticks;
+    private static int joinTicks;
     private static boolean connectStarted;
-    private static boolean filterSent;
-    private static int filterTicks;
+    private static boolean stackClicked;
+    private static int sinceClick;
 
     private TopolibClientAutoTest118() {
     }
@@ -46,25 +47,39 @@ public final class TopolibClientAutoTest118 {
             }
             return;
         }
-        if (!filterSent && minecraft.screen instanceof TopolibEndpointScreen118) {
-            TopolibNetwork118.State state = TopolibClientState.state();
-            if (state != null) {
-                filterSent = true;
-                filterTicks = ticks;
-                TopolibNetwork118.channel().sendToServer(
-                        new TopolibNetwork118.Filter(state.pos(),
-                                new TopolibNetwork118.FilterData("", "bandybus_topolib_test:sink",
-                                        "", "", "", "", "", "")));
-                LOGGER.warn("filter_sent");
+        joinTicks++;
+        if (!stackClicked) {
+            if (!(minecraft.screen instanceof TopolibEndpointScreen118 screen)) {
+                // 服务端 autotest 在玩家登录时创建节点并打开界面；等不到就报超时。
+                if (joinTicks >= 400) {
+                    LOGGER.warn("screen_timeout");
+                    minecraft.stop();
+                }
+                return;
             }
+            stackClicked = true;
+            int left = screen.width / 2 - 170;
+            int top = screen.height / 2 - 105;
+            screen.mouseClicked(left + 8 + 40, top + 196 + 10, 0);
+            LOGGER.warn("stack_click_sent=source");
             return;
         }
-        if (filterSent && ticks >= filterTicks + 40) {
+        sinceClick++;
+        if (sinceClick == 40) {
             TopolibNetwork118.State state = TopolibClientState.state();
             LOGGER.warn("state={}", state == null ? "null" : state);
             Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
                     message -> LOGGER.warn("screenshot: {}", message.getString()));
             LOGGER.warn("screenshot_saved");
+        } else if (sinceClick == 60) {
+            // 关掉界面，让聊天栏里的 stackmode=SOURCE 不被界面背景盖住。
+            minecraft.setScreen(null);
+            LOGGER.warn("screen_closed");
+        } else if (sinceClick == 80) {
+            Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
+                    message -> LOGGER.warn("chat_screenshot: {}", message.getString()));
+            LOGGER.warn("chat_screenshot_saved");
+        } else if (sinceClick == 120) {
             minecraft.stop();
         }
     }
