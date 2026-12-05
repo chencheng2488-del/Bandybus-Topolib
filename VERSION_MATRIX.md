@@ -76,7 +76,7 @@
 | Forge 1.20.1 | ✅ 真实箱子 | ✅ 真实 FluidTank | `item_ok`, `fluid_ok`, `fluid_discovery_ok` |
 | Forge 1.21.1 | ✅ 真实箱子 | ⛔ 明确放弃：平台无 IFluidHandler | `STACKTEST1211 moved=3` |
 | Fabric 1.16.5 | ✅ 真实箱子 | ⛔ 明确放弃：平台无 Transfer API | `container_discovery=true` |
-| Fabric 1.18.2 | ✅ 真实箱子 | 🟡 适配器编译；事务未验收 | `container_discovery=true` |
+| Fabric 1.18.2 | ✅ 真实箱子 | ✅ 真实 tank | `tank_transport=true` |
 | Fabric 1.19.2 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
 | Fabric 1.20.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
 | Fabric 1.21.1 | ✅ 真实箱子 | ✅ 方块发现 + 双 tank | `tank_transport=true` |
@@ -98,7 +98,7 @@
 
 - 这里的“放弃”是放弃**标准流体 API 兼容**，不是删除已完成的物品能力。
 - 若以后指定某个具体流体模组的自定义接口，可以另做适配，但不再承诺平台标准兼容。
-- Fabric 1.18.2 不属于“无 API”：Transfer API 存在，仅事务桥未完成，状态保持 🟡。
+- Fabric 1.18.2 不属于“无 API”：Transfer API 存在，事务视图已修复，真实双 tank 搬运通过，状态 ✅。
 
 ## 说明
 
