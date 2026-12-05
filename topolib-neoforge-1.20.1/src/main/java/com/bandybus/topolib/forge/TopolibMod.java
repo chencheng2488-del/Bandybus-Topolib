@@ -39,6 +39,10 @@ public final class TopolibMod {
         // 节点发现：区块加载 / 放置 / 拆除事件驱动，节点集合只由世界状态决定
         com.bandybus.topolib.forge.discovery.ForgeContainerDiscovery.init();
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.discovery.NodeDiscovery.class);
+        if (Boolean.getBoolean("topolib.selftest")) {
+            MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.block.entity.BlockEntity.class,
+                com.bandybus.topolib.forge.selftest.TestFluidCapability::attach);
+        }
         // 不再注册 onRightClickBlock：库里抢「空手右键」会盖掉附属自己的界面。
         // 实测接 Ars 时，魔源信标的界面被库的通用界面顶掉，玩家看到错误的网络编号
         // 与空连接列表。需要通用界面的附属应当自己打开它。
