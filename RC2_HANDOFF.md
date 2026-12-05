@@ -3,13 +3,14 @@
 ## 当前状态
 
 - `1.0.0-rc.1` 已发布：GitHub Release `v1.0.0-rc.1`，22 个 jar，tag 已推送。
-- rc.2 GUI 已完成 9/18：
+- rc.2 GUI 已完成 10/18：
   - NeoForge 1.20.1
   - NeoForge 1.20.4
   - NeoForge 1.20.6
   - NeoForge 1.21.4
   - NeoForge 1.21.8
   - NeoForge 1.21.11
+  - NeoForge 26.1.2
   - Fabric 1.16.5
   - Fabric 1.18.2
   - Fabric 1.19.2
@@ -22,10 +23,10 @@
 
 `D:\JavaYY\InfWh Transplant\libraries\Topolib`
 
-## 剩余 9 个 GUI 版本
+## 剩余 8 个 GUI 版本
 
 ```text
-NeoForge 26.1.2 / 26.2 / 26.3
+NeoForge 26.2 / 26.3
 Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2
 ```
 
@@ -98,6 +99,15 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 - `ResourceLocation` 已改名 `Identifier`；screen 不铺面板底色，直接加按钮/文字
 - 证据：`docs/gui-stack-1.21.11-neoforge.png`、`docs/chat-stack-1.21.11-neoforge.png`
 
+### NeoForge 26.1.2
+
+- 模块 `topolib-neoforge-26.1.2`，NeoForge `26.1.2.115`，Java 25，端口 `25571`
+- 26.x 的 Screen 绘制入口是 `extractRenderState(GuiGraphicsExtractor, ...)`，
+  文字用 `graphics.text(font, ...)`（不是 `render`/`drawString`）
+- `Screen.mouseClicked` 仍要求 `(MouseButtonEvent, boolean)`；自动点击同 1.21.11
+- Gradle 用 JDK 21 启动，编译/运行 toolchain 是 Java 25
+- 证据：`docs/gui-stack-26.1.2-neoforge.png`、`docs/chat-stack-26.1.2-neoforge.png`
+
 ### Fabric 1.19.2 命令包
 
 ```java
@@ -120,7 +130,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个建议
 
-从 **NeoForge 26.1.2** 开始：
+从 **NeoForge 26.2** 开始：
 
 - `TopolibCommand` 增加 `stackmode`
 - `TopolibEndpointScreen` 加 Stack 按钮

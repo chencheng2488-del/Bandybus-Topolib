@@ -10,8 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-/** 1.21.1 极简节点界面：状态 + 类型过滤。 */
+/** 26.1.2 极简节点界面：状态 + Stack 方向 + 类型过滤。 */
 public final class TopolibEndpointScreen extends Screen {
+
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("TopolibGui2612");
 
     private static final String[] LABELS = {"类型", "资源", "维度", "Owner"};
     private static final String[] KEYS = {
@@ -43,6 +46,12 @@ public final class TopolibEndpointScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("应用过滤"), button -> applyFilter())
                 .bounds(left + 220, top + 170, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: src"), button -> command("source"))
+                .bounds(left + 8, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: sink"), button -> command("sink"))
+                .bounds(left + 96, top + 196, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stack: both"), button -> command("both"))
+                .bounds(left + 184, top + 196, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("关闭"), button -> onClose())
                 .bounds(left + 100, top + 170, 100, 20).build());
         try {
@@ -81,11 +90,22 @@ public final class TopolibEndpointScreen extends Screen {
             graphics.text(font, "网络: " + state.network(), left + 8, top + 18, 0xFFAAAAAA, false);
             graphics.text(font, "缓冲: " + state.buffer() + " / " + state.capacity()
                     + "   连接: " + state.links(), left + 8, top + 30, 0xFFAAAAAA, false);
+            graphics.text(font, "方向: " + state.stackDirection(),
+                    left + 8, top + 178, 0xFFCCCCCC, false);
         }
         graphics.text(font, "允许", left + 70, top + 42, 0xFFCCCCCC, false);
         graphics.text(font, "禁止", left + 220, top + 42, 0xFFCCCCCC, false);
         for (int row = 0; row < LABELS.length; row++) {
             graphics.text(font, LABELS[row], left + 8, top + 54 + row * 24, 0xFFCCCCCC, false);
+        }
+    }
+
+    /** Stack 按钮走真实的聊天命令通道，不是客户端本地改状态。 */
+    private void command(String mode) {
+        LOGGER.warn("stackmode_button={}", mode);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.connection.sendCommand("topolib stackmode " + mode);
         }
     }
 

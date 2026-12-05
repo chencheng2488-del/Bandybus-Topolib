@@ -903,6 +903,27 @@ screenshot_saved
 
 ![NeoForge 26.1.2 真实客户端过滤回包](docs/gui-filter-26.1.2-neoforge.png)
 
+rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25571` + 真实客户端）：
+
+```text
+command_sent
+[CHAT] test node at -58 67 35
+stackmode_button=source
+stack_click_sent=source
+[CHAT] stackmode=SOURCE
+state=State[pos=BlockPos{x=-58, y=67, z=35}, typeId=bandybus_topolib_test:ui,
+  network=-1, buffer=0, capacity=10000, links=0, stackDirection=SOURCE, filter=...]
+screenshot_saved
+chat_screenshot_saved
+```
+
+`/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
+`/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
+
+![NeoForge 26.1.2 Stack 方向 GUI](docs/gui-stack-26.1.2-neoforge.png)
+
+![NeoForge 26.1.2 stackmode 聊天回包](docs/chat-stack-26.1.2-neoforge.png)
+
 产物：
 
 ```text
