@@ -16,6 +16,10 @@ public final class TopolibMod {
         com.bandybus.topolib.forge.v1_18_2.net.TopolibNetwork118.register();
         com.bandybus.topolib.forge.v1_18_2.discovery.ForgeContainerDiscovery.init();
         MinecraftForge.EVENT_BUS.register(com.bandybus.topolib.forge.v1_18_2.discovery.NodeDiscovery.class);
+        if (Boolean.getBoolean("topolib.selftest")) {
+            MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.block.entity.BlockEntity.class,
+                com.bandybus.topolib.forge.v1_18_2.selftest.TestFluidCapability::attach);
+        }
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(TopolibServer::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(TopolibSelfTest::onServerTick);
