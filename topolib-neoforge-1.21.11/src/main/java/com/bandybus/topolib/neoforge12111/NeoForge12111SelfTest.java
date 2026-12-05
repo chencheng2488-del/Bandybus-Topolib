@@ -120,10 +120,11 @@ public final class NeoForge12111SelfTest {
             failures++;
         }
         try {
-            net.neoforged.neoforge.fluids.capability.templates.FluidTank fa = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(1000);
-            net.neoforged.neoforge.fluids.capability.templates.FluidTank fb = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(1000);
-            fa.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 3),
-                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler fa = new net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler(1, 1000);
+            net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler fb = new net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler(1, 1000);
+            try (net.neoforged.neoforge.transfer.transaction.Transaction tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                fa.insert(net.neoforged.neoforge.transfer.fluid.FluidResource.of(net.minecraft.world.level.material.Fluids.WATER), 3, tx); tx.commit();
+            }
             com.bandybus.topolib.api.NodePos na = TopolibServer.posOf(level, new net.minecraft.core.BlockPos(20, 100, 10));
             com.bandybus.topolib.api.NodePos nb = TopolibServer.posOf(level, new net.minecraft.core.BlockPos(22, 100, 10));
             com.bandybus.topolib.core.Topology local = new com.bandybus.topolib.core.Topology(TopolibApi.nodeTypes(),
@@ -138,7 +139,7 @@ public final class NeoForge12111SelfTest {
             local.setStackDirection(na, com.bandybus.topolib.api.StackDirection.SOURCE); local.setStackDirection(nb, com.bandybus.topolib.api.StackDirection.SINK);
             local.connect(na, nb);
             com.bandybus.topolib.core.TransferReport r = com.bandybus.topolib.core.StackTransport.settle(local);
-            failures += check("fluid_transport=" + r.moved(), r.moved() == 3L && fb.getFluidAmount() == 3);
+            failures += check("fluid_transport=" + r.moved(), r.moved() == 3L && fb.getAmountAsLong(0) == 3L);
         } catch (Throwable t) { log("fluid_error=" + t); failures++; }
         return failures;
     }
