@@ -1184,7 +1184,27 @@ GUI：节点状态（类型/网络/缓冲/连接/方向）、8 个过滤字段�
 类型/资源/维度/Owner）、应用/关闭、Stack src/sink/both。自动测试真实点击
 `Stack: src` 与「应用」；服务端回 `stackmode=SOURCE` 并推回快照，过滤写入服务端。
 
-边界：链接器物品已注册；真实鼠标连接仍未验收。
+链接器（同一真实客户端，2026-12-06）：
+
+```text
+client: linkertest_sent
+client: linker_click_a
+client: linker_click_b
+client: linker_chat_screenshot_saved
+server: [SELFTEST1211] linker minecraft:overworld@-123,72,-294 minecraft:overworld@-121,72,-294 -> OK
+server: 节点 78  网络 1  版本 4
+         Network#246  缓冲 0/10000  节点 2
+```
+
+`linkertest` 在玩家脚边放两个方块、登记 source/sink 节点并发链接器物品；客户端用
+`MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B，服务端 `LinkerItem.useOn`
+建链。语言文件 `assets/bandybus_topolib/lang/*.json` + `pack.mcmeta` 已补，
+连接提示正常显示（截图里 actionbar 是 `Connected ...`）。
+
+![Forge 1.21.1 链接器连接](docs/gui-linker-1.21.1-forge.png)
+
+边界：GUI/过滤/链接器都走真实客户端路径；点击由客户端 `mouseClicked` /
+`useItemOn` 触发，未用操作系统级鼠标事件（与 rc.2 其它版本同一口径）。
 
 ## 1.6.4 Forge
 
