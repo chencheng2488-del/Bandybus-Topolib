@@ -90,6 +90,20 @@ public final class Forge1710SelfTest {
             long extracted = items.extract(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"), "", 3L, false).amount();
             log("item_stack_view inserted=" + inserted + " extracted=" + extracted);
             failures += check("item_stack_view", inserted == 3L && extracted == 3L);
+            final net.minecraftforge.fluids.FluidTank tank = new net.minecraftforge.fluids.FluidTank(1000);
+            net.minecraftforge.fluids.IFluidHandler handler = new net.minecraftforge.fluids.IFluidHandler() {
+                public int fill(net.minecraftforge.common.util.ForgeDirection from, net.minecraftforge.fluids.FluidStack resource, boolean doFill) { return tank.fill(resource, doFill); }
+                public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection from, net.minecraftforge.fluids.FluidStack resource, boolean doDrain) { return tank.drain(resource == null ? 0 : resource.amount, doDrain); }
+                public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection from, int maxDrain, boolean doDrain) { return tank.drain(maxDrain, doDrain); }
+                public net.minecraftforge.fluids.FluidTankInfo[] getTankInfo(net.minecraftforge.common.util.ForgeDirection from) { return new net.minecraftforge.fluids.FluidTankInfo[]{ tank.getInfo() }; }
+                public boolean canFill(net.minecraftforge.common.util.ForgeDirection from, net.minecraftforge.fluids.Fluid fluid) { return true; }
+                public boolean canDrain(net.minecraftforge.common.util.ForgeDirection from, net.minecraftforge.fluids.Fluid fluid) { return true; }
+            };
+            tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 3), true);
+            com.bandybus.topolib.adapter.forge.v1_7_10.stack.FluidStackStorageView fluidView = new com.bandybus.topolib.adapter.forge.v1_7_10.stack.FluidStackStorageView(handler);
+            long drained = fluidView.extract(com.bandybus.topolib.api.ResourceKey.of("forge", "water"), "", 3L, false).amount();
+            log("fluid_stack_view drained=" + drained);
+            failures += check("fluid_stack_view", drained == 3L);
         } catch (Throwable t) { log("stack_views_error=" + t); failures++; }
         return failures;
 }
