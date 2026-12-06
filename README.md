@@ -159,7 +159,17 @@ Forge 1.18.2 / 1.19.2 / 1.7.10 / 1.6.4 / 1.21.1 已经补齐 GUI/网络并完成
 
 ## 依赖方式（开发者）
 
-目前**没有承诺稳定的 Maven / JitPack 坐标**。推荐按目标版本使用 GitHub Release 里的适配器 jar，或从源码构建。
+JitPack 已发布：tag **`v1.0.2`**，26 个模块（graph/api/core + 23 个适配器）。
+
+```groovy
+repositories { maven { url 'https://jitpack.io' } }
+dependencies {
+    modImplementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.2'
+    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-api:v1.0.2'
+}
+```
+
+完整坐标见 [docs/guides/JITPACK.md](docs/guides/JITPACK.md)。玩家仍推荐 GitHub Release / Modrinth 的成品 jar。
 
 ```text
 GitHub Release:

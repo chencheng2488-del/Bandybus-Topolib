@@ -16,6 +16,7 @@
 - [PORTING.md](guides/PORTING.md) — 新增 MC 版本/加载器
 - [BENCHMARKS.md](guides/BENCHMARKS.md) — 基准数据
 - [LAYOUT.md](guides/LAYOUT.md) — 仓库/模块结构说明
+- [JITPACK.md](guides/JITPACK.md) — JitPack 坐标与依赖方式
 
 ## 验收证据
 
