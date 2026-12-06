@@ -1397,6 +1397,13 @@ RCON infwhatars events -> [infwhat_ars] events settlements=837 networks=0 links=
 RCON topolib stats    -> 节点 32  网络 0  版本 33
 ```
 
+后续消费者已切到 JitPack：`com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.2`，
+`mods.toml` 下限 `[1.0.0,)`；Ars 附属版本 1.1.1 构建通过（`Infwhat_Ars_Additions-1.20.1-Forge-1.1.1.jar`）。
+JitPack 产物 SHA256 与 1.0.0 Release 的 1.20.1 jar 相同：
+
+```text
+CE186FC3FD0F31479180C84DA9162B21662D33011B7AF780103E6E9A065AE29B
+```
 结论：1.0.0 的 Forge 1.20.1 公共 API、事件总线、命令在真实 Ars 附属中编译与运行均通过；
 `settlements=837` 说明 Ars 侧的结算事件已实际走 Topolib。
 
