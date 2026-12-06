@@ -1362,7 +1362,8 @@ server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allow
 
 1.6.4 改用 core 的完整 `DataStore`（NBT 视图），节点/连接/过滤/方向一起落盘；
 `world_gui3/data/bandybus_topolib.dat` 里能读到 `allowTypes`、`stackDirection`，
-重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`；1.0.0 reobf jar\n再读该 rc.2 存档仍为 `direction=SOURCE allowTypes=[sink]`。
+重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`；1.0.0 reobf jar
+再读该 rc.2 存档仍为 `direction=SOURCE allowTypes=[sink]`。
 
 ![Forge 1.6.4 方向与过滤](../gui-direction-1.6.4-forge.png)
 
@@ -1373,7 +1374,7 @@ server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allow
 - GUI/Stack 方向 **16/16**；持久化 **22/22**（真实停服重启）。逐版本证据见
   `../evidence/RC2_EVIDENCE.md`、`../evidence/RC2_PERSISTENCE.md`。
 - Forge 1.21.1：完整线（GUI/网络/Stack/过滤/链接器）。
-- Forge 1.6.4：客户端 GUI/网络/链接器已完成（真实客户端）；过滤器 UI 未接。
+- Forge 1.6.4：客户端 GUI/网络/链接器/过滤器/方向/持久化已完成（真实客户端）。
 - rc.1 历史（2026-12-05）：22 个适配器构建、21 个版本 selftest
   `failures=0`、4 个代表 GUI、核心/1.20.1 持久化；tag `v1.0.0-rc.1`。
 
