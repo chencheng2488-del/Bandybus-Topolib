@@ -1,6 +1,6 @@
 @echo off
 rem Forge 1.6.4 dev client launcher for Topolib GUI test.
-rem Run from topolib-adapter-forge-1.6.4 directory.
+rem Run from topolib-forge-1.6.4 directory.
 setlocal
 set "BASE=%~dp0"
 set "JAVA_HOME=D:\Java\jdk8u504-b01"
