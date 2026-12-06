@@ -7,6 +7,7 @@
 - **Forge 1.6.4 完整化**：GUI Stack 方向按钮、`/topolib stackmode`、状态快照方向；
   过滤/方向/连接随 core `DataStore` 持久化；补链接器 16×16 贴图与
   en_US/zh_CN 语言。
+- **Ars Nouveau 附属回归**：1.20.1 Forge 消费者用 1.0.0 编译通过；生产 Forge 服务器加载成功，事件审计 `settlements=837`、`topolib stats nodes=32`。
 - **1.0.0 正式版**：23 个适配器全矩阵发布（Forge 1.6.4 ~ 1.21.1、Fabric、
   NeoForge）。
 
