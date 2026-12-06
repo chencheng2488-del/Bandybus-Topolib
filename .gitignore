@@ -44,7 +44,7 @@ selftest_*raw*.txt
 *.log.err
 rc2_persist_results.jsonl
 
-# 发布产物
+# 鍙戝竷浜х墿
 release/
 
 
@@ -53,3 +53,6 @@ release/
 
 __pycache__/
 
+# 鏈湴娴嬭瘯涓栫晫
+world_*/
+world/
