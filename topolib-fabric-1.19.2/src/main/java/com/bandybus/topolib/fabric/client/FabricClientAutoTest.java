@@ -20,6 +20,8 @@ public final class FabricClientAutoTest {
     private static boolean stackClick;
     private static boolean testSent;
     private static int filterTicks;
+    private static int linkerStage;
+    private static int linkerStartTick;
 
     private FabricClientAutoTest() {
     }
@@ -77,13 +79,48 @@ public final class FabricClientAutoTest {
             }
             return;
         }
-        if (filterSent && ticks >= filterTicks + 40) {
+        if (filterSent && linkerStage == 0 && ticks >= filterTicks + 40) {
             FabricNetwork.State state = FabricClientHooks.state();
             LOGGER.warn("state={}", state == null ? "null" : state);
             Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
                     message -> LOGGER.warn("screenshot: {}", message.getString()));
             LOGGER.warn("screenshot_saved");
+            minecraft.player.commandUnsigned("topolib linkertest");
+            linkerStage = 1;
+            linkerStartTick = ticks;
+            LOGGER.warn("linkertest_sent");
+            return;
+        }
+        if (linkerStage == 1 && ticks >= linkerStartTick + 40) {
+            useOn(minecraft, minecraft.player.blockPosition().offset(1, -1, 0));
+            linkerStage = 2;
+            linkerStartTick = ticks;
+            LOGGER.warn("linker_click_a");
+            return;
+        }
+        if (linkerStage == 2 && ticks >= linkerStartTick + 10) {
+            useOn(minecraft, minecraft.player.blockPosition().offset(3, -1, 0));
+            linkerStage = 3;
+            linkerStartTick = ticks;
+            LOGGER.warn("linker_click_b");
+            return;
+        }
+        if (linkerStage == 3 && ticks >= linkerStartTick + 40) {
+            Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
+                    message -> LOGGER.warn("linker_chat_screenshot: {}", message.getString()));
+            LOGGER.warn("linker_chat_screenshot_saved");
+            linkerStage = 4;
+        }
+        if (linkerStage == 4 && ticks >= linkerStartTick + 60) {
             minecraft.stop();
         }
+    }
+
+    private static void useOn(Minecraft minecraft, net.minecraft.core.BlockPos pos) {
+        minecraft.gameMode.useItemOn(minecraft.player,
+                net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0.0D, 0.5D, 0.0D),
+                        net.minecraft.core.Direction.UP, pos, false));
     }
 }

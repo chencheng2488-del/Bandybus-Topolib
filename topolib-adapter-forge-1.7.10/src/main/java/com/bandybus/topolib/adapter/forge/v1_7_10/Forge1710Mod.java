@@ -4,7 +4,7 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 
 /** 1.7.10 入口。 */
-@Mod(modid = Forge1710Mod.MOD_ID, name = "BandyBus's Topolib", version = "0.2.0-beta.3")
+@Mod(modid = Forge1710Mod.MOD_ID, name = "BandyBus's Topolib", version = "1.0.0-rc.2")
 public final class Forge1710Mod {
 
     public static final String MOD_ID = "bandybus_topolib";

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev.legacyforge' version '2.0.148'
 }
 
-version = '1.0.0-rc.1'
+version = '1.0.0-rc.2'
 group = 'com.bandybus.topolib'
 base { archivesName = 'BandyBus_Topolib_1.19.2-Forge' }
 

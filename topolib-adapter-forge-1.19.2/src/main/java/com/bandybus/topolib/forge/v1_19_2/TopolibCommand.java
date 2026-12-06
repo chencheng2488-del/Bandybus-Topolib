@@ -1,5 +1,6 @@
 package com.bandybus.topolib.forge.v1_19_2;
 
+import com.bandybus.topolib.forge.v1_19_2.item.TopolibItems;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,6 +20,7 @@ public final class TopolibCommand {
                 .executes(context -> status(context.getSource()))
                 .then(Commands.literal("status").executes(context -> status(context.getSource())))
                 .then(Commands.literal("test").executes(context -> test(context.getSource())))
+                .then(Commands.literal("linkertest").executes(context -> linkertest(context.getSource())))
                 .then(Commands.literal("stackmode")
                         .then(Commands.literal("source").executes(context -> stackmode(context.getSource(),
                                 com.bandybus.topolib.api.StackDirection.SOURCE)))
@@ -36,6 +38,33 @@ public final class TopolibCommand {
         com.bandybus.topolib.core.Topology topology = TopolibServer.topology(source.getServer());
         source.sendSuccess(Component.literal("nodes=" + topology.nodeCount()
                 + " networks=" + topology.networks().size()), false);
+        return 1;
+    }
+
+    private static int linkertest(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!TopolibServer.isReady(source.getServer())) {
+            source.sendFailure(Component.literal("拓扑尚未初始化"));
+            return 0;
+        }
+        TopolibTestNodes.ensureTypes();
+        BlockPos a = player.blockPosition().offset(1, -1, 0);
+        BlockPos b = player.blockPosition().offset(3, -1, 0);
+        player.getLevel().setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        player.getLevel().setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        com.bandybus.topolib.core.Topology topology = TopolibServer.topology(player.server);
+        com.bandybus.topolib.api.NodePos pa = TopolibServer.posOf(player.getLevel(), a);
+        com.bandybus.topolib.api.NodePos pb = TopolibServer.posOf(player.getLevel(), b);
+        if (!topology.isRegistered(pa)) {
+            topology.register(pa, TopolibApi.nodeTypes().require(TopolibTestNodes.SOURCE), null);
+        }
+        if (!topology.isRegistered(pb)) {
+            topology.register(pb, TopolibApi.nodeTypes().require(TopolibTestNodes.SINK), null);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(TopolibItems.LINKER.get()));
+        source.sendSuccess(Component.literal("linkertest a=" + pa + " b=" + pb), false);
+        System.out.println("[SELFTEST1192] linkertest a=" + pa + " b=" + pb);
         return 1;
     }
 

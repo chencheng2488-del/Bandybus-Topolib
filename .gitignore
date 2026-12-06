@@ -43,3 +43,7 @@ selftest_*raw*.txt
 # rc.2 楠屾敹鑴氭湰杈撳嚭
 *.log.err
 rc2_persist_results.jsonl
+
+# 发布产物
+release/
+

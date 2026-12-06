@@ -193,7 +193,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 
 ## 下一个阶段
 
-rc.2 的 GUI（16/16）与持久化（22/22）都已完成；Forge 1.21.1 完整线已完成；
+rc.2 已发布：GUI（16/16）与持久化（22/22）完成；Forge 1.21.1 完整线已完成；
 Forge 1.6.4 的 GUI/网络/链接器已完成。后续：
 
 - rc.2 发布工程（版本号/CI/全矩阵构建/SHA/Release Notes/tag）；

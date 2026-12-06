@@ -106,7 +106,24 @@ BandyBus_Topolib_1.7.10-Forge-0.2.0-beta.3.jar
 229230 bytes
 ```
 
-边界：链接器物品已注册并通过 `linker_item` 自测；真实鼠标右键两次连接尚未单独验收。
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: link_positions -559 97 8 / -557 97 8
+client: click -559 97 8
+client: linker_click_a
+client: click -557 97 8
+client: linker_click_b
+server: [SELFTEST1710] linker minecraft:overworld@-559,97,8 -> minecraft:overworld@-557,97,8 result=OK
+```
+
+服务端 `linkertest` 登记两个节点并把坐标通过 `LinkTestMessage` 发给客户端，
+客户端用 `PlayerControllerMP.onPlayerRightClick` 走真实右键路径点击两次；
+不再依赖两端各自对玩家坐标取整。
+
+![Forge 1.7.10 链接器真实鼠标](docs/gui-linker-1.7.10-forge.png)
+
+边界：发现自测走的是直接调用 `handlePlace`，不是玩家真实放置事件。
 发现自测走的是直接调用 `handlePlace`，不是玩家真实放置事件。
 
 ## 1.12.2 适配器
@@ -339,7 +356,20 @@ chat_screenshot_saved
 
 ![1.18.2 Forge stackmode 聊天回包](docs/chat-stack-1.18.2-forge.png)
 
-链接器真实鼠标/消费者链路尚未验收。
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: linkertest_sent
+client: [CHAT] linkertest a=minecraft:overworld@-37,63,-54 b=minecraft:overworld@-35,63,-54
+client: linker_click_a
+client: linker_click_b
+server: [SELFTEST1182] linker minecraft:overworld@-37,63,-54 -> minecraft:overworld@-35,63,-54 result=OK
+```
+
+服务端 `linkertest` 在玩家脚边登记 source/sink 并发链接器；客户端通过
+`MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
+
+![1.18.2 Forge 链接器真实鼠标](docs/gui-linker-1.18.2-forge.png)
 
 ## 1.19.2 Forge
 
@@ -393,7 +423,20 @@ chat_screenshot_saved
 
 ![1.19.2 Forge stackmode 聊天回包](docs/chat-stack-1.19.2-forge.png)
 
-链接器真实鼠标/消费者链路尚未验收。
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: linkertest_sent
+client: [CHAT] linkertest a=minecraft:overworld@2,62,38 b=minecraft:overworld@4,62,38
+client: linker_click_a
+client: linker_click_b
+server: [SELFTEST1192] linker minecraft:overworld@2,62,38 -> minecraft:overworld@4,62,38 result=OK
+```
+
+服务端 `linkertest` 在玩家脚边登记 source/sink 并发链接器；客户端通过
+`MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
+
+![1.19.2 Forge 链接器真实鼠标](docs/gui-linker-1.19.2-forge.png)
 
 ## 1.16.5 Fabric
 
@@ -420,7 +463,21 @@ BandyBus_Topolib_1.16.5-Fabric-0.2.0-beta.3.jar
 228804 bytes
 ```
 
-真实客户端已连接独立服务器，`/topolib test` 打开节点界面，写入过滤后回包 `deny=bandybus_topolib_test:ui`，截图 `docs/gui-filter-1.16.5-fabric.png`。链接器真实鼠标操作尚未验收。
+真实客户端已连接独立服务器，`/topolib test` 打开节点界面，写入过滤后回包 `deny=bandybus_topolib_test:ui`，截图 `docs/gui-filter-1.16.5-fabric.png`。
+
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: linkertest_sent
+client: [CHAT] linkertest a=minecraft:overworld@49,66,-203 b=minecraft:overworld@51,66,-203
+client: linker_click_a
+client: linker_click_b
+server: [SELFTESTFABRIC] linker minecraft:overworld@49,66,-203 -> minecraft:overworld@51,66,-203 result=OK
+```
+
+客户端通过 `ClientPlayerInteractionManager.interactBlock` 走真实右键路径点击 A/B。
+
+![1.16.5 Fabric 链接器真实鼠标](docs/gui-linker-1.16.5-fabric.png)
 
 ## 1.18.2 Fabric
 
@@ -464,7 +521,19 @@ screenshot_saved
 
 ![1.18.2 Fabric 过滤回包](docs/gui-filter-1.18.2-fabric.png)
 
-服务端 `FabricLinkerItem.useOn` 链路已验证（`[Topolib] linker_test=true`）；真实鼠标/消费者链路尚未验收。
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: linkertest_sent
+client: [CHAT] linkertest a=minecraft:overworld@10,69,10 b=minecraft:overworld@12,69,10
+client: linker_click_a
+client: linker_click_b
+server: [SELFTESTFABRIC] linker minecraft:overworld@10,69,10 -> minecraft:overworld@12,69,10 result=OK
+```
+
+客户端通过 `MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
+
+![1.18.2 Fabric 链接器真实鼠标](docs/gui-linker-1.18.2-fabric.png)
 
 ## 1.19.2 Fabric
 
@@ -507,7 +576,19 @@ state=State[pos=BlockPos{x=5, y=66, z=35},
 screenshot_saved
 ```
 
-GUI 已显示节点状态与禁止类型。服务端 FabricLinkerItem.useOn 链路已验证（[Topolib] linker_test=true）；真实鼠标/消费者链路尚未验收。
+链接器真实鼠标（2026-12-06）：
+
+```text
+client: linkertest_sent
+client: [CHAT] linkertest a=minecraft:overworld@-5,63,25 b=minecraft:overworld@-3,63,25
+client: linker_click_a
+client: linker_click_b
+server: [SELFTESTFABRIC] linker minecraft:overworld@-5,63,25 -> minecraft:overworld@-3,63,25 result=OK
+```
+
+GUI 已显示节点状态与禁止类型；客户端通过 `MultiPlayerGameMode.useItemOn` 走真实右键路径。
+
+![1.19.2 Fabric 链接器真实鼠标](docs/gui-linker-1.19.2-fabric.png)
 
 ![1.19.2 Fabric 过滤回包](docs/gui-filter-1.19.2-fabric.png)
 
@@ -814,7 +895,6 @@ BandyBus_Topolib_1.21.4-NeoForge-0.2.0-beta.3.jar
 ```
 
 真实客户端 GUI/payload 已验收（2026-12-04 过滤回包，2026-12-06 Stack 方向）；
-链接器真实鼠标右键链路仍未单独验收。
 
 ## 1.21.8 NeoForge
 

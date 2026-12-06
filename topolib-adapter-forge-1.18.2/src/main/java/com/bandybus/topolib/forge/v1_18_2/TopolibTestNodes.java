@@ -18,8 +18,8 @@ import java.util.Map;
 /** 1.16.5 调试虚拟节点。 */
 public final class TopolibTestNodes {
 
-    private static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
-    private static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
+    public static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
+    public static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
     private static final ResourceKey KEY = ResourceKey.of("bandybus_topolib_test", "unit");
     private static final Map<BlockPos, TestStorage> STORAGES = new HashMap<BlockPos, TestStorage>();
 

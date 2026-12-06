@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java-library'
 
-version = '1.0.0-rc.1'
+version = '1.0.0-rc.2'
 group = 'com.bandybus.topolib'
 base { archivesName = 'BandyBus_Topolib_1.21.1-Forge' }
 

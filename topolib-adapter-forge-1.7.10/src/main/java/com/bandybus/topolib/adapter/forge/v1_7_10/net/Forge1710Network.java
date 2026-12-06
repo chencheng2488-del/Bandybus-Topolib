@@ -38,6 +38,12 @@ public final class Forge1710Network {
         INSTANCE.registerMessage(SetFilterHandler.class, SetFilterMessage.class, 1, Side.SERVER);
         INSTANCE.registerMessage(OpenGuiHandler.class, OpenGuiMessage.class, 2, Side.CLIENT);
         INSTANCE.registerMessage(StateHandler.class, StateMessage.class, 3, Side.CLIENT);
+        INSTANCE.registerMessage(LinkTestHandler.class, LinkTestMessage.class, 4, Side.CLIENT);
+    }
+
+    public static void sendLinkTest(EntityPlayerMP player, int ax, int ay, int az,
+                                    int bx, int by, int bz) {
+        INSTANCE.sendTo(new LinkTestMessage(ax, ay, az, bx, by, bz), player);
     }
 
     public static void sendState(EntityPlayerMP player, int x, int y, int z) {
@@ -107,6 +113,37 @@ public final class Forge1710Network {
             if (!topology.isRegistered(node)) return null;
             topology.setNodeFilter(node, toSpec(msg.filter));
             sendState(player, msg.x, msg.y, msg.z);
+            return null;
+        }
+    }
+
+    public static final class LinkTestMessage implements IMessage {
+        public int ax, ay, az, bx, by, bz;
+        public LinkTestMessage() {}
+        public LinkTestMessage(int ax, int ay, int az, int bx, int by, int bz) {
+            this.ax = ax; this.ay = ay; this.az = az;
+            this.bx = bx; this.by = by; this.bz = bz;
+        }
+        @Override public void fromBytes(ByteBuf buf) {
+            ax = buf.readInt(); ay = buf.readInt(); az = buf.readInt();
+            bx = buf.readInt(); by = buf.readInt(); bz = buf.readInt();
+        }
+        @Override public void toBytes(ByteBuf buf) {
+            buf.writeInt(ax); buf.writeInt(ay); buf.writeInt(az);
+            buf.writeInt(bx); buf.writeInt(by); buf.writeInt(bz);
+        }
+    }
+
+    public static final class LinkTestHandler implements IMessageHandler<LinkTestMessage, IMessage> {
+        @Override public IMessage onMessage(LinkTestMessage msg, MessageContext ctx) {
+            try {
+                Class.forName("com.bandybus.topolib.adapter.forge.v1_7_10.client.Forge1710ClientTest")
+                        .getMethod("setLinkPositions", int.class, int.class, int.class,
+                                int.class, int.class, int.class)
+                        .invoke(null, msg.ax, msg.ay, msg.az, msg.bx, msg.by, msg.bz);
+            } catch (Exception exception) {
+                System.out.println("[SELFTEST1710] link_positions_reflect_error " + exception);
+            }
             return null;
         }
     }

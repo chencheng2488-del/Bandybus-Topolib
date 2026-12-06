@@ -1,6 +1,6 @@
 # Topolib 版本 / 加载器清单
 
-> 更新：2026-12-06 · 源码版本 `1.0.0-rc.2`（rc.1 已发布，rc.2 未发布）
+> 更新：2026-12-06 · 源码版本 `1.0.0-rc.2`（已发布，23 个适配器 jar）
 >
 > rc.2（2026-12-06）：GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成，
 > 见 `RC2_EVIDENCE.md` / `RC2_PERSISTENCE.md`。Forge 1.21.1 已补齐完整 GUI/网络/
@@ -24,11 +24,11 @@
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
 | 1.6.4 | Forge | ✅ | Java8/Gradle2.14 + MCP 8.11 重混淆链路；FML 加载、core 自测、真实 `/topolib here/scan/stats`、区块/右键/拆除发现、WorldSavedData 存档、链接器物品注册、`/topolib link` 真实建链 OK（nodes=4 networks=1）通过；2026-12-06 真实客户端 GUI/网络通过（`screen_open` -> `[CHAT] gui requested` -> `client_screen=GuiTopolib164` -> `ping 0 64 0` + 截图 `docs/gui-1.6.4-forge.png`）；链接器客户端右键路径通过（`linker ... result=OK`，截图 `docs/gui-linker-1.6.4-forge.png`）；过滤器界面通过（`filter_set ... allowTypes=[sink]`，截图 `docs/gui-filter-1.6.4-forge.png`） |
-| 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；鼠标链接未单独验收 |
+| 1.7.10 | Forge | ✅ | 服务端、发现、链接器物品、GUI、SimpleNetworkWrapper、真实客户端过滤回包；链接器真实鼠标通过（`result=OK`，截图 `docs/gui-linker-1.7.10-forge.png`） |
 | 1.12.2 | Forge | ✅ | Botania 真实容器消费者；GUI/网络/命令/存档可用；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图（真实客户端 + 服务端） |
 | 1.16.5 | Forge | ✅ | 服务端自测 + 独立服务器真实客户端 `/topolib test` + SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图 |
-| 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
-| 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向按钮/`stackmode`/`State.stackDirection` 回包与截图；链接器真实鼠标未验收 |
+| 1.18.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向与链接器真实鼠标（`result=OK`，截图 `docs/gui-linker-1.18.2-forge.png`） |
+| 1.19.2 | Forge | ✅ | 服务端/存档/命令/自测 + 真实客户端 GUI/SetFilter 回包；rc.2 补 Stack 方向与链接器真实鼠标（`result=OK`，截图 `docs/gui-linker-1.19.2-forge.png`） |
 | 1.20.1 | Forge | ✅ | 参考实现；Ars 消费者；GUI/网络/链接器完整 |
 | 1.21.1 | Forge | ✅ | Forge 52.1.21：独立服务端 + 本地真实客户端；GUI/网络/Stack 方向/8 字段过滤/链接器已通过（`stackmode=SOURCE` 快照 `stackDirection=SOURCE`，`filter_set allowTypes=[sink]`，客户端 `useItemOn` 两次右键 -> 服务端 `linker ... -> OK`，`网络 1 / 节点 2`）；截图 `docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（平台无 IFluidHandler/FluidStack/FluidTank） |
 
@@ -37,9 +37,9 @@
 | MC | 加载器 | 状态 | 当前证据 / 缺口 |
 |---|---|---|---|
 | 1.14.4 | Fabric | — | 不计划 |
-| 1.16.5 | Fabric | ✅ | 存档/命令/自测 + 发现/链接器；真实客户端 GUI/SetFilter 回包与截图；链接器真实鼠标未验收。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（Fabric API 0.42.0+1.16 无 Transfer API） |
-| 1.18.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器服务端 useOn 链路已验证（linker_test=true）；真实鼠标/消费者未验收 |
-| 1.19.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器服务端 useOn 链路已验证（linker_test=true）；真实鼠标/消费者未验收 |
+| 1.16.5 | Fabric | ✅ | 存档/命令/自测 + 发现/链接器；真实客户端 GUI/SetFilter 与链接器真实鼠标（`result=OK`，截图 `docs/gui-linker-1.16.5-fabric.png`）。多资源物品容器真实通过；标准流体 ⛔ 明确放弃（Fabric API 0.42.0+1.16 无 Transfer API） |
+| 1.18.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器真实鼠标通过（`result=OK`，截图 `docs/gui-linker-1.18.2-fabric.png`）；消费者未验收 |
+| 1.19.2 | Fabric | ✅ | 服务端/存档/发现/命令/自测 + 真实客户端 /topolib test + SetFilter 回包/截图；链接器真实鼠标通过（`result=OK`，截图 `docs/gui-linker-1.19.2-fabric.png`）；消费者未验收 |
 | 1.20.1 | Fabric | ✅ | 真实客户端 `/topolib test` + SetFilter 回包 |
 | 1.21.1 | Fabric | ✅ | 真实客户端 `/topolib test` + SetFilter 回包 |
 

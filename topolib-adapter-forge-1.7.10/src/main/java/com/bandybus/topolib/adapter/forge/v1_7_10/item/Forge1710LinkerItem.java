@@ -64,6 +64,8 @@ public final class Forge1710LinkerItem extends Item {
         }
         ConnectResult result = topology.connect(first, pos);
         message(player, result.isSuccess() ? "已连接" : "连接失败：" + result);
+        System.out.println("[SELFTEST1710] linker " + first + " -> " + pos
+                + " result=" + result.name());
         return true;
     }
 

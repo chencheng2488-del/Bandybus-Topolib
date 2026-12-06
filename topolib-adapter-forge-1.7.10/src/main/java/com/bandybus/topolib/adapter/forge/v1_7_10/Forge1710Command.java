@@ -38,9 +38,34 @@ public final class Forge1710Command extends CommandBase {
         Topology topology = Forge1710Server.topology(server);
         if (args.length > 0 && "linkertest".equals(args[0])) {
             if (!(sender instanceof EntityPlayerMP)) return;
-            ((EntityPlayerMP) sender).inventory.addItemStackToInventory(
+            EntityPlayerMP player = (EntityPlayerMP) sender;
+            net.minecraft.world.WorldServer world = (net.minecraft.world.WorldServer) player.worldObj;
+            Forge1710TestNodes.ensureTypes();
+            int px = net.minecraft.util.MathHelper.floor_double(player.posX);
+            int py = net.minecraft.util.MathHelper.floor_double(player.posY);
+            int pz = net.minecraft.util.MathHelper.floor_double(player.posZ);
+            int ax = px + 1;
+            int ay = py - 1;
+            int az = pz;
+            int bx = px + 3;
+            int by = py - 1;
+            int bz = pz;
+            world.setBlock(ax, ay, az, net.minecraft.init.Blocks.stone);
+            world.setBlock(bx, by, bz, net.minecraft.init.Blocks.stone);
+            NodePos a = Forge1710Server.posOf(world, ax, ay, az);
+            NodePos b = Forge1710Server.posOf(world, bx, by, bz);
+            if (!topology.isRegistered(a)) {
+                topology.register(a, Forge1710Api.nodeTypes().require(Forge1710TestNodes.SOURCE), null);
+            }
+            if (!topology.isRegistered(b)) {
+                topology.register(b, Forge1710Api.nodeTypes().require(Forge1710TestNodes.SINK), null);
+            }
+            player.inventory.setInventorySlotContents(player.inventory.currentItem,
                     new ItemStack(com.bandybus.topolib.adapter.forge.v1_7_10.item.Forge1710Items.LINKER));
-            sender.addChatMessage(new ChatComponentText("[topolib] 已给予链接器"));
+            com.bandybus.topolib.adapter.forge.v1_7_10.net.Forge1710Network.sendLinkTest(
+                    player, ax, ay, az, bx, by, bz);
+            sender.addChatMessage(new ChatComponentText("[topolib] linkertest a=" + a + " b=" + b));
+            System.out.println("[SELFTEST1710] linkertest a=" + a + " b=" + b);
             return;
         }
         if (args.length > 0 && "test".equals(args[0])) {

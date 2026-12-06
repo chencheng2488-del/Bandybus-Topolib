@@ -12,8 +12,30 @@ public final class Forge1710ClientTest {
 
     private static final org.apache.logging.log4j.Logger LOGGER =
             org.apache.logging.log4j.LogManager.getLogger("TopolibGui1710");
+    private static volatile boolean linkPosReady;
+    private static volatile int linkAx;
+    private static volatile int linkAy;
+    private static volatile int linkAz;
+    private static volatile int linkBx;
+    private static volatile int linkBy;
+    private static volatile int linkBz;
+
+    /** 由服务端 linkertest 消息写入，避免两端玩家坐标取整不一致。 */
+    public static void setLinkPositions(int ax, int ay, int az, int bx, int by, int bz) {
+        linkAx = ax; linkAy = ay; linkAz = az;
+        linkBx = bx; linkBy = by; linkBz = bz;
+        linkPosReady = true;
+        LOGGER.warn("link_positions {} {} {} / {} {} {}", ax, ay, az, bx, by, bz);
+    }
 
     private Forge1710ClientTest() {
+    }
+
+    private static void click(Minecraft minecraft, int x, int y, int z) {
+        LOGGER.warn("click {} {} {}", x, y, z);
+        minecraft.playerController.onPlayerRightClick(minecraft.thePlayer, minecraft.theWorld,
+                minecraft.thePlayer.getHeldItem(), x, y, z, 1,
+                net.minecraft.util.Vec3.createVectorHelper(x + 0.5D, y + 1.0D, z + 0.5D));
     }
 
     private static boolean enabled() {
@@ -67,6 +89,43 @@ public final class Forge1710ClientTest {
                         LOGGER.error("screenshot_failed", throwable);
                     }
                     LOGGER.warn("screenshot_saved");
+                });
+                minecraft.addScheduledTask(() -> {
+                    if (minecraft.thePlayer != null) {
+                        minecraft.thePlayer.sendChatMessage("/topolib linkertest");
+                        LOGGER.warn("linkertest_sent");
+                    }
+                });
+                Thread.sleep(3000L);
+                minecraft.addScheduledTask(() -> {
+                    if (minecraft.thePlayer != null) {
+                        int px = linkPosReady ? linkAx : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posX) + 1;
+                        int py = linkPosReady ? linkAy : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posY) - 1;
+                        int pz = linkPosReady ? linkAz : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posZ);
+                        click(minecraft, px, py, pz);
+                        LOGGER.warn("linker_click_a");
+                    }
+                });
+                Thread.sleep(600L);
+                minecraft.addScheduledTask(() -> {
+                    if (minecraft.thePlayer != null) {
+                        int px = linkPosReady ? linkBx : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posX) + 3;
+                        int py = linkPosReady ? linkBy : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posY) - 1;
+                        int pz = linkPosReady ? linkBz : net.minecraft.util.MathHelper.floor_double(minecraft.thePlayer.posZ);
+                        click(minecraft, px, py, pz);
+                        LOGGER.warn("linker_click_b");
+                    }
+                });
+                Thread.sleep(1500L);
+                minecraft.addScheduledTask(() -> {
+                    try {
+                        Framebuffer buffer = minecraft.getFramebuffer();
+                        ScreenShotHelper.saveScreenshot(minecraft.mcDataDir,
+                                minecraft.displayWidth, minecraft.displayHeight, buffer);
+                    } catch (Throwable throwable) {
+                        LOGGER.error("screenshot_failed", throwable);
+                    }
+                    LOGGER.warn("linker_chat_screenshot_saved");
                     minecraft.shutdown();
                 });
             } catch (Throwable throwable) {

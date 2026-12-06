@@ -2,7 +2,7 @@ plugins {
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
 }
 
-version = '1.0.0-rc.1'
+version = '1.0.0-rc.2'
 group = 'com.bandybus.topolib'
 base { archivesName = 'BandyBus_Topolib_1.7.10-Forge' }
 

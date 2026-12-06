@@ -79,8 +79,29 @@ public final class TopolibClientAutoTest119 {
             Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
                     message -> LOGGER.warn("chat_screenshot: {}", message.getString()));
             LOGGER.warn("chat_screenshot_saved");
-        } else if (sinceClick == 120) {
+        } else if (sinceClick == 100) {
+            minecraft.player.commandUnsigned("topolib linkertest");
+            LOGGER.warn("linkertest_sent");
+        } else if (sinceClick == 130) {
+            click(minecraft, minecraft.player.blockPosition().offset(1, -1, 0));
+            LOGGER.warn("linker_click_a");
+        } else if (sinceClick == 145) {
+            click(minecraft, minecraft.player.blockPosition().offset(3, -1, 0));
+            LOGGER.warn("linker_click_b");
+        } else if (sinceClick == 180) {
+            Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget(),
+                    message -> LOGGER.warn("linker_chat_screenshot: {}", message.getString()));
+            LOGGER.warn("linker_chat_screenshot_saved");
+        } else if (sinceClick == 200) {
             minecraft.stop();
         }
+    }
+
+    private static void click(Minecraft minecraft, net.minecraft.core.BlockPos pos) {
+        minecraft.gameMode.useItemOn(minecraft.player,
+                net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0.0D, 0.5D, 0.0D),
+                        net.minecraft.core.Direction.UP, pos, false));
     }
 }

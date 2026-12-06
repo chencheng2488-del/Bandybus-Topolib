@@ -94,6 +94,7 @@ public final class LinkerItem extends Item {
         }
 
         ConnectResult result = topology.connect(first, pos);
+        System.out.println("[SELFTEST1182] linker " + first + " -> " + pos + " result=" + result.name());
         if (result.isSuccess()) {
             message(player, new TranslatableComponent("topolib.linker.connected",
                     describe(first), describe(pos)));

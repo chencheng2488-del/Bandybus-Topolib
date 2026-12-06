@@ -19,8 +19,8 @@ import java.util.Map;
 /** 1.7.10 虚拟节点自测载体。 */
 public final class Forge1710TestNodes {
 
-    private static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
-    private static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
+    public static final TypeId SOURCE = TypeId.of("bandybus_topolib_test", "source");
+    public static final TypeId SINK = TypeId.of("bandybus_topolib_test", "sink");
     private static final TypeId DISCOVERY = TypeId.of("bandybus_topolib_test", "discovery");
     private static final ResourceKey KEY = ResourceKey.of("bandybus_topolib_test", "unit");
     private static final Map<String, TestStorage> STORAGES = new HashMap<String, TestStorage>();

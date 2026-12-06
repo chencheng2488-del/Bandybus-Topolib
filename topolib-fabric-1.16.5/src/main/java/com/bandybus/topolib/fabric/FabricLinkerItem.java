@@ -68,6 +68,7 @@ public final class FabricLinkerItem extends Item {
             return ActionResult.SUCCESS;
         }
         ConnectResult result = topology.connect(first, pos);
+        System.out.println("[SELFTESTFABRIC] linker " + first + " -> " + pos + " result=" + result.name());
         message(player, result.isSuccess() ? "已连接" : "连接失败：" + result);
         return ActionResult.SUCCESS;
     }

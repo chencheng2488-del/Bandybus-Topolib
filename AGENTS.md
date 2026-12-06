@@ -5,7 +5,7 @@
 ## 0. 当前事实（2026-12-06）
 
 - 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`，分支 `main`。
-- `1.0.0-rc.1` 已发布（22 个 jar，tag `v1.0.0-rc.1`）。
+- `1.0.0-rc.2` 已发布（23 个 jar，tag `v1.0.0-rc.2`；rc.1 为 22 个）。
 - **rc.2 GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成**，
   证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
@@ -61,7 +61,7 @@ Forge 1.6.4-9.11.1.1345 + Java 8 + Gradle 2.14 + 官方 universal
 $env:JAVA_HOME="D:\Java\jdk8u504-b01"
 D:\GradleHome\wrapper\dists\gradle-2.14-bin\...\gradle-2.14\bin\gradle.bat --no-daemon build
 # 必须重混淆后才能进游戏，否则命令注册 AbstractMethodError：
-java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar ^
+java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.2.jar ^
   -o ...-reobf.jar -m mcp-combined.srg -r
 ```
 
@@ -148,13 +148,10 @@ server: [SELFTEST1211] linker ... -> OK
 ## 7. 当前阻塞 / 下一步
 
 ```text
-1. rc.2 发布工程：版本号统一、缺失 CI job、全矩阵构建 + SHA、Release Notes、
-   tag v1.0.0-rc.2 与 GitHub Release
-2. 1.21.1 Gradle runServer/runClient 的 mod 加载问题（已用独立服务端 + 本地客户端绕过）
-3. 链接器真实鼠标补充验收（1.7.10 / Forge 1.18.2、1.19.2 / Fabric 1.18.2、1.19.2）
-4. 1.0.0 正式版打包与发布
+1. 1.21.1 Gradle runServer/runClient 的 mod 加载问题（已用独立服务端 + 本地客户端绕过）
+2. 1.0.0 正式版打包与发布
 ```
 
 ## 8. 一句话
 
-**rc.2 功能线全部闭环（含 1.6.4 过滤器界面）；下一步是发布工程与补充验收。**
+**rc.2 已发布（23 个适配器，含 1.6.4）；下一步是 1.0.0 正式版。**

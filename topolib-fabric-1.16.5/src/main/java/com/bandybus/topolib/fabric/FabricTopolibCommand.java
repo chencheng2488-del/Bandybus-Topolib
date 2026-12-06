@@ -23,10 +23,58 @@ public final class FabricTopolibCommand {
                 .executes(context -> status(context.getSource()))
                 .then(CommandManager.literal("test")
                         .executes(context -> test(context.getSource())))
+                .then(CommandManager.literal("linkertest")
+                        .executes(context -> linkertest(context.getSource())))
                 .then(CommandManager.literal("stackmode")
                         .then(CommandManager.literal("source").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SOURCE)))
                         .then(CommandManager.literal("sink").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.SINK)))
                         .then(CommandManager.literal("both").executes(context -> stackmode(context.getSource(), com.bandybus.topolib.api.StackDirection.BOTH)))));
+    }
+
+    private static int linkertest(ServerCommandSource source) {
+        try {
+            return linkertest0(source);
+        } catch (Throwable throwable) {
+            TopolibFabricMod.LOGGER.error("linkertest command failed", throwable);
+            source.sendError(new LiteralText("linkertest failed: " + throwable));
+            return 0;
+        }
+    }
+
+    private static int linkertest0(ServerCommandSource source) throws CommandSyntaxException {
+        ServerPlayerEntity player = source.getPlayer();
+        TypeId sourceId = TypeId.of("bandybus_topolib_test", "source");
+        TypeId sinkId = TypeId.of("bandybus_topolib_test", "sink");
+        if (TopolibFabricApi.nodeTypes().get(sourceId) == null) {
+            TopolibFabricApi.registerNodeType(NodeType.builder(sourceId, LocalizedText.literal("linker source"))
+                    .roles(NodeRole.OFFER)
+                    .linkRule(com.bandybus.topolib.api.LinkRule.outbound(sinkId))
+                    .build());
+        }
+        if (TopolibFabricApi.nodeTypes().get(sinkId) == null) {
+            TopolibFabricApi.registerNodeType(NodeType.builder(sinkId, LocalizedText.literal("linker sink"))
+                    .roles(NodeRole.ACCEPT)
+                    .linkRule(com.bandybus.topolib.api.LinkRule.inbound(sourceId))
+                    .build());
+        }
+        BlockPos a = player.getBlockPos().add(1, -1, 0);
+        BlockPos b = player.getBlockPos().add(3, -1, 0);
+        player.getServerWorld().setBlockState(a, net.minecraft.block.Blocks.STONE.getDefaultState());
+        player.getServerWorld().setBlockState(b, net.minecraft.block.Blocks.STONE.getDefaultState());
+        com.bandybus.topolib.api.NodePos pa = TopolibFabricServer.posOf(player.getServerWorld(), a);
+        com.bandybus.topolib.api.NodePos pb = TopolibFabricServer.posOf(player.getServerWorld(), b);
+        com.bandybus.topolib.core.Topology topology = TopolibFabricServer.topology(player.getServer());
+        if (!topology.isRegistered(pa)) {
+            topology.register(pa, TopolibFabricApi.nodeTypes().require(sourceId), null);
+        }
+        if (!topology.isRegistered(pb)) {
+            topology.register(pb, TopolibFabricApi.nodeTypes().require(sinkId), null);
+        }
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND,
+                new net.minecraft.item.ItemStack(FabricItems.LINKER));
+        source.sendFeedback(new LiteralText("linkertest a=" + pa + " b=" + pb), false);
+        System.out.println("[SELFTESTFABRIC] linkertest a=" + pa + " b=" + pb);
+        return 1;
     }
 
     private static int test(ServerCommandSource source) {
