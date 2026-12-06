@@ -10,8 +10,8 @@
   证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
   真实客户端回包 + 截图）。
-- **Forge 1.6.4 已完成工具链、服务端、命令/存档/发现、客户端 GUI/网络、链接器**
-  （真实客户端回包 + 截图）；只剩**过滤器界面 UI** 未接。
+- **Forge 1.6.4 功能线已完成**：工具链、服务端、命令/存档/发现、客户端
+  GUI/网络、链接器、过滤器界面（真实客户端回包 + 截图）。
 - 不要提交/上传：
   - `docs/MOD_INTRO_zh_CN.md`
   - `docs/MOD_INTRO_en.md`
@@ -32,16 +32,9 @@
 ### 完整线（构建 + 服务端自测 + 真实客户端/网络）
 
 ```text
-Forge:    1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
+Forge:    1.6.4 / 1.7.10 / 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
 Fabric:   1.16.5 / 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1
 NeoForge: 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 / 26.2 / 26.3
-```
-
-### 基本完成
-
-```text
-Forge 1.6.4  工具链/服务端/命令/存档/发现/GUI/网络/链接器已完成；
-             过滤器界面 UI 未接（见 §3）
 ```
 
 ### 证据入口
@@ -49,11 +42,11 @@ Forge 1.6.4  工具链/服务端/命令/存档/发现/GUI/网络/链接器已完
 - GUI/Stack：`RC2_EVIDENCE.md`、`SELFTEST.md`
 - 持久化：`RC2_PERSISTENCE.md`
 - 1.6.4：`SELFTEST.md` 的「1.6.4 Forge」小节、
-  `docs/gui-1.6.4-forge.png`、`docs/gui-linker-1.6.4-forge.png`
+  `docs/gui-1.6.4-forge.png`、`docs/gui-linker-1.6.4-forge.png`、`docs/gui-filter-1.6.4-forge.png`
 - 1.21.1：`SELFTEST.md` 的「1.21.1 Forge」小节、
   `docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`
 
-## 3. Forge 1.6.4：GUI/网络/链接器已完成，过滤器 UI 未接
+## 3. Forge 1.6.4：功能线已完成
 
 工具链：
 
@@ -103,7 +96,8 @@ java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0-
 - 1.6.4 的截图必须在客户端 tick 线程（`ITickHandler`）里调 `ScreenShotHelper`，
   普通线程会抛 `No OpenGL context found`。
 
-剩余：过滤器界面 UI（状态 + 8 字段过滤 + 应用），网络/命令/存档已有基础可复用。
+过滤器界面也已接通：`filtertest` 登记节点并开界面，客户端 8 字段 + 应用，服务端
+`filter_set ... allowTypes=[sink]`（截图 `docs/gui-filter-1.6.4-forge.png`）。
 
 ## 4. Forge 1.21.1：完整线已完成
 
@@ -154,11 +148,13 @@ server: [SELFTEST1211] linker ... -> OK
 ## 7. 当前阻塞 / 下一步
 
 ```text
-1. 1.6.4 过滤器界面 UI（唯一剩余功能项）
+1. rc.2 发布工程：版本号统一、缺失 CI job、全矩阵构建 + SHA、Release Notes、
+   tag v1.0.0-rc.2 与 GitHub Release
 2. 1.21.1 Gradle runServer/runClient 的 mod 加载问题（已用独立服务端 + 本地客户端绕过）
-3. 1.0.0 正式版打包与发布（等 1.6.4 过滤器 UI 收尾后决定是否纳入）
+3. 链接器真实鼠标补充验收（1.7.10 / Forge 1.18.2、1.19.2 / Fabric 1.18.2、1.19.2）
+4. 1.0.0 正式版打包与发布
 ```
 
 ## 8. 一句话
 
-**rc.2 的 GUI/持久化已闭环；1.21.1 完整；1.6.4 只剩过滤器界面。**
+**rc.2 功能线全部闭环（含 1.6.4 过滤器界面）；下一步是发布工程与补充验收。**

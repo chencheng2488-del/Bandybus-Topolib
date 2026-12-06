@@ -1255,7 +1255,21 @@ server: [SELFTEST164] linker minecraft:dim_0@25,71,286 -> minecraft:dim_0@27,71,
 
 ![Forge 1.6.4 链接器连接](docs/gui-linker-1.6.4-forge.png)
 
-边界：链接器已通过客户端右键路径验收；过滤器界面仍未接。
+过滤器界面（同一真实客户端，2026-12-06）：
+
+```text
+client: filter_sent allowTypes=bandybus_topolib_test:sink
+client: filter_click_sent
+server: [SELFTEST164] filter_set minecraft:dim_0@24,72,286 allowTypes=[bandybus_topolib_test:sink] denyTypes=[]
+```
+
+`/topolib filtertest` 在玩家位置登记节点并打开界面；客户端设置「允许类型」并点击
+「应用」，走 `mouseClicked -> GuiButton -> actionPerformed -> SetFilter` 真实路径，
+服务端 `setNodeFilter` 后回推状态。界面显示类型/网络/缓冲/连接与 8 个过滤字段。
+
+![Forge 1.6.4 过滤器界面](docs/gui-filter-1.6.4-forge.png)
+
+边界：GUI/网络/链接器/过滤器均已通过真实客户端验收。
 
 ## rc.2 总体验收（2026-12-06）
 

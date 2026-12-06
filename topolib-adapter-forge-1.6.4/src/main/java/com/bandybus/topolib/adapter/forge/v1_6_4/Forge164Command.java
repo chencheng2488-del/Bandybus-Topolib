@@ -85,6 +85,27 @@ public final class Forge164Command implements ICommand {
             System.out.println("[SELFTEST164] " + message);
             return;
         }
+        if (args.length > 0 && "filtertest".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof net.minecraft.entity.player.EntityPlayerMP)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("filtertest 只能由玩家执行"));
+                return;
+            }
+            net.minecraft.entity.player.EntityPlayerMP player =
+                    (net.minecraft.entity.player.EntityPlayerMP) sender;
+            net.minecraft.util.ChunkCoordinates at = player.getPlayerCoordinates();
+            com.bandybus.topolib.api.NodePos pos = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"),
+                    at.posX, at.posY, at.posZ);
+            if (!Forge164Runtime.topology().isRegistered(pos)) {
+                Forge164Runtime.topology().register(pos, Forge164Core.sourceType(), null);
+            }
+            com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.openGui(
+                    player, at.posX, at.posY, at.posZ);
+            String message = "[topolib] filtertest pos=" + pos;
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] " + message);
+            return;
+        }
         if (args.length > 0 && "scan".equalsIgnoreCase(args[0])) {
             Forge164Runtime.bind(sender.getEntityWorld());
             net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();

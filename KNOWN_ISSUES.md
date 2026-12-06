@@ -11,7 +11,7 @@ NeoForge 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2 
 ```
 
 1.6.4 在 rc.1 **SKIPPED**；rc.2 已补工具链/服务端/命令/存档/发现和客户端
-GUI/网络/链接器（真实客户端），仅过滤器 UI 未接。
+GUI/网络/链接器/过滤器界面（真实客户端），功能线完成。
 
 ## 已完成验收
 
@@ -27,7 +27,7 @@ GUI/网络/链接器（真实客户端），仅过滤器 UI 未接。
   见 `RC2_EVIDENCE.md`）。
 - rc.1 没有 22 个版本逐版本“保存 -> 重启 -> 回读 -> 方向/过滤保持”验收
   （rc.2 已补持久化 22/22，见 `RC2_PERSISTENCE.md`）。
-- 1.6.4 已解决 `AbstractMethodError`（发布 jar 必须 SpecialSource reobf）；剩余过滤器界面 UI 未接。
+- 1.6.4 已解决 `AbstractMethodError`（发布 jar 必须 SpecialSource reobf）；GUI/网络/链接器/过滤器界面均已通过真实客户端。
 - Forge 1.21.1 标准流体 N/A：没有 `IFluidHandler`/`FluidStack`/`FluidTank` API。
 - Fabric 1.16.5 标准流体 N/A：`fabric-api 0.42.0+1.16` 无 Transfer API。
 - 1.7.10 的物品/流体方块发现已接入，但组合容器的 GUI/持久化未单独逐项验收。

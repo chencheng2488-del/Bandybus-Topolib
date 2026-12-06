@@ -10,7 +10,7 @@
   - Fabric 1.16.5 / 1.18.2 / 1.19.2
 - 证据在 `RC2_EVIDENCE.md`。
 - rc.2 持久化：**22/22 已完成**（真实停服重启，见 `RC2_PERSISTENCE.md`）。
-- 1.6.4：客户端 GUI/网络/链接器已完成（真实客户端）；过滤器 UI 未接。
+- 1.6.4：客户端 GUI/网络/链接器/过滤器界面均已完成（真实客户端）。
 - 1.0.0 正式版：未开始。
 
 ## 仓库
@@ -196,7 +196,7 @@ player.connection.send(new ServerboundChatCommandPacket(buf));
 rc.2 的 GUI（16/16）与持久化（22/22）都已完成；Forge 1.21.1 完整线已完成；
 Forge 1.6.4 的 GUI/网络/链接器已完成。后续：
 
-- Forge 1.6.4 过滤器界面 UI（唯一剩余功能项）；
+- rc.2 发布工程（版本号/CI/全矩阵构建/SHA/Release Notes/tag）；
 - 1.0.0 正式版打包与发布。
 
 ## 注意

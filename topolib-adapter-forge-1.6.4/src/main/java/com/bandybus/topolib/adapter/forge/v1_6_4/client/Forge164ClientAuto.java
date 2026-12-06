@@ -97,11 +97,18 @@ public final class Forge164ClientAuto {
                     if (minecraft.thePlayer == null) {
                         System.out.println("[SELFTEST164] client_no_player");
                     } else {
-                        minecraft.thePlayer.sendChatMessage("/topolib gui");
+                        minecraft.thePlayer.sendChatMessage("/topolib filtertest");
                         Thread.sleep(3000L);
                         System.out.println("[SELFTEST164] client_screen="
                                 + (minecraft.currentScreen == null
                                 ? "null" : minecraft.currentScreen.getClass().getSimpleName()));
+                        if (minecraft.currentScreen instanceof GuiTopolib164) {
+                            GuiTopolib164 gui = (GuiTopolib164) minecraft.currentScreen;
+                            gui.setFilterValue(0, "bandybus_topolib_test:sink");
+                            gui.clickApply();
+                            Thread.sleep(1000L);
+                            System.out.println("[SELFTEST164] filter_click_sent");
+                        }
                         Forge164Network.ping(0, 64, 0);
                         Thread.sleep(1000L);
                         requested = true;
