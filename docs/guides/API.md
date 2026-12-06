@@ -1,7 +1,7 @@
 # Topolib 公共 API 清单
 
 > 状态：1.0.0-rc.1 · **公共 API 冻结（2026-12-05）**
-> 本文回答“哪些能依赖、哪些会变、冻结后怎么改”。使用教程见 [USAGE.md](USAGE.md)，事件见 [EVENTS.md](EVENTS.md)，性能见 [BENCHMARKS.md](BENCHMARKS.md)。
+> 本文回答“哪些能依赖、哪些会变、冻结后怎么改”。使用教程见 [USAGE.md](./USAGE.md)，事件见 [EVENTS.md](./EVENTS.md)，性能见 [BENCHMARKS.md](./BENCHMARKS.md)。
 
 ---
 

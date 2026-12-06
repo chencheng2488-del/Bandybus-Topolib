@@ -1,8 +1,8 @@
 # Topolib 使用指南（消费者模组开发者）
 
 > 适用：Minecraft **1.20.1 + Forge 47.x**，Topolib `0.2.0-beta.1`。
-> 多版本、NeoForge、Fabric 的接入方式见 [ADAPTERS.md](ADAPTERS.md) 与 [PORTING.md](PORTING.md)。
-> 设计与算法选型见 [DESIGN.md](DESIGN.md)。
+> 多版本、NeoForge、Fabric 的接入方式见 [ADAPTERS.md](./ADAPTERS.md) 与 [PORTING.md](./PORTING.md)。
+> 设计与算法选型见 [DESIGN.md](./DESIGN.md)。
 
 ---
 
@@ -117,7 +117,7 @@ implementation files('libs/BandyBus_Topolib_1.20.1-Forge-0.2.0-beta.1.jar')
 ```
 
 玩家侧需要安装对应 `BandyBus_Topolib_<MC>-<Loader>-<Version>.jar`。
-1.12.2 与 1.21.1 的产物/分发状态见 [ADAPTERS.md](ADAPTERS.md)。
+1.12.2 与 1.21.1 的产物/分发状态见 [ADAPTERS.md](./ADAPTERS.md)。
 
 ---
 
@@ -477,10 +477,10 @@ NodeRegistration.of(...).screen(spec).register();
 | `FILTER` / `CONTROLLER` / `VOID` 预制规则 | 未实现 |
 | `latencyTicks` / `priority` / `tier` | 字段在，未参与结算 |
 | `PACKET` 传输模式 | 未实现 |
-| 事件 API（节点增删/连接/网络/结算） | ✅ 已实现，见 [EVENTS.md](EVENTS.md) |
+| 事件 API（节点增删/连接/网络/结算） | ✅ 已实现，见 [EVENTS.md](./EVENTS.md) |
 | 多资源网络（一网多资源） | 未实现（一网一资源） |
 | Maven 发布 / jarJar / 多加载器 | 1.20.1 走 JitPack；1.12.2 走 Release 附件；1.21.1 已随 v0.2.0-beta.1 发布 |
-| 图 GUI / 性能基准 | 图 GUI 未做；基准见 [BENCHMARKS.md](BENCHMARKS.md) |
+| 图 GUI / 性能基准 | 图 GUI 未做；基准见 [BENCHMARKS.md](./BENCHMARKS.md) |
 
 ---
 
@@ -522,4 +522,4 @@ topolib-forge-1.20.1   Java 17：Forge 注册、链接器、界面、网络、�
 
 ## 15. 许可
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](../../LICENSE)

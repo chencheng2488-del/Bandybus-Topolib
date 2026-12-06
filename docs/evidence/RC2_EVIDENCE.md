@@ -1,7 +1,7 @@
 # rc.2 验收证据
 
 - GUI / Stack 方向：16/16，逐版本日志与截图见下方。
-- 持久化（真实停服重启）：22/22，见 `RC2_PERSISTENCE.md`。
+- 持久化（真实停服重启）：22/22，见 `./RC2_PERSISTENCE.md`。
 
 ## NeoForge 1.20.1（Forge-compatible 1.20.1 测试模块）
 

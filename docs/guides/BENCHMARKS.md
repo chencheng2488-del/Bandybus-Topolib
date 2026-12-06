@@ -6,7 +6,7 @@
 > 复现：`./gradlew :topolib-core:benchmark --offline`
 
 历史基线（拆分前）已归档到
-[docs/archive/BENCHMARKS-2026-11-29.md](docs/archive/BENCHMARKS-2026-11-29.md)，
+[docs/archive/BENCHMARKS-2026-11-29.md](../archive/BENCHMARKS-2026-11-29.md)，
 用于对照，不代表当前实现。
 
 ## 1. 场景

@@ -1,7 +1,7 @@
 # Topolib 1.0.0
 
 > 正式版（stable）。23 个适配器，覆盖 Forge 1.6.4 ~ 1.21.1、Fabric 1.16.5 ~ 1.21.1、
-> NeoForge 1.20.1 ~ 26.3。证据见 `SELFTEST.md`、`VERSION_MATRIX.md`、`RC2_*.md`。
+> NeoForge 1.20.1 ~ 26.3。证据见 `../status/SELFTEST.md`、`../status/VERSION_MATRIX.md`、`RC2_*.md`。
 
 ## 本版重点
 

@@ -3,7 +3,7 @@
 > 更新：2026-12-06 · 正式版 `1.0.0`（已发布，23 个适配器 jar）
 >
 > rc.2（2026-12-06）：GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成，
-> 见 `RC2_EVIDENCE.md` / `RC2_PERSISTENCE.md`。Forge 1.21.1 已补齐完整 GUI/网络/
+> 见 `../evidence/RC2_EVIDENCE.md` / `../evidence/RC2_PERSISTENCE.md`。Forge 1.21.1 已补齐完整 GUI/网络/
 > Stack/过滤/链接器；Forge 1.6.4 已接通客户端 GUI/网络/链接器，仅剩过滤器 UI。
 >
 > 这份表回答两件事：**当前承诺支持什么**，以及**还计划补什么**。
@@ -109,6 +109,6 @@
 - 新增版本时必须先有：构建、服务端自测、真实客户端/网络验证（如果该版本有 GUI/网络）；否则最多标 🟡。
 - 公开 API 冻结在 0.2.0 系列；新增适配器不改变核心 API。
 > rc.1 采用分阶段验收：22 个版本构建/selftest，4 个代表 GUI，核心/1.20.1 持久化；
-> rc.2 已补 GUI 16/16 与持久化 22/22（真实停服重启），见 `RC2_EVIDENCE.md`、
-> `RC2_PERSISTENCE.md`。
+> rc.2 已补 GUI 16/16 与持久化 22/22（真实停服重启），见 `../evidence/RC2_EVIDENCE.md`、
+> `../evidence/RC2_PERSISTENCE.md`。
 

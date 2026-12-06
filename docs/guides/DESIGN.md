@@ -2,7 +2,7 @@
 
 > 版本：v2.1 · 2026-11-27
 > 状态：**历史设计基线**；当前实现、版本矩阵与移植规则以 README / API / ADAPTERS / PORTING 为准。
-> 替代：[BandyBus-Topolib方案.md](../../../docs/libs/topolib/design/BandyBus-Topolib方案.md)（v1，保留作对照）
+> 旧版方案（v1）已不在此仓库内；当前设计以本文为准。
 > 位置说明：本文档随工程走，位于库自己的仓库根目录。工作区文档树里仍保留 v1。
 > 首批消费者：Infinity What: Ars Nouveau Additions（1.20.1 Forge，未发布）、Infinity What: Botania Additions（1.20.1 Forge，已发布 6 个版本）
 

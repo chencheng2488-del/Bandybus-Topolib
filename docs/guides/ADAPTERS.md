@@ -1,7 +1,7 @@
 # Topolib 多版本适配器架构
 
 > 目标：一套版本无关的核心，按 **Minecraft 版本 × 加载器** 产出多个适配器 Jar。
-> rc.2 已完成 GUI/Stack 方向 16/16 与持久化 22/22；Forge 1.21.1 完整线、Forge 1.6.4 GUI/网络/链接器已完成。详细证据见 `VERSION_MATRIX.md`、`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
+> rc.2 已完成 GUI/Stack 方向 16/16 与持久化 22/22；Forge 1.21.1 完整线、Forge 1.6.4 GUI/网络/链接器已完成。详细证据见 `../status/VERSION_MATRIX.md`、`../evidence/RC2_EVIDENCE.md`、`../evidence/RC2_PERSISTENCE.md`。
 > 公共 API 已冻结在 `v0.2.0-beta.0`；新增版本只能做适配器，不改稳定 API。
 
 ---

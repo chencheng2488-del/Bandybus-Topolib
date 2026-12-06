@@ -19,14 +19,14 @@ GUI/网络/链接器/过滤器界面（真实客户端），功能线完成。
 - 阶段 2 selftest：21 个版本严格 `failures=0`；1.21.1 物品/容器真实通过、流体 N/A；1.7.10 栈视图与方块栈发现通过。
 - GUI 代表版本：Forge 1.20.1、Fabric 1.20.1、Fabric 1.21.1、NeoForge 1.21.1 完成真实点击 -> 命令 -> 回包 -> 截图。
 - 持久化：rc.1 只做了核心/1.20.1 代表自测（保存与回读）；rc.2 已补 22/22
-  真实停服重启验收，见 `RC2_PERSISTENCE.md`。
+  真实停服重启验收，见 `../../evidence/RC2_PERSISTENCE.md`。
 
 ## 已知缺口
 
 - 18 个版本只有服务端验收，没有逐版本 GUI 点击整链（rc.2 已补 GUI 16/16，
-  见 `RC2_EVIDENCE.md`）。
+  见 `../../evidence/RC2_EVIDENCE.md`）。
 - rc.1 没有 22 个版本逐版本“保存 -> 重启 -> 回读 -> 方向/过滤保持”验收
-  （rc.2 已补持久化 22/22，见 `RC2_PERSISTENCE.md`）。
+  （rc.2 已补持久化 22/22，见 `../../evidence/RC2_PERSISTENCE.md`）。
 - 1.6.4 已解决 `AbstractMethodError`（发布 jar 必须 SpecialSource reobf）；GUI/网络/链接器/过滤器界面均已通过真实客户端。
 - Forge 1.21.1 标准流体 N/A：没有 `IFluidHandler`/`FluidStack`/`FluidTank` API。
 - Fabric 1.16.5 标准流体 N/A：`fabric-api 0.42.0+1.16` 无 Transfer API。
@@ -39,6 +39,6 @@ rc.1 是分阶段发布：
 - 构建与 selftest 覆盖 22 个适配器；
 - GUI 以 4 个代表版本验收；
 - 持久化以核心/1.20.1 代表验收；rc.2 已补 22/22 真实重启，见
-  `RC2_PERSISTENCE.md`。
+  `../../evidence/RC2_PERSISTENCE.md`。
 - rc.2 已补 GUI 16/16 与持久化 22/22；1.21.1 完整线、1.6.4 除过滤器 UI 外
   均已通过真实客户端验收。

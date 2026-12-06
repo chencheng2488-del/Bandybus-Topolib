@@ -5,7 +5,7 @@
 > 已发布：Forge 1.12.2 / 1.16.5 / 1.18.2 / 1.19.2 / 1.20.1、Fabric 1.20.1 / 1.21.1、
 > NeoForge 1.21.1（0.2.0-beta.3）。
 > 本文回答：新增一个 `MC 版本 × 加载器` 时，建什么模块、改什么、怎么验收、怎么发布。
-> 公共契约见 [API.md](API.md)，当前进度见 [ADAPTERS.md](ADAPTERS.md)，自测见 [SELFTEST.md](SELFTEST.md)。
+> 公共契约见 [API.md](./API.md)，当前进度见 [ADAPTERS.md](./ADAPTERS.md)，自测见 [SELFTEST.md](../status/SELFTEST.md)。
 
 ---
 
@@ -80,7 +80,7 @@ Forge 和 Fabric 只各自提供加载器层。
 例如 1.16.5 的 Forge MCP 与 Fabric Yarn 不同。优先方案：
 
 1. 先尝试把该版本统一到 Mojmap；
-2. 做不到时，才建立两套实现，并在 `ADAPTERS.md` 写明原因。
+2. 做不到时，才建立两套实现，并在 `./ADAPTERS.md` 写明原因。
 
 ### 规则 3：不要把版本判断塞进 core
 
@@ -269,7 +269,7 @@ GitHub hosted runner 上 Forge 1.12.2 的 `runServer` 会撞到 Forge 自身 FML
 1. 先确认是否发生在 mod 代码之前；
 2. 把构建和运行拆开；
 3. required CI 只保留可复现步骤；
-4. 真实运行验收写到 `SELFTEST.md`。
+4. 真实运行验收写到 `../status/SELFTEST.md`。
 
 ---
 

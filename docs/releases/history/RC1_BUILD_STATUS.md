@@ -5,7 +5,7 @@
 日期：2026-12-05  
 状态：23 个适配器全部构建成功。
 
-完整 jar 与 SHA256 见 [`rc1_jars.json`](rc1_jars.json)。1.7.10 同时产出 `-dev.jar`，发布时只用非 `-dev` 包。
+完整 jar 与 SHA256 见 [`rc1_jars.json`](../../../rc1_jars.json)。1.7.10 同时产出 `-dev.jar`，发布时只用非 `-dev` 包。
 
 ## Forge
 

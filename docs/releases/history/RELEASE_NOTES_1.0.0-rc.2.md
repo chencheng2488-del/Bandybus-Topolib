@@ -1,14 +1,14 @@
 # Topolib 1.0.0-rc.2
 
 > 状态：预发布（pre-release）。rc.1 已发布，rc.2 为 GUI/持久化验收与 1.6.4/1.21.1 收尾版本。
-> 证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`、`SELFTEST.md`；逐版本缺口见 `VERSION_MATRIX.md`。
+> 证据：`../../evidence/RC2_EVIDENCE.md`、`../../evidence/RC2_PERSISTENCE.md`、`../../status/SELFTEST.md`；逐版本缺口见 `../../status/VERSION_MATRIX.md`。
 
 ## 本版重点
 
 - **GUI/Stack 方向 16/16**：16 个带客户端的版本完成真实客户端点击 -> 命令 ->
-  服务端回包 -> 截图，见 `RC2_EVIDENCE.md`。
+  服务端回包 -> 截图，见 `../../evidence/RC2_EVIDENCE.md`。
 - **持久化 22/22**：22 个 rc.1 适配器完成真实停服重启，启动日志
-  `Topolib loaded N nodes from save`，见 `RC2_PERSISTENCE.md`。
+  `Topolib loaded N nodes from save`，见 `../../evidence/RC2_PERSISTENCE.md`。
 - **Forge 1.6.4 纳入**：工具链、服务端、命令/存档/发现、客户端 GUI/网络/
   链接器/过滤器界面全部完成；发布 jar 为 SpecialSource reobf 版本。
 - **Forge 1.21.1 完整线**：GUI/网络/Stack/方向/8 字段过滤/链接器，真实客户端回包。

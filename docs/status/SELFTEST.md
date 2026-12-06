@@ -6,7 +6,7 @@
 
 > rc.2 持久化验收（2026-12-06）：22 个版本全部做了“自测写节点 -> 停服 ->
 > 重启读档”，启动日志 `Topolib loaded N nodes from save`，N >= 2。
-> 逐版本结果与命令见 `RC2_PERSISTENCE.md`。
+> 逐版本结果与命令见 `../evidence/RC2_PERSISTENCE.md`。
 
 ## 覆盖内容
 
@@ -51,11 +51,11 @@
 
 过滤页（自动打开并截图）：
 
-![Topolib 过滤页](docs/gui-filter.png)
+![Topolib 过滤页](../gui-filter.png)
 
 运行状态页：
 
-![Topolib 状态页](docs/gui-status.png)
+![Topolib 状态页](../gui-status.png)
 
 截图只能证明版面/控件存在；输入、点击、保存后重启仍需玩家验收。
 
@@ -97,7 +97,7 @@ filter_sent
 screenshot_saved
 ```
 
-![Forge 1.7.10 真实客户端过滤回包](docs/gui-filter-1.7.10-forge.png)
+![Forge 1.7.10 真实客户端过滤回包](../gui-filter-1.7.10-forge.png)
 
 产物：
 
@@ -121,7 +121,7 @@ server: [SELFTEST1710] linker minecraft:overworld@-559,97,8 -> minecraft:overwor
 客户端用 `PlayerControllerMP.onPlayerRightClick` 走真实右键路径点击两次；
 不再依赖两端各自对玩家坐标取整。
 
-![Forge 1.7.10 链接器真实鼠标](docs/gui-linker-1.7.10-forge.png)
+![Forge 1.7.10 链接器真实鼠标](../gui-linker-1.7.10-forge.png)
 
 边界：发现自测走的是直接调用 `handlePlace`，不是玩家真实放置事件。
 发现自测走的是直接调用 `handlePlace`，不是玩家真实放置事件。
@@ -182,9 +182,9 @@ rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客�
 客户端 `-Dtopolib.gui1122=true`。真实点击 `Stack: src` 经
 `/topolib stackmode source` 回包并推回 `stackDirection=SOURCE`。
 
-![1.12.2 Forge Stack 方向 GUI](docs/gui-stack-1.12.2-forge.png)
+![1.12.2 Forge Stack 方向 GUI](../gui-stack-1.12.2-forge.png)
 
-![1.12.2 Forge stackmode 聊天回包](docs/chat-stack-1.12.2-forge.png)
+![1.12.2 Forge stackmode 聊天回包](../chat-stack-1.12.2-forge.png)
 
 ## 1.20.1 Fabric 客户端
 
@@ -201,7 +201,7 @@ state=... typeId=bandybus_topolib_test:source, network=3, buffer=0, capacity=100
 screenshot_saved
 `
 
-![1.20.1 Fabric 过滤回包](docs/gui-filter-1.20.1-fabric.png)
+![1.20.1 Fabric 过滤回包](../gui-filter-1.20.1-fabric.png)
 
 ### 坏存档保护
 
@@ -262,7 +262,7 @@ screenshot_saved
 
 GUI 已实际显示 `禁止类型 = bandybus_topolib_test:sink`。
 
-![1.16.5 Forge 过滤回包](docs/gui-filter-1.16.5-forge.png)
+![1.16.5 Forge 过滤回包](../gui-filter-1.16.5-forge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
 
@@ -282,9 +282,9 @@ chat_screenshot_saved
 服务端回包并推回 `stackDirection=SOURCE`。注意 1.16.5 的构建/运行要用 Java 8 且加
 `--offline`（JDK 8 的 Forge maven 证书校验会失败）。
 
-![1.16.5 Forge Stack 方向 GUI](docs/gui-stack-1.16.5-forge.png)
+![1.16.5 Forge Stack 方向 GUI](../gui-stack-1.16.5-forge.png)
 
-![1.16.5 Forge stackmode 聊天回包](docs/chat-stack-1.16.5-forge.png)
+![1.16.5 Forge stackmode 聊天回包](../chat-stack-1.16.5-forge.png)
 
 2026-12-02 `0.2.0-beta.1`（Topology 拆分后）在相同独立服务器上复测：
 
@@ -333,7 +333,7 @@ state=State[... denyTypes=bandybus_topolib_test:sink ...]
 screenshot_saved
 ```
 
-![1.18.2 Forge 过滤回包](docs/gui-filter-1.18.2-forge.png)
+![1.18.2 Forge 过滤回包](../gui-filter-1.18.2-forge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
 
@@ -352,9 +352,9 @@ chat_screenshot_saved
 `Stack: src` 按钮经 `player.chat("/topolib stackmode source")` 走命令，服务端回包并
 主动推回 `stackDirection=SOURCE`。
 
-![1.18.2 Forge Stack 方向 GUI](docs/gui-stack-1.18.2-forge.png)
+![1.18.2 Forge Stack 方向 GUI](../gui-stack-1.18.2-forge.png)
 
-![1.18.2 Forge stackmode 聊天回包](docs/chat-stack-1.18.2-forge.png)
+![1.18.2 Forge stackmode 聊天回包](../chat-stack-1.18.2-forge.png)
 
 链接器真实鼠标（2026-12-06）：
 
@@ -369,7 +369,7 @@ server: [SELFTEST1182] linker minecraft:overworld@-37,63,-54 -> minecraft:overwo
 服务端 `linkertest` 在玩家脚边登记 source/sink 并发链接器；客户端通过
 `MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
 
-![1.18.2 Forge 链接器真实鼠标](docs/gui-linker-1.18.2-forge.png)
+![1.18.2 Forge 链接器真实鼠标](../gui-linker-1.18.2-forge.png)
 
 ## 1.19.2 Forge
 
@@ -400,7 +400,7 @@ state=State[... denyTypes=bandybus_topolib_test:sink ...]
 screenshot_saved
 ```
 
-![1.19.2 Forge 过滤回包](docs/gui-filter-1.19.2-forge.png)
+![1.19.2 Forge 过滤回包](../gui-filter-1.19.2-forge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25565` + 真实客户端）：
 
@@ -419,9 +419,9 @@ chat_screenshot_saved
 `Stack: src` 按钮经手写的 `ServerboundChatCommandPacket` 走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![1.19.2 Forge Stack 方向 GUI](docs/gui-stack-1.19.2-forge.png)
+![1.19.2 Forge Stack 方向 GUI](../gui-stack-1.19.2-forge.png)
 
-![1.19.2 Forge stackmode 聊天回包](docs/chat-stack-1.19.2-forge.png)
+![1.19.2 Forge stackmode 聊天回包](../chat-stack-1.19.2-forge.png)
 
 链接器真实鼠标（2026-12-06）：
 
@@ -436,7 +436,7 @@ server: [SELFTEST1192] linker minecraft:overworld@2,62,38 -> minecraft:overworld
 服务端 `linkertest` 在玩家脚边登记 source/sink 并发链接器；客户端通过
 `MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
 
-![1.19.2 Forge 链接器真实鼠标](docs/gui-linker-1.19.2-forge.png)
+![1.19.2 Forge 链接器真实鼠标](../gui-linker-1.19.2-forge.png)
 
 ## 1.16.5 Fabric
 
@@ -477,7 +477,7 @@ server: [SELFTESTFABRIC] linker minecraft:overworld@49,66,-203 -> minecraft:over
 
 客户端通过 `ClientPlayerInteractionManager.interactBlock` 走真实右键路径点击 A/B。
 
-![1.16.5 Fabric 链接器真实鼠标](docs/gui-linker-1.16.5-fabric.png)
+![1.16.5 Fabric 链接器真实鼠标](../gui-linker-1.16.5-fabric.png)
 
 ## 1.18.2 Fabric
 
@@ -519,7 +519,7 @@ state=State[pos=BlockPos{x=5, y=83, z=-1},
 screenshot_saved
 ```
 
-![1.18.2 Fabric 过滤回包](docs/gui-filter-1.18.2-fabric.png)
+![1.18.2 Fabric 过滤回包](../gui-filter-1.18.2-fabric.png)
 
 链接器真实鼠标（2026-12-06）：
 
@@ -533,7 +533,7 @@ server: [SELFTESTFABRIC] linker minecraft:overworld@10,69,10 -> minecraft:overwo
 
 客户端通过 `MultiPlayerGameMode.useItemOn` 走真实右键路径点击 A/B。
 
-![1.18.2 Fabric 链接器真实鼠标](docs/gui-linker-1.18.2-fabric.png)
+![1.18.2 Fabric 链接器真实鼠标](../gui-linker-1.18.2-fabric.png)
 
 ## 1.19.2 Fabric
 
@@ -588,9 +588,9 @@ server: [SELFTESTFABRIC] linker minecraft:overworld@-5,63,25 -> minecraft:overwo
 
 GUI 已显示节点状态与禁止类型；客户端通过 `MultiPlayerGameMode.useItemOn` 走真实右键路径。
 
-![1.19.2 Fabric 链接器真实鼠标](docs/gui-linker-1.19.2-fabric.png)
+![1.19.2 Fabric 链接器真实鼠标](../gui-linker-1.19.2-fabric.png)
 
-![1.19.2 Fabric 过滤回包](docs/gui-filter-1.19.2-fabric.png)
+![1.19.2 Fabric 过滤回包](../gui-filter-1.19.2-fabric.png)
 
 ## 1.20.1 Fabric
 
@@ -650,7 +650,7 @@ state=... typeId=bandybus_topolib_test:source, network=3, buffer=0, capacity=100
 screenshot_saved
 ```
 
-![1.21.1 Fabric 过滤回包](docs/gui-filter-1.21.1-fabric.png)
+![1.21.1 Fabric 过滤回包](../gui-filter-1.21.1-fabric.png)
 
 ## 1.20.1 NeoForge
 
@@ -719,7 +719,7 @@ screenshot_saved
 
 说明 `/topolib test` 打开界面、`RequestState` 回包、`SetFilter` 写回、`State` 再回包都通了。
 
-![NeoForge 1.20.4 真实客户端过滤回包](docs/gui-filter-1.20.4-neoforge.png)
+![NeoForge 1.20.4 真实客户端过滤回包](../gui-filter-1.20.4-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25566` + 真实客户端）：
 
@@ -738,9 +738,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 1.20.4 Stack 方向 GUI](docs/gui-stack-1.20.4-neoforge.png)
+![NeoForge 1.20.4 Stack 方向 GUI](../gui-stack-1.20.4-neoforge.png)
 
-![NeoForge 1.20.4 stackmode 聊天回包](docs/chat-stack-1.20.4-neoforge.png)
+![NeoForge 1.20.4 stackmode 聊天回包](../chat-stack-1.20.4-neoforge.png)
 
 产物：
 
@@ -790,7 +790,7 @@ screenshot_saved
 快速进入时弹出的讲述者/无障碍引导由客户端自动按“继续”，不再需要手点；
 `onboardAccessibility` 随后被写回 `false`。
 
-![NeoForge 1.20.6 真实客户端过滤回包](docs/gui-filter-1.20.6-neoforge.png)
+![NeoForge 1.20.6 真实客户端过滤回包](../gui-filter-1.20.6-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25567` + 真实客户端）：
 
@@ -809,9 +809,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 1.20.6 Stack 方向 GUI](docs/gui-stack-1.20.6-neoforge.png)
+![NeoForge 1.20.6 Stack 方向 GUI](../gui-stack-1.20.6-neoforge.png)
 
-![NeoForge 1.20.6 stackmode 聊天回包](docs/chat-stack-1.20.6-neoforge.png)
+![NeoForge 1.20.6 stackmode 聊天回包](../chat-stack-1.20.6-neoforge.png)
 
 产物：
 
@@ -857,7 +857,7 @@ state=State[... typeId=bandybus_topolib_test:source, network=5, links=1,
 screenshot_saved
 ```
 
-![NeoForge 1.21.4 真实客户端过滤回包](docs/gui-filter-1.21.4-neoforge.png)
+![NeoForge 1.21.4 真实客户端过滤回包](../gui-filter-1.21.4-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25568` + 真实客户端）：
 
@@ -876,9 +876,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 1.21.4 Stack 方向 GUI](docs/gui-stack-1.21.4-neoforge.png)
+![NeoForge 1.21.4 Stack 方向 GUI](../gui-stack-1.21.4-neoforge.png)
 
-![NeoForge 1.21.4 stackmode 聊天回包](docs/chat-stack-1.21.4-neoforge.png)
+![NeoForge 1.21.4 stackmode 聊天回包](../chat-stack-1.21.4-neoforge.png)
 
 产物：
 
@@ -926,7 +926,7 @@ state=State[... typeId=bandybus_topolib_test:source, network=5, links=1,
 screenshot_saved
 ```
 
-![NeoForge 1.21.8 真实客户端过滤回包](docs/gui-filter-1.21.8-neoforge.png)
+![NeoForge 1.21.8 真实客户端过滤回包](../gui-filter-1.21.8-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25569` + 真实客户端）：
 
@@ -945,9 +945,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 1.21.8 Stack 方向 GUI](docs/gui-stack-1.21.8-neoforge.png)
+![NeoForge 1.21.8 Stack 方向 GUI](../gui-stack-1.21.8-neoforge.png)
 
-![NeoForge 1.21.8 stackmode 聊天回包](docs/chat-stack-1.21.8-neoforge.png)
+![NeoForge 1.21.8 stackmode 聊天回包](../chat-stack-1.21.8-neoforge.png)
 
 产物：
 
@@ -1016,7 +1016,7 @@ state=State[... typeId=bandybus_topolib_test:source, network=7, links=1,
 screenshot_saved
 ```
 
-![NeoForge 1.21.11 真实客户端过滤回包](docs/gui-filter-1.21.11-neoforge.png)
+![NeoForge 1.21.11 真实客户端过滤回包](../gui-filter-1.21.11-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25570` + 真实客户端）：
 
@@ -1035,9 +1035,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 1.21.11 Stack 方向 GUI](docs/gui-stack-1.21.11-neoforge.png)
+![NeoForge 1.21.11 Stack 方向 GUI](../gui-stack-1.21.11-neoforge.png)
 
-![NeoForge 1.21.11 stackmode 聊天回包](docs/chat-stack-1.21.11-neoforge.png)
+![NeoForge 1.21.11 stackmode 聊天回包](../chat-stack-1.21.11-neoforge.png)
 
 产物：
 
@@ -1075,7 +1075,7 @@ state=State[... filter=FilterData[... denyTypes=bandybus_topolib_test:sink ...]]
 screenshot_saved
 ```
 
-![NeoForge 26.1.2 真实客户端过滤回包](docs/gui-filter-26.1.2-neoforge.png)
+![NeoForge 26.1.2 真实客户端过滤回包](../gui-filter-26.1.2-neoforge.png)
 
 rc.2 Stack 方向（2026-12-06，独立服务器 `127.0.0.1:25571` + 真实客户端）：
 
@@ -1094,9 +1094,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 26.1.2 Stack 方向 GUI](docs/gui-stack-26.1.2-neoforge.png)
+![NeoForge 26.1.2 Stack 方向 GUI](../gui-stack-26.1.2-neoforge.png)
 
-![NeoForge 26.1.2 stackmode 聊天回包](docs/chat-stack-26.1.2-neoforge.png)
+![NeoForge 26.1.2 stackmode 聊天回包](../chat-stack-26.1.2-neoforge.png)
 
 产物：
 
@@ -1155,9 +1155,9 @@ chat_screenshot_saved
 `/topolib test` 先在玩家脚下登记测试节点再开界面；真实点击 `Stack: src` 按钮走
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 
-![NeoForge 26.2 Stack 方向 GUI](docs/gui-stack-26.2-neoforge.png)
+![NeoForge 26.2 Stack 方向 GUI](../gui-stack-26.2-neoforge.png)
 
-![NeoForge 26.2 stackmode 聊天回包](docs/chat-stack-26.2-neoforge.png)
+![NeoForge 26.2 stackmode 聊天回包](../chat-stack-26.2-neoforge.png)
 
 产物：
 
@@ -1213,9 +1213,9 @@ chat_screenshot_saved
 `/topolib stackmode source`，服务端回包并主动推回 `stackDirection=SOURCE`。
 26.3 的鼠标左键常量是 1，自动点击用 `InputConstants.MOUSE_BUTTON_LEFT`。
 
-![NeoForge 26.3 Stack 方向 GUI](docs/gui-stack-26.3-neoforge.png)
+![NeoForge 26.3 Stack 方向 GUI](../gui-stack-26.3-neoforge.png)
 
-![NeoForge 26.3 stackmode 聊天回包](docs/chat-stack-26.3-neoforge.png)
+![NeoForge 26.3 stackmode 聊天回包](../chat-stack-26.3-neoforge.png)
 
 产物：
 
@@ -1250,9 +1250,9 @@ server: [SELFTEST1211] filter_set minecraft:overworld@-124,73,-294 allowTypes=[b
 [topolib] stackmode=SOURCE
 ```
 
-![Forge 1.21.1 Stack 方向 GUI](docs/gui-stack-1.21.1-forge.png)
+![Forge 1.21.1 Stack 方向 GUI](../gui-stack-1.21.1-forge.png)
 
-![Forge 1.21.1 stackmode 聊天回包](docs/chat-stack-1.21.1-forge.png)
+![Forge 1.21.1 stackmode 聊天回包](../chat-stack-1.21.1-forge.png)
 
 启动：
 
@@ -1281,7 +1281,7 @@ server: 节点 78  网络 1  版本 4
 建链。语言文件 `assets/bandybus_topolib/lang/*.json` + `pack.mcmeta` 已补，
 连接提示正常显示（截图里 actionbar 是 `Connected ...`）。
 
-![Forge 1.21.1 链接器连接](docs/gui-linker-1.21.1-forge.png)
+![Forge 1.21.1 链接器连接](../gui-linker-1.21.1-forge.png)
 
 边界：GUI/过滤/链接器都走真实客户端路径；点击由客户端 `mouseClicked` /
 `useItemOn` 触发，未用操作系统级鼠标事件（与 rc.2 其它版本同一口径）。
@@ -1300,7 +1300,7 @@ Forge `1.6.4-9.11.1.1345`，Java 8，手工 classpath（不用 ForgeGradle）。
 [SERVER] [SELFTEST164] ping 0 64 0                   （服务端）
 ```
 
-![Forge 1.6.4 真实客户端 GUI](docs/gui-1.6.4-forge.png)
+![Forge 1.6.4 真实客户端 GUI](../gui-1.6.4-forge.png)
 
 启动方式：
 
@@ -1333,7 +1333,7 @@ server: [SELFTEST164] linker minecraft:dim_0@25,71,286 -> minecraft:dim_0@27,71,
 客户端用 `PlayerControllerMP.onPlayerRightClick` 走真实右键路径点击两次；
 服务端 `LinkerItem.onItemUse` 建链，聊天显示「已选择」「已连接」。
 
-![Forge 1.6.4 链接器连接](docs/gui-linker-1.6.4-forge.png)
+![Forge 1.6.4 链接器连接](../gui-linker-1.6.4-forge.png)
 
 过滤器界面（同一真实客户端，2026-12-06）：
 
@@ -1347,7 +1347,7 @@ server: [SELFTEST164] filter_set minecraft:dim_0@24,72,286 allowTypes=[bandybus_
 「应用」，走 `mouseClicked -> GuiButton -> actionPerformed -> SetFilter` 真实路径，
 服务端 `setNodeFilter` 后回推状态。界面显示类型/网络/缓冲/连接与 8 个过滤字段。
 
-![Forge 1.6.4 过滤器界面](docs/gui-filter-1.6.4-forge.png)
+![Forge 1.6.4 过滤器界面](../gui-filter-1.6.4-forge.png)
 
 Stack 方向 / 持久化（2026-12-06，最终 reobf jar）：
 
@@ -1364,14 +1364,14 @@ server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allow
 `world_gui3/data/bandybus_topolib.dat` 里能读到 `allowTypes`、`stackDirection`，
 重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`；1.0.0 reobf jar\n再读该 rc.2 存档仍为 `direction=SOURCE allowTypes=[sink]`。
 
-![Forge 1.6.4 方向与过滤](docs/gui-direction-1.6.4-forge.png)
+![Forge 1.6.4 方向与过滤](../gui-direction-1.6.4-forge.png)
 
 边界：GUI/网络/链接器/过滤器/方向/持久化均已通过真实客户端验收。
 
 ## rc.2 总体验收（2026-12-06）
 
 - GUI/Stack 方向 **16/16**；持久化 **22/22**（真实停服重启）。逐版本证据见
-  `RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
+  `../evidence/RC2_EVIDENCE.md`、`../evidence/RC2_PERSISTENCE.md`。
 - Forge 1.21.1：完整线（GUI/网络/Stack/过滤/链接器）。
 - Forge 1.6.4：客户端 GUI/网络/链接器已完成（真实客户端）；过滤器 UI 未接。
 - rc.1 历史（2026-12-05）：22 个适配器构建、21 个版本 selftest
