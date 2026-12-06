@@ -5,7 +5,8 @@
 ## 0. 当前事实（2026-12-06）
 
 - 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`，分支 `main`。
-- `1.0.0-rc.2` 已发布（23 个 jar，tag `v1.0.0-rc.2`；rc.1 为 22 个）。\n  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0-rc.2
+- `1.0.0-rc.2` 已发布（23 个 jar，tag `v1.0.0-rc.2`；rc.1 为 22 个）。  
+  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0-rc.2
 - **rc.2 GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成**，
   证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
