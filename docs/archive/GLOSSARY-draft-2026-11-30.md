@@ -8,7 +8,7 @@
 > Topolib 的版本、CI job 数和问题状态会随仓库变化；涉及当前支持范围时，以 `ADAPTERS.md` 和最新构建结果为准。
 >
 > 如果你对 Java / Gradle / Maven / GitHub 生态几乎没概念，先读
-> [ECOSYSTEM_PRIMER.md](ECOSYSTEM_PRIMER.md)：它从“源码怎么变成玩家能装的 jar”讲起。
+> [ECOSYSTEM_PRIMER-draft-2026-11-30.md](ECOSYSTEM_PRIMER-draft-2026-11-30.md)：它从“源码怎么变成玩家能装的 jar”讲起。
 
 ---
 
@@ -415,7 +415,7 @@ CI 只有“阻止合并”才有意义。如果 CI 红了还能直接 push main
 | 传递依赖 | 依赖的依赖 | 容易造成版本冲突 |
 | 依赖冲突 | 同一库多个版本 | 用 `resolutionStrategy`/BOM 解决 |
 | BOM | 统一管理依赖版本 | 多模块项目常用 |
-| Maven 坐标（GAV） | `groupId:artifactId:version` | `com.bandybus.topolib:topolib-forge-1.20.1:0.2.0-beta.0`；完整拆解见 [ECOSYSTEM_PRIMER.md §3.2](ECOSYSTEM_PRIMER.md#32-maven-坐标gav整个生态的依赖地址) |
+| Maven 坐标（GAV） | `groupId:artifactId:version` | `com.bandybus.topolib:topolib-forge-1.20.1:0.2.0-beta.0`；完整拆解见 [ECOSYSTEM_PRIMER-draft-2026-11-30.md §3.2](ECOSYSTEM_PRIMER-draft-2026-11-30.md#32-maven-坐标gav整个生态的依赖地址) |
 | POM | Maven 项目描述文件 | 发布时生成 |
 | SNAPSHOT | 可变开发版本 | 不要用于正式发布 |
 | mavenLocal | 本机 Maven 仓库 | `publishToMavenLocal` 调试 |
@@ -608,7 +608,7 @@ CI 只有“阻止合并”才有意义。如果 CI 红了还能直接 push main
 
 ## 10. 延伸阅读
 
-- [ECOSYSTEM_PRIMER.md](ECOSYSTEM_PRIMER.md)：Java / Gradle / Maven / GitHub 生态入门，从源码到 jar 的完整流程。
-- [CODE_REVIEW_2026-11-30.md](CODE_REVIEW_2026-11-30.md)：Topolib 当前结构、P0/P1 问题与拆分建议。
-- [API.md](API.md)：公共 API 清单与稳定性分级。
-- [ADAPTERS.md](ADAPTERS.md)：多版本/多加载器适配矩阵。
+- [ECOSYSTEM_PRIMER-draft-2026-11-30.md](ECOSYSTEM_PRIMER-draft-2026-11-30.md)：Java / Gradle / Maven / GitHub 生态入门，从源码到 jar 的完整流程。
+- [CODE_REVIEW_2026-11-30.md](./CODE_REVIEW_2026-11-30.md)：Topolib 当前结构、P0/P1 问题与拆分建议。
+- [API.md](../guides/API.md)：公共 API 清单与稳定性分级。
+- [ADAPTERS.md](../guides/ADAPTERS.md)：多版本/多加载器适配矩阵。

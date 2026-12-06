@@ -4,8 +4,8 @@
 > 目标不是让你成为构建专家，而是让你看懂：**一个 Java 项目是怎么从源码变成玩家能装的 jar 的。**
 >
 > 配套阅读：
-> - [GLOSSARY.md](GLOSSARY.md)：术语速查（回归面、CI/CD、技术债等）
-> - [CODE_REVIEW_2026-11-30.md](CODE_REVIEW_2026-11-30.md)：Topolib 当前的具体问题
+> - [GLOSSARY.md](GLOSSARY-draft-2026-11-30.md)：术语速查（回归面、CI/CD、技术债等）
+> - [CODE_REVIEW_2026-11-30.md](./CODE_REVIEW_2026-11-30.md)：Topolib 当前的具体问题
 >
 > 约定：本文用 Topolib 做例子；你不需要先懂 Topolib 才能读。
 
@@ -107,7 +107,7 @@ Minecraft 模组环境更复杂：加载器会管理模组及其依赖的类加�
 
 **关键点**：高版本 JVM 能运行低版本字节码（Java 21 能跑 Java 8 的 class），反过来不行。
 
-Topolib 的 `graph/api/core` 编译成 Java 8 字节码，便于在较旧 JVM 上复用核心代码。但字节码版本只解决一部分 JVM 兼容问题；每个 Minecraft/加载器组合仍需要自己的适配和构建验证。1.7.10–26.x 属于远期兼容方向，是否已支持应以 [ADAPTERS.md](ADAPTERS.md) 中的实现和验证状态为准。
+Topolib 的 `graph/api/core` 编译成 Java 8 字节码，便于在较旧 JVM 上复用核心代码。但字节码版本只解决一部分 JVM 兼容问题；每个 Minecraft/加载器组合仍需要自己的适配和构建验证。1.7.10–26.x 属于远期兼容方向，是否已支持应以 [ADAPTERS.md](../guides/ADAPTERS.md) 中的实现和验证状态为准。
 
 ### 1.5 Java 语言里最常打交道的概念
 
@@ -1122,13 +1122,13 @@ checkout → setup JDK → setup Gradle → ./gradlew <task>
 - 为什么 sourceSet 拼接要 CI 保护
 - 为什么 `Topology` 要拆
 
-练习：读 [CODE_REVIEW_2026-11-30.md](CODE_REVIEW_2026-11-30.md) 的 P0/P1。
+练习：读 [CODE_REVIEW_2026-11-30.md](./CODE_REVIEW_2026-11-30.md) 的 P0/P1。
 
 ---
 
 ## 9. 术语速查
 
-完整版见 [GLOSSARY.md](GLOSSARY.md)。先记住这 12 个：
+完整版见 [GLOSSARY.md](GLOSSARY-draft-2026-11-30.md)。先记住这 12 个：
 
 | 术语 | 一句话 |
 |---|---|

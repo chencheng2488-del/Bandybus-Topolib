@@ -14,7 +14,7 @@ Stack：点击 Stack: src -> /topolib stackmode source -> 快照 stackDirection=
 
 证据：[`../docs/gui-stack-1.21.1-forge.png`](../docs/gui-stack-1.21.1-forge.png)、
 [`../docs/gui-linker-1.21.1-forge.png`](../docs/gui-linker-1.21.1-forge.png)，
-日志见 `../SELFTEST.md` 的「1.21.1 Forge」。
+日志见 `../docs/status/SELFTEST.md` 的「1.21.1 Forge」。
 
 ## 启动
 

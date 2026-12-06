@@ -1,6 +1,6 @@
 # AGENTS.md — Topolib 交接与下一步
 
-> 下一次会话先读本文件，再读 `VERSION_MATRIX.md`、`SELFTEST.md`。
+> 下一次会话先读本文件，再读 `./docs/status/VERSION_MATRIX.md`、`./docs/status/SELFTEST.md`。
 
 ## 0. 当前事实（2026-12-06）
 
@@ -8,14 +8,15 @@
 - `1.0.0` 已发布（23 个 jar，tag `v1.0.0`）。  
   https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0
 - **rc.2 GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成**，
-  证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
+  证据：`./docs/evidence/RC2_EVIDENCE.md`、`./docs/evidence/RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
   真实客户端回包 + 截图）。
 - **Forge 1.6.4 功能线已完成**：工具链、服务端、命令/存档/发现、客户端
-  GUI/网络、链接器、过滤器界面（真实客户端回包 + 截图）。
+  GUI/网络、链接器、过滤器、Stack 方向、完整 NBT 持久化、贴图/语言
+  （真实客户端回包 + 截图）。
 - 不要提交/上传：
-  - `docs/MOD_INTRO_zh_CN.md`
-  - `docs/MOD_INTRO_en.md`
+  - `./docs/MOD_INTRO_zh_CN.md`
+  - `./docs/MOD_INTRO_en.md`
 - 不要删除用户未跟踪的介绍/脚本；`reference/`、各版本的 `client/`、`server/`、
   `run/` 是本地测试环境，已被 gitignore。
 
@@ -40,11 +41,11 @@ NeoForge: 1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 / 26.1.2
 
 ### 证据入口
 
-- GUI/Stack：`RC2_EVIDENCE.md`、`SELFTEST.md`
-- 持久化：`RC2_PERSISTENCE.md`
-- 1.6.4：`SELFTEST.md` 的「1.6.4 Forge」小节、
-  `docs/gui-1.6.4-forge.png`、`docs/gui-linker-1.6.4-forge.png`、`docs/gui-filter-1.6.4-forge.png`
-- 1.21.1：`SELFTEST.md` 的「1.21.1 Forge」小节、
+- GUI/Stack：`./docs/evidence/RC2_EVIDENCE.md`、`./docs/status/SELFTEST.md`
+- 持久化：`./docs/evidence/RC2_PERSISTENCE.md`
+- 1.6.4：`./docs/status/SELFTEST.md` 的「1.6.4 Forge」小节、
+  `docs/gui-1.6.4-forge.png`、`docs/gui-linker-1.6.4-forge.png`、`docs/gui-filter-1.6.4-forge.png`、`docs/gui-direction-1.6.4-forge.png`
+- 1.21.1：`./docs/status/SELFTEST.md` 的「1.21.1 Forge」小节、
   `docs/gui-stack-1.21.1-forge.png`、`docs/gui-linker-1.21.1-forge.png`
 
 ## 3. Forge 1.6.4：功能线已完成
@@ -97,8 +98,9 @@ java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0.
 - 1.6.4 的截图必须在客户端 tick 线程（`ITickHandler`）里调 `ScreenShotHelper`，
   普通线程会抛 `No OpenGL context found`。
 
-过滤器界面也已接通：`filtertest` 登记节点并开界面，客户端 8 字段 + 应用，服务端
-`filter_set ... allowTypes=[sink]`（截图 `docs/gui-filter-1.6.4-forge.png`）。
+过滤器/方向已接通：`filtertest` 开界面，客户端 8 字段 + 应用 + Stack src/sink/both；
+服务端 `filter_set ... allowTypes=[sink]`、`stackmode=source`（截图
+`docs/gui-filter-1.6.4-forge.png`、`docs/gui-direction-1.6.4-forge.png`）。
 
 ## 4. Forge 1.21.1：完整线已完成
 
@@ -133,8 +135,8 @@ server: [SELFTEST1211] linker ... -> OK
 
 ## 5. rc.2 证据
 
-- GUI/Stack 16 个版本：`RC2_EVIDENCE.md`（每个版本 `stackmode=SOURCE` + 截图）。
-- 持久化 22 个版本：`RC2_PERSISTENCE.md`（真实停服重启，日志
+- GUI/Stack 16 个版本：`./docs/evidence/RC2_EVIDENCE.md`（每个版本 `stackmode=SOURCE` + 截图）。
+- 持久化 22 个版本：`./docs/evidence/RC2_PERSISTENCE.md`（真实停服重启，日志
   `Topolib loaded N nodes from save`）。
 - 为持久化验收补的代码：测试节点类型在模组初始化时注册；各服务端启动打印
   读档节点数；1.7.10 tick 处理器注册实例、自测显式 `saveTo`。

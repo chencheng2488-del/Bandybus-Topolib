@@ -22,9 +22,9 @@
 - **GUI/Stack 方向 16/16**：NeoForge 1.20.1/1.20.4/1.20.6/1.21.4/1.21.8/1.21.11/
   26.1.2/26.2/26.3，Forge 1.12.2/1.16.5/1.18.2/1.19.2，Fabric 1.16.5/1.18.2/1.19.2。
   每个版本真实客户端点击 `Stack: src` -> `/topolib stackmode` -> 服务端回包 ->
-  截图；证据 `RC2_EVIDENCE.md`。
+  截图；证据 `./docs/evidence/RC2_EVIDENCE.md`。
 - **持久化 22/22**：全部适配器真实停服重启，启动日志
-  `Topolib loaded N nodes from save`；证据 `RC2_PERSISTENCE.md`。
+  `Topolib loaded N nodes from save`；证据 `./docs/evidence/RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 完整线**：GUI/网络/Stack 方向/8 字段过滤/链接器；独立服务端 +
   本地客户端启动脚本。
 - **Forge 1.6.4 客户端 GUI/网络/链接器**：真实客户端 OpenGui + Ping + 链接器
