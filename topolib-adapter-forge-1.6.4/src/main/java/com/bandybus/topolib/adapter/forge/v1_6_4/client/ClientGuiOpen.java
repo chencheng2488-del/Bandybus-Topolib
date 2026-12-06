@@ -14,7 +14,8 @@ public final class ClientGuiOpen {
 
     public static void acceptState(int x, int y, int z, String typeId,
                                    long networkId, long buffer, long capacity,
-                                   int links, String[] fields) {
-        ClientState164.accept(x, y, z, typeId, networkId, buffer, capacity, links, fields);
+                                   int links, String direction, String[] fields) {
+        ClientState164.accept(x, y, z, typeId, networkId, buffer, capacity, links,
+                direction, fields);
     }
 }

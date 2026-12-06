@@ -4,6 +4,7 @@ import com.bandybus.topolib.adapter.forge.v1_6_4.Forge164Runtime;
 import com.bandybus.topolib.api.NodeFilterSpec;
 import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.ResourceKey;
+import com.bandybus.topolib.api.StackDirection;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.core.Network;
 import com.bandybus.topolib.core.Topology;
@@ -44,6 +45,22 @@ public final class Forge164Network implements IPacketHandler {
 
     public static void requestState(int x, int y, int z) {
         send(null, 3, x, y, z);
+    }
+
+    public static void setStackDirection(int x, int y, int z, String mode) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(6);
+            out.writeInt(x);
+            out.writeInt(y);
+            out.writeInt(z);
+            out.writeUTF(mode);
+            PacketDispatcher.sendPacketToServer(
+                    PacketDispatcher.getPacket(CHANNEL, bytes.toByteArray()));
+        } catch (Exception exception) {
+            System.out.println("[SELFTEST164] packet_error " + exception);
+        }
     }
 
     public static void setFilter(int x, int y, int z, String[] values) {
@@ -104,7 +121,7 @@ public final class Forge164Network implements IPacketHandler {
         }
     }
 
-    private static void sendState(EntityPlayerMP player, int x, int y, int z) {
+    public static void sendState(EntityPlayerMP player, int x, int y, int z) {
         try {
             Topology topology = Forge164Runtime.topology();
             NodePos pos = posOf(x, y, z);
@@ -120,6 +137,7 @@ public final class Forge164Network implements IPacketHandler {
                 out.writeLong(0L);
                 out.writeLong(0L);
                 out.writeInt(0);
+                out.writeUTF(StackDirection.BOTH.name());
                 for (int i = 0; i < 8; i++) {
                     out.writeUTF("");
                 }
@@ -132,6 +150,8 @@ public final class Forge164Network implements IPacketHandler {
                 out.writeLong(network == null ? topology.nodeBuffer(pos) : network.buffer());
                 out.writeLong(network == null ? topology.nodeBufferCapacity(pos) : network.capacity());
                 out.writeInt(topology.linksFrom(pos).size());
+                StackDirection direction = topology.stackDirectionAt(pos);
+                out.writeUTF(direction == null ? StackDirection.BOTH.name() : direction.name());
                 out.writeUTF(joinTypes(filter.allowTypes()));
                 out.writeUTF(joinTypes(filter.denyTypes()));
                 out.writeUTF(joinResources(filter.allowResources()));
@@ -150,6 +170,7 @@ public final class Forge164Network implements IPacketHandler {
 
     private static void applyFilter(EntityPlayerMP player, int x, int y, int z, String[] values) {
         try {
+            Forge164Runtime.bindFor(player);
             Topology topology = Forge164Runtime.topology();
             NodePos pos = posOf(x, y, z);
             if (!topology.isRegistered(pos)) {
@@ -306,6 +327,7 @@ public final class Forge164Network implements IPacketHandler {
                 long buffer = in.readLong();
                 long capacity = in.readLong();
                 int links = in.readInt();
+                String direction = in.readUTF();
                 String[] fields = new String[8];
                 for (int i = 0; i < fields.length; i++) {
                     fields[i] = in.readUTF();
@@ -314,11 +336,29 @@ public final class Forge164Network implements IPacketHandler {
                     Class.forName("com.bandybus.topolib.adapter.forge.v1_6_4.client.ClientGuiOpen")
                             .getMethod("acceptState", int.class, int.class, int.class,
                                     String.class, long.class, long.class, long.class,
-                                    int.class, String[].class)
+                                    int.class, String.class, String[].class)
                             .invoke(null, x, y, z, typeId, networkId, buffer, capacity,
-                                    links, fields);
+                                    links, direction, fields);
                 } catch (Exception reflectionError) {
                     System.out.println("[SELFTEST164] state_reflect_error " + reflectionError);
+                }
+                return;
+            }
+            if (op == 6) {
+                int x = in.readInt();
+                int y = in.readInt();
+                int z = in.readInt();
+                String mode = in.readUTF();
+                if (player instanceof EntityPlayerMP) {
+                    Forge164Runtime.bindFor((EntityPlayerMP) player);
+                    Topology topology = Forge164Runtime.topology();
+                    NodePos pos = posOf(x, y, z);
+                    if (topology.isRegistered(pos)) {
+                        topology.setStackDirection(pos, StackDirection.valueOf(mode.toUpperCase()));
+                        Forge164Runtime.persist();
+                        System.out.println("[SELFTEST164] stackmode=" + mode + " " + pos);
+                    }
+                    sendState((EntityPlayerMP) player, x, y, z);
                 }
                 return;
             }

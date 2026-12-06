@@ -9,6 +9,7 @@ Forge `1.6.4-9.11.1.1345` 适配器。当前已完成**服务端 + 真实客户�
 服务端：FML 加载、core selftest、/topolib here/scan/stats、发现、WorldSavedData 存档
 客户端：OpenGui -> GuiTopolib164 -> Ping 回服务端（真实客户端 + 截图）
 链接器：客户端两次右键 -> LinkerItem 建链（result=OK）\n过滤：GUI 8 字段 -> SetFilter -> 服务端 filter_set allowTypes=[sink]
+方向：GUI Stack src/sink/both -> stackmode，重启后仍保留（完整 NBT DataStore）
 ```
 
 证据：
@@ -82,4 +83,6 @@ java -jar SpecialSource-1.11.0-shaded.jar `
 ✅ 客户端 GUI/网络
 ✅ 链接器（客户端右键路径）
 ✅ 过滤器界面（8 字段 + 应用）
+✅ Stack 方向（命令 + GUI + 状态快照）
+✅ 完整持久化（节点/连接/过滤/方向）
 ```

@@ -4,14 +4,18 @@ import com.bandybus.topolib.api.NodePos;
 import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.TypeId;
 import com.bandybus.topolib.core.Topology;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+
+import java.lang.reflect.Field;
 
 /** 1.6.4 运行时：一个服务端拓扑 + 真实世界方块实体扫描。 */
 public final class Forge164Runtime {
 
     private static Topology topology;
     private static Forge164SavedData saved;
+    private static boolean loaded;
 
     private Forge164Runtime() {
     }
@@ -58,6 +62,30 @@ public final class Forge164Runtime {
         return registered;
     }
 
+    /** 按玩家找真实 World 并绑定存档（反射按字段类型找，避开重混淆名）。 */
+    public static Forge164SavedData bindFor(EntityPlayer player) {
+        World world = worldOf(player);
+        return world == null ? null : bind(world);
+    }
+
+    public static World worldOf(Object entity) {
+        Class<?> type = entity.getClass();
+        while (type != null && type != Object.class) {
+            for (Field field : type.getDeclaredFields()) {
+                if (World.class.isAssignableFrom(field.getType())) {
+                    try {
+                        field.setAccessible(true);
+                        return (World) field.get(entity);
+                    } catch (Exception exception) {
+                        System.out.println("[SELFTEST164] world_reflect_error " + exception);
+                    }
+                }
+            }
+            type = type.getSuperclass();
+        }
+        return null;
+    }
+
     public static Forge164SavedData bind(World world) {
         Forge164SavedData data = (Forge164SavedData) world.loadItemData(Forge164SavedData.class, Forge164SavedData.NAME);
         if (data == null) {
@@ -65,12 +93,21 @@ public final class Forge164Runtime {
             world.setItemData(Forge164SavedData.NAME, data);
         }
         saved = data;
+        if (!loaded) {
+            loaded = true;
+            try {
+                topology().loadFrom(data, Forge164SavedData.NAME);
+            } catch (RuntimeException exception) {
+                System.out.println("[SELFTEST164] topology_load_error " + exception);
+            }
+        }
         return data;
     }
 
     public static void persist() {
         if (saved != null) {
-            saved.setDirty(true);
+            topology().saveTo(saved, Forge164SavedData.NAME);
+            saved.markChanged();
         }
     }
 

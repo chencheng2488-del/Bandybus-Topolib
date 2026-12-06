@@ -1,15 +1,16 @@
 package com.bandybus.topolib.adapter.forge.v1_6_4;
 
-import com.bandybus.topolib.api.NodePos;
-import com.bandybus.topolib.api.TypeId;
+import com.bandybus.topolib.api.DataView;
+import com.bandybus.topolib.core.DataStore;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.WorldSavedData;
 
-/** 1.6.4 世界存档：只保存节点坐标；拓扑连接/设置仍由 core 重建。 */
-public final class Forge164SavedData extends WorldSavedData {
+/** 1.6.4 世界存档：完整保存 core 拓扑（节点/连接/过滤/方向）。 */
+public final class Forge164SavedData extends WorldSavedData implements DataStore {
 
     public static final String NAME = "bandybus_topolib";
+
+    private NBTTagCompound root = new NBTTagCompound();
 
     public Forge164SavedData() {
         super(NAME);
@@ -20,42 +21,41 @@ public final class Forge164SavedData extends WorldSavedData {
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound tag) {
-        NBTTagList list = tag.getTagList("nodes");
-        for (int i = 0; i < list.tagCount(); i++) {
-            NBTTagCompound entry = (NBTTagCompound) list.tagAt(i);
-            String dimension = entry.getString("dimension");
-            int x = entry.getInteger("x");
-            int y = entry.getInteger("y");
-            int z = entry.getInteger("z");
-            String type = entry.getString("type");
-            com.bandybus.topolib.api.NodeType resolved = Forge164Runtime.type(
-                    TypeId.of(type.contains(":") ? type.substring(0, type.indexOf(':')) : "bandybus_topolib_test",
-                            type.contains(":") ? type.substring(type.indexOf(':') + 1) : "source"));
-            if (resolved != null) {
-                Forge164Runtime.topology().register(new NodePos(parseDimension(dimension), x, y, z), resolved, null);
-            }
+    public void readFromNBT(NBTTagCompound nbt) {
+        this.root = (NBTTagCompound) nbt.copy();
+    }
+
+    @Override
+    public void writeToNBT(NBTTagCompound nbt) {
+        NBTTagCompound copy = (NBTTagCompound) root.copy();
+        for (String name : Forge164NbtDataView.keySet(copy)) {
+            nbt.setTag(name, copy.getTag(name));
         }
     }
 
     @Override
-    public void writeToNBT(NBTTagCompound tag) {
-        NBTTagList list = new NBTTagList();
-        for (NodePos node : Forge164Runtime.topology().nodes()) {
-            NBTTagCompound entry = new NBTTagCompound();
-            entry.setString("dimension", node.dimension().namespace() + ":" + node.dimension().path());
-            entry.setInteger("x", node.x());
-            entry.setInteger("y", node.y());
-            entry.setInteger("z", node.z());
-            entry.setString("type", "bandybus_topolib_test:source");
-            list.appendTag(entry);
+    public DataView load(String name) {
+        if (!root.hasKey(name)) {
+            return new Forge164NbtDataView(new NBTTagCompound());
         }
-        tag.setTag("nodes", list);
+        if (!(root.getTag(name) instanceof NBTTagCompound)) {
+            return null;
+        }
+        return new Forge164NbtDataView((NBTTagCompound) ((NBTTagCompound) root.getTag(name)).copy());
     }
 
-    private static TypeId parseDimension(String raw) {
-        int colon = raw.indexOf(':');
-        return colon < 0 ? TypeId.of("minecraft", raw)
-                : TypeId.of(raw.substring(0, colon), raw.substring(colon + 1));
+    @Override
+    public void save(String name, DataView data) {
+        if (!(data instanceof Forge164NbtDataView)) {
+            throw new IllegalArgumentException("只接受 Forge164NbtDataView，实际是 "
+                    + data.getClass().getName());
+        }
+        root.setTag(name, ((Forge164NbtDataView) data).tag().copy());
+        setDirty(true);
+    }
+
+    @Override
+    public void markChanged() {
+        setDirty(true);
     }
 }

@@ -43,6 +43,9 @@ public final class GuiTopolib164 extends GuiScreen {
         }
         buttonList.add(apply = new GuiButton(0, left + 70, top + 174, 70, 20, "应用"));
         buttonList.add(close = new GuiButton(1, left + 180, top + 174, 70, 20, "关闭"));
+        buttonList.add(new GuiButton(2, left + 20, top + 196, 90, 20, "Stack: src"));
+        buttonList.add(new GuiButton(3, left + 116, top + 196, 90, 20, "Stack: sink"));
+        buttonList.add(new GuiButton(4, left + 212, top + 196, 90, 20, "Stack: both"));
         requestState();
     }
 
@@ -76,6 +79,8 @@ public final class GuiTopolib164 extends GuiScreen {
             fontRenderer.drawString("网络: " + ClientState164.networkId
                     + "  缓冲: " + ClientState164.buffer + "/" + ClientState164.capacity
                     + "  连接: " + ClientState164.links, left + 12, top + 32, 0xCCCCCC);
+            fontRenderer.drawString("方向: " + ClientState164.direction,
+                    left + 12, top + 44, 0xCCCCCC);
         }
         for (int i = 0; i < LABELS.length; i++) {
             fontRenderer.drawString(LABELS[i], left + 12, top + 58 + i * 14, 0xAAAAAA);
@@ -126,6 +131,29 @@ public final class GuiTopolib164 extends GuiScreen {
             sendFilter();
         } else if (button == close) {
             mc.displayGuiScreen(null);
+        } else if (button.id == 2) {
+            sendStack("source");
+        } else if (button.id == 3) {
+            sendStack("sink");
+        } else if (button.id == 4) {
+            sendStack("both");
+        }
+    }
+
+    private void sendStack(String mode) {
+        Forge164Network.setStackDirection(x, y, z, mode);
+        System.out.println("[SELFTEST164] stackmode_sent=" + mode);
+    }
+
+    /** 自动测试用：按 id 点击方向按钮。 */
+    public void clickStack(String mode) {
+        for (Object entry : buttonList) {
+            GuiButton button = (GuiButton) entry;
+            if ((button.id == 2 && "source".equals(mode))
+                    || (button.id == 3 && "sink".equals(mode))
+                    || (button.id == 4 && "both".equals(mode))) {
+                mouseClicked(button.xPosition + 2, button.yPosition + 2, 0);
+            }
         }
     }
 

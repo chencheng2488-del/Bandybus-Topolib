@@ -29,6 +29,7 @@ public final class Forge164Command implements ICommand {
     public void processCommand(ICommandSender sender, String[] args) {
         if (args.length > 0 && "gui".equalsIgnoreCase(args[0])) {
             if (sender instanceof net.minecraft.entity.player.EntityPlayerMP) {
+                Forge164Runtime.bindFor((net.minecraft.entity.player.EntityPlayerMP) sender);
                 net.minecraft.util.ChunkCoordinates at = sender.getPlayerCoordinates();
                 com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.openGui(
                         (net.minecraft.entity.player.EntityPlayerMP) sender, at.posX, at.posY, at.posZ);
@@ -85,6 +86,57 @@ public final class Forge164Command implements ICommand {
             System.out.println("[SELFTEST164] " + message);
             return;
         }
+        if (args.length >= 2 && "stackmode".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof net.minecraft.entity.player.EntityPlayerMP)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("stackmode 只能由玩家执行"));
+                return;
+            }
+            net.minecraft.entity.player.EntityPlayerMP player =
+                    (net.minecraft.entity.player.EntityPlayerMP) sender;
+            Forge164Runtime.bindFor(player);
+            net.minecraft.util.ChunkCoordinates at = player.getPlayerCoordinates();
+            com.bandybus.topolib.api.NodePos pos = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"),
+                    at.posX, at.posY, at.posZ);
+            if (!Forge164Runtime.topology().isRegistered(pos)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("该位置没有已登记节点"));
+                return;
+            }
+            com.bandybus.topolib.api.StackDirection direction =
+                    com.bandybus.topolib.api.StackDirection.valueOf(args[1].toUpperCase());
+            Forge164Runtime.topology().setStackDirection(pos, direction);
+            Forge164Runtime.persist();
+            com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.sendState(
+                    player, at.posX, at.posY, at.posZ);
+            String message = "[topolib] stackmode=" + direction;
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] " + message + " " + pos);
+            return;
+        }
+        if (args.length > 0 && "statetest".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof net.minecraft.entity.player.EntityPlayerMP)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("statetest 只能由玩家执行"));
+                return;
+            }
+            net.minecraft.entity.player.EntityPlayerMP player =
+                    (net.minecraft.entity.player.EntityPlayerMP) sender;
+            Forge164Runtime.bindFor(player);
+            net.minecraft.util.ChunkCoordinates at = player.getPlayerCoordinates();
+            com.bandybus.topolib.api.NodePos pos = new com.bandybus.topolib.api.NodePos(
+                    com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"),
+                    at.posX, at.posY, at.posZ);
+            if (!Forge164Runtime.topology().isRegistered(pos)) {
+                sender.sendChatToPlayer(ChatMessageComponent.createFromText("该位置没有已登记节点"));
+                return;
+            }
+            String message = "[topolib] state direction="
+                    + Forge164Runtime.topology().stackDirectionAt(pos)
+                    + " allowTypes=" + Forge164Runtime.topology().nodeFilterSpec(pos).allowTypes()
+                    + " denyTypes=" + Forge164Runtime.topology().nodeFilterSpec(pos).denyTypes();
+            sender.sendChatToPlayer(ChatMessageComponent.createFromText(message));
+            System.out.println("[SELFTEST164] statetest " + pos + " " + message);
+            return;
+        }
         if (args.length > 0 && "filtertest".equalsIgnoreCase(args[0])) {
             if (!(sender instanceof net.minecraft.entity.player.EntityPlayerMP)) {
                 sender.sendChatToPlayer(ChatMessageComponent.createFromText("filtertest 只能由玩家执行"));
@@ -92,12 +144,17 @@ public final class Forge164Command implements ICommand {
             }
             net.minecraft.entity.player.EntityPlayerMP player =
                     (net.minecraft.entity.player.EntityPlayerMP) sender;
+            Forge164Runtime.bindFor(player);
             net.minecraft.util.ChunkCoordinates at = player.getPlayerCoordinates();
             com.bandybus.topolib.api.NodePos pos = new com.bandybus.topolib.api.NodePos(
                     com.bandybus.topolib.api.TypeId.of("minecraft", "dim_0"),
                     at.posX, at.posY, at.posZ);
             if (!Forge164Runtime.topology().isRegistered(pos)) {
                 Forge164Runtime.topology().register(pos, Forge164Core.sourceType(), null);
+            }
+            if (Forge164Runtime.topology().stackDirectionAt(pos) == null) {
+                Forge164Runtime.topology().setStackDirection(pos,
+                        com.bandybus.topolib.api.StackDirection.BOTH);
             }
             com.bandybus.topolib.adapter.forge.v1_6_4.net.Forge164Network.openGui(
                     player, at.posX, at.posY, at.posZ);

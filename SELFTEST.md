@@ -1349,7 +1349,24 @@ server: [SELFTEST164] filter_set minecraft:dim_0@24,72,286 allowTypes=[bandybus_
 
 ![Forge 1.6.4 过滤器界面](docs/gui-filter-1.6.4-forge.png)
 
-边界：GUI/网络/链接器/过滤器均已通过真实客户端验收。
+Stack 方向 / 持久化（2026-12-06，最终 reobf jar）：
+
+```text
+client: stackmode_sent=source
+client: stack_click_sent=source direction=SOURCE
+server: [SELFTEST164] stackmode=source minecraft:dim_0@24,72,286
+server: [SELFTEST164] filter_set ... allowTypes=[bandybus_topolib_test:sink]
+--- 停服重启 ---
+server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allowTypes=[bandybus_topolib_test:sink]
+```
+
+1.6.4 改用 core 的完整 `DataStore`（NBT 视图），节点/连接/过滤/方向一起落盘；
+`world_gui3/data/bandybus_topolib.dat` 里能读到 `allowTypes`、`stackDirection`，
+重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`。
+
+![Forge 1.6.4 方向与过滤](docs/gui-direction-1.6.4-forge.png)
+
+边界：GUI/网络/链接器/过滤器/方向/持久化均已通过真实客户端验收。
 
 ## rc.2 总体验收（2026-12-06）
 

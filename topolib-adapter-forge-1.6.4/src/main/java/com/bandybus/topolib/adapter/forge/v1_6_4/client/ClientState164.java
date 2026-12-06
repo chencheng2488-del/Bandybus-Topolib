@@ -11,13 +11,14 @@ public final class ClientState164 {
     public static long buffer;
     public static long capacity;
     public static int links;
+    public static String direction = "BOTH";
     public static final String[] FIELDS = new String[8];
 
     private ClientState164() {
     }
 
     public static void accept(int px, int py, int pz, String type, long network,
-                              long buf, long cap, int linkCount, String[] fields) {
+                              long buf, long cap, int linkCount, String dir, String[] fields) {
         x = px;
         y = py;
         z = pz;
@@ -26,6 +27,7 @@ public final class ClientState164 {
         buffer = buf;
         capacity = cap;
         links = linkCount;
+        direction = dir == null ? "BOTH" : dir;
         for (int i = 0; i < FIELDS.length; i++) {
             FIELDS[i] = fields != null && i < fields.length && fields[i] != null
                     ? fields[i] : "";

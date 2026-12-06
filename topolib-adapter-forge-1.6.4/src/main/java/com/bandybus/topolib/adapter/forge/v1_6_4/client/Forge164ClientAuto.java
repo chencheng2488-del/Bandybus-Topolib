@@ -103,11 +103,18 @@ public final class Forge164ClientAuto {
                                 + (minecraft.currentScreen == null
                                 ? "null" : minecraft.currentScreen.getClass().getSimpleName()));
                         if (minecraft.currentScreen instanceof GuiTopolib164) {
+                            minecraft.thePlayer.sendChatMessage("/topolib statetest");
+                            System.out.println("[SELFTEST164] statetest_sent");
+                            Thread.sleep(600L);
                             GuiTopolib164 gui = (GuiTopolib164) minecraft.currentScreen;
                             gui.setFilterValue(0, "bandybus_topolib_test:sink");
                             gui.clickApply();
                             Thread.sleep(1000L);
                             System.out.println("[SELFTEST164] filter_click_sent");
+                            gui.clickStack("source");
+                            Thread.sleep(1200L);
+                            System.out.println("[SELFTEST164] stack_click_sent=source direction="
+                                    + ClientState164.direction);
                         }
                         Forge164Network.ping(0, 64, 0);
                         Thread.sleep(1000L);
