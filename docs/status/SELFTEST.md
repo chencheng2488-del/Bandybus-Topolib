@@ -1376,3 +1376,29 @@ server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allow
 - Forge 1.6.4：客户端 GUI/网络/链接器已完成（真实客户端）；过滤器 UI 未接。
 - rc.1 历史（2026-12-05）：22 个适配器构建、21 个版本 selftest
   `failures=0`、4 个代表 GUI、核心/1.20.1 持久化；tag `v1.0.0-rc.1`。
+
+## 1.20.1 Forge + Ars Nouveau 附属回归（2026-12-06）
+
+真实消费者：`addons/Ars Nouveau/Forge/1.20.1`（Infinity What: Ars Additions，独立仓库）。
+
+- 编译：用 Topolib `1.0.0` 的 deobf 开发产物替换 JitPack `v0.2.0-beta.0` 后，
+  `./gradlew build` **BUILD SUCCESSFUL**，产物
+  `Infwhat_Ars_Additions-1.20.1-Forge-1.1.0.jar`（274,897 bytes）。
+- 运行：生产 Forge 服务器（Forge `47.4.10`，Java 17）加载
+  `BandyBus_Topolib_1.20.1-Forge-1.0.0.jar` + Ars `4.12.7` + Curios `5.14.1` +
+  GeckoLib `4.8.6` + MixinExtras `0.5.5` + `infwhat-1.20.1-forge-2.2.0`。
+
+```text
+[Server thread/INFO] [minecraft/DedicatedServer]: Done (21.532s)!
+[Server thread/INFO] [TopolibServer]: Topolib loaded 0 nodes from save
+[TopolibEventAudit]: Topolib 事件审计已安装
+RCON infwhatars events -> [infwhat_ars] events settlements=837 networks=0 links=0 lastMoved=0 lastLost=0 lastCreated=0
+RCON topolib stats    -> 节点 32  网络 0  版本 33
+```
+
+结论：1.0.0 的 Forge 1.20.1 公共 API、事件总线、命令在真实 Ars 附属中编译与运行均通过；
+`settlements=837` 说明 Ars 侧的结算事件已实际走 Topolib。
+
+> 说明：开发环境 `runServer`（ModDevGradle userdev）会在 Curios mixin 的
+> refmap 上失败（第三方 dev 映射问题）；上述运行使用**生产 Forge 服务器 + 正式
+> jar**，与玩家环境一致。
