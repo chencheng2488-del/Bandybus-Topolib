@@ -1,0 +1,38 @@
+plugins {
+    id 'maven-publish'
+}
+
+def artifactName = 'topolib-forge-1.7.10'
+def releaseVersion = providers.gradleProperty('version').getOrElse('1.0.0')
+def assetName = 'BandyBus_Topolib_1.7.10-Forge-1.0.0.jar'
+def jarFile = layout.buildDirectory.file("release/${assetName}")
+
+tasks.register('fetchReleaseJar') {
+    outputs.file(jarFile)
+    doLast {
+        def target = jarFile.get().asFile
+        target.parentFile.mkdirs()
+        def url = "https://github.com/chencheng2488-del/Bandybus-Topolib/releases/download/v1.0.0/${assetName}"
+        new URL(url).withInputStream { input -> target.withOutputStream { it << input } }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.github.chencheng2488-del.Bandybus-Topolib'
+            artifactId = artifactName
+            version = releaseVersion
+            artifact jarFile
+            pom {
+                name = "Topolib $artifactName"
+                description = "Topolib adapter $artifactName"
+                url = 'https://github.com/chencheng2488-del/Bandybus-Topolib'
+            }
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith('publish') }.configureEach {
+    dependsOn 'fetchReleaseJar'
+}

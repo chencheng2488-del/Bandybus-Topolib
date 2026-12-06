@@ -31,8 +31,8 @@ subprojects {
     }
 
     // jarJar 要求依赖带版本范围，所以版本号必须先定下来；否则打包会失败。
-    version = '1.0.0'
-    group = 'com.bandybus.topolib'
+    version = findProperty('version') ?: '1.0.0'
+    group = findProperty('group') ?: 'com.bandybus.topolib'
 
     repositories {
         mavenCentral()

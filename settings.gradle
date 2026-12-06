@@ -9,26 +9,39 @@ pluginManagement {
 
 rootProject.name = 'BandyBus-Topolib'
 
-include 'topolib-graph'
-include 'topolib-api'
-include 'topolib-core'
-include 'topolib-mc-1.20.1'
-include 'topolib-forge-1.20.1'
-include 'topolib-forge-1.21.1'
-include 'topolib-neoforge-1.20.1'
-include 'topolib-neoforge-1.20.4'
-include 'topolib-neoforge-1.20.6'
-include 'topolib-neoforge-1.21.4'
-include 'topolib-neoforge-1.21.8'
-include 'topolib-neoforge-1.21.11'
-include 'topolib-neoforge-26.1.2'
-include 'topolib-neoforge-26.2'
-include 'topolib-neoforge-26.3'
-include 'topolib-test-1.20.1'
-include 'topolib-mc-1.21.1'
-include 'topolib-neoforge-1.21.1'
-include 'topolib-fabric-1.20.1'
-include 'topolib-fabric-1.21.1'
-include 'topolib-fabric-1.16.5'
-include 'topolib-fabric-1.18.2'
-include 'topolib-fabric-1.19.2'
+def jitpackOnly = gradle.startParameter.projectProperties.containsKey('jitpack')
+if (jitpackOnly) {
+    // JitPack: core from source, all 23 adapters mirrored below.
+    include 'topolib-graph'
+    include 'topolib-api'
+    include 'topolib-core'
+} else {
+    include 'topolib-graph'
+    include 'topolib-api'
+    include 'topolib-core'
+    include 'topolib-mc-1.20.1'
+    include 'topolib-forge-1.20.1'
+    include 'topolib-forge-1.21.1'
+    include 'topolib-neoforge-1.20.1'
+    include 'topolib-neoforge-1.20.4'
+    include 'topolib-neoforge-1.20.6'
+    include 'topolib-neoforge-1.21.4'
+    include 'topolib-neoforge-1.21.8'
+    include 'topolib-neoforge-1.21.11'
+    include 'topolib-neoforge-26.1.2'
+    include 'topolib-neoforge-26.2'
+    include 'topolib-neoforge-26.3'
+    include 'topolib-test-1.20.1'
+    include 'topolib-mc-1.21.1'
+    include 'topolib-neoforge-1.21.1'
+    include 'topolib-fabric-1.20.1'
+    include 'topolib-fabric-1.21.1'
+    include 'topolib-fabric-1.16.5'
+    include 'topolib-fabric-1.18.2'
+    include 'topolib-fabric-1.19.2'
+}
+// JitPack: 23 adapter jars are mirrored from the GitHub Release through tiny
+// maven-publish projects. They are only included when -Pjitpack is passed.
+if (gradle.startParameter.projectProperties.containsKey('jitpack')) {
+    file('jitpack-modules').eachDir { include "jitpack-modules:${it.name}" }
+}
