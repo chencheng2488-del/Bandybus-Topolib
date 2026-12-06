@@ -34,7 +34,7 @@
 - 核心模块：`topolib-graph`、`topolib-api`、`topolib-core`
 - MC 适配：`topolib-mc-1.20.1`、`topolib-mc-1.21.1`
 - 加载器：`topolib-forge-1.20.1`、`topolib-neoforge-1.21.1`、`topolib-fabric-1.20.1/1.21.1`
-- 旧适配器：`topolib-adapter-forge-1.12.2/1.16.5/1.18.2/1.19.2`
+- 旧适配器：`topolib-forge-1.12.2/1.16.5/1.18.2/1.19.2`
 - 七个服务器入口的读档异常处理与后续保存路径
 - 测试与文档：`src/test`、README、DESIGN、API、USAGE、ADAPTERS、PORTING、SELFTEST
 
@@ -340,7 +340,7 @@ settings.withUniqueStrongSource(true).withEnabled(false)
 
 - `ADAPTERS.md` 将 1.7.10 和 26.x 列为尚未开始的方向；1.6.4 也未开始。Java 8 字节码为共享核心提供条件，但不能替代对应适配器和构建验证。应把这些标为长期兼容愿景，除非项目明确把它们纳入当前发布承诺。
 - `.github/workflows/ci.yml` 有 core、forge-1-20-1、neoforge-1-21-1、forge-1-12-2、forge-1-16-5、forge-1-18-2、forge-1-19-2、fabric-1-21-1、fabric-1-20-1 共 9 个 job；1.16.5/1.18.2/1.19.2/Fabric/Neo 还跑服务端 selftest；1.12.2 只做可复现构建（注释解释了 selftest NPE）。
-- `topolib-adapter-forge-1.12.2/1.16.5/1.18.2/1.19.2` 是独立 Gradle 工程，各自有 wrapper；它们不在根 `settings.gradle`，但在 `ci.yml` 的独立 job 中构建。
+- `topolib-forge-1.12.2/1.16.5/1.18.2/1.19.2` 是独立 Gradle 工程，各自有 wrapper；它们不在根 `settings.gradle`，但在 `ci.yml` 的独立 job 中构建。
 - `build.yml` 与 `ci.yml` 都在 push/PR 到 main 时触发；`build.yml` 重复执行 core test + purity + forge 1.20.1 build。
 - 1.18.2 用 sourceSet 拼接 1.20.1 的 `topolib-mc`，只排除两个文件；CI 目前能编译/自测，但这是靠测试锁住的兼容，不是结构上的隔离。
 - README 兼容矩阵还写 1.20.1 Forge “规划中”（`README.md:156-164`），但正文又说已实现（`:99-106`、英文 `:189`）。
@@ -573,7 +573,7 @@ settings.withUniqueStrongSource(true).withEnabled(false)
 | 配置丢字段 | `topolib-core/src/main/java/com/bandybus/topolib/core/TopologySettings.java:147-185` |
 | 事件总线 | `topolib-core/src/main/java/com/bandybus/topolib/core/SimpleEventBus.java` |
 | 纯函数协调器 | `topolib-core/src/main/java/com/bandybus/topolib/core/NetworkReconciler.java` |
-| 1.18.2 sourceSet 拼接 | `topolib-adapter-forge-1.18.2/build.gradle:32-45` |
+| 1.18.2 sourceSet 拼接 | `topolib-forge-1.18.2/build.gradle:32-45` |
 | 兼容矩阵漂移 | `README.md:99-106`、`README.md:156-164`、`README.md:189` |
 
 ---

@@ -11,12 +11,12 @@
 
 | 版本 | 结果 | jar |
 |---|---|---|
-| 1.6.4 | ✅ | `topolib-adapter-forge-1.6.4/build/libs/BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar` |
-| 1.7.10 | ✅ | `topolib-adapter-forge-1.7.10/build/libs/BandyBus_Topolib_1.7.10-Forge-1.0.0-rc.1.jar` |
-| 1.12.2 | ✅ | `topolib-adapter-forge-1.12.2/build/libs/BandyBus_Topolib_1.12.2-Forge-1.0.0-rc.1.jar` |
-| 1.16.5 | ✅ | `topolib-adapter-forge-1.16.5/build/libs/BandyBus_Topolib_1.16.5-Forge-1.0.0-rc.1.jar` |
-| 1.18.2 | ✅ | `topolib-adapter-forge-1.18.2/build/libs/BandyBus_Topolib_1.18.2-Forge-1.0.0-rc.1.jar` |
-| 1.19.2 | ✅ | `topolib-adapter-forge-1.19.2/build/libs/BandyBus_Topolib_1.19.2-Forge-1.0.0-rc.1.jar` |
+| 1.6.4 | ✅ | `topolib-forge-1.6.4/build/libs/BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.1.jar` |
+| 1.7.10 | ✅ | `topolib-forge-1.7.10/build/libs/BandyBus_Topolib_1.7.10-Forge-1.0.0-rc.1.jar` |
+| 1.12.2 | ✅ | `topolib-forge-1.12.2/build/libs/BandyBus_Topolib_1.12.2-Forge-1.0.0-rc.1.jar` |
+| 1.16.5 | ✅ | `topolib-forge-1.16.5/build/libs/BandyBus_Topolib_1.16.5-Forge-1.0.0-rc.1.jar` |
+| 1.18.2 | ✅ | `topolib-forge-1.18.2/build/libs/BandyBus_Topolib_1.18.2-Forge-1.0.0-rc.1.jar` |
+| 1.19.2 | ✅ | `topolib-forge-1.19.2/build/libs/BandyBus_Topolib_1.19.2-Forge-1.0.0-rc.1.jar` |
 | 1.20.1 | ✅ | `topolib-forge-1.20.1/build/libs/BandyBus_Topolib_1.20.1-Forge-1.0.0-rc.1.jar` |
 | 1.21.1 | ✅ | `topolib-forge-1.21.1/build/libs/BandyBus_Topolib_1.21.1-Forge-1.0.0-rc.1.jar` |
 

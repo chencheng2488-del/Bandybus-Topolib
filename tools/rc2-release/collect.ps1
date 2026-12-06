@@ -6,12 +6,12 @@ $out = Join-Path $root 'release\1.0.0'
 New-Item -ItemType Directory -Force $out | Out-Null
 
 $entries = @(
-  @{ loader='Forge'; mc='1.6.4';  path='topolib-adapter-forge-1.6.4\build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-reobf.jar'; name='BandyBus_Topolib_1.6.4-Forge-1.0.0.jar' },
-  @{ loader='Forge'; mc='1.7.10'; path='topolib-adapter-forge-1.7.10\build\libs\BandyBus_Topolib_1.7.10-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.7.10-Forge-1.0.0.jar' },
-  @{ loader='Forge'; mc='1.12.2'; path='topolib-adapter-forge-1.12.2\build\libs\BandyBus_Topolib_1.12.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.12.2-Forge-1.0.0.jar' },
-  @{ loader='Forge'; mc='1.16.5'; path='topolib-adapter-forge-1.16.5\build\libs\BandyBus_Topolib_1.16.5-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.16.5-Forge-1.0.0.jar' },
-  @{ loader='Forge'; mc='1.18.2'; path='topolib-adapter-forge-1.18.2\build\libs\BandyBus_Topolib_1.18.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.18.2-Forge-1.0.0.jar' },
-  @{ loader='Forge'; mc='1.19.2'; path='topolib-adapter-forge-1.19.2\build\libs\BandyBus_Topolib_1.19.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.19.2-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.6.4';  path='topolib-forge-1.6.4\build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-reobf.jar'; name='BandyBus_Topolib_1.6.4-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.7.10'; path='topolib-forge-1.7.10\build\libs\BandyBus_Topolib_1.7.10-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.7.10-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.12.2'; path='topolib-forge-1.12.2\build\libs\BandyBus_Topolib_1.12.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.12.2-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.16.5'; path='topolib-forge-1.16.5\build\libs\BandyBus_Topolib_1.16.5-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.16.5-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.18.2'; path='topolib-forge-1.18.2\build\libs\BandyBus_Topolib_1.18.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.18.2-Forge-1.0.0.jar' },
+  @{ loader='Forge'; mc='1.19.2'; path='topolib-forge-1.19.2\build\libs\BandyBus_Topolib_1.19.2-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.19.2-Forge-1.0.0.jar' },
   @{ loader='Forge'; mc='1.20.1'; path='topolib-forge-1.20.1\build\libs\BandyBus_Topolib_1.20.1-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.20.1-Forge-1.0.0.jar' },
   @{ loader='Forge'; mc='1.21.1'; path='topolib-forge-1.21.1\build\libs\BandyBus_Topolib_1.21.1-Forge-1.0.0.jar'; name='BandyBus_Topolib_1.21.1-Forge-1.0.0.jar' },
   @{ loader='Fabric'; mc='1.16.5'; path='topolib-fabric-1.16.5\build\libs\BandyBus_Topolib_1.16.5-Fabric-1.0.0.jar'; name='BandyBus_Topolib_1.16.5-Fabric-1.0.0.jar' },

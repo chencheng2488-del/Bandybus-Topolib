@@ -35,4 +35,5 @@
 
 - [BRANDING.md](BRANDING.md) — 品牌/命名
 - [MOD_INTRO_zh_CN.md](MOD_INTRO_zh_CN.md) / [MOD_INTRO_en.md](MOD_INTRO_en.md) — 模组介绍
+- [CONTRIBUTING.md](../CONTRIBUTING.md) — 构建/验收/发布流程
 - 各加载器/版本的接入说明在对应 `topolib-*/README.md`

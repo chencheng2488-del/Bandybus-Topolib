@@ -121,7 +121,7 @@
   - `SimpleEventBus`、`NetworkReconciler`、`NodeState`、内部图/分配器；
   - `Topology` 的内部/包级方法不属于公共契约。
 - 各版本适配器包：`topolib-forge-*`、`topolib-fabric-*`、`topolib-neoforge-*`、
-  `topolib-adapter-forge-*` 中的 `TopolibApi` / `NodeBindings` / `ContainerDiscovery`
+  `topolib-forge-*` 中的 `TopolibApi` / `NodeBindings` / `ContainerDiscovery`
   / `FluidStackStorageView` / `CombinedStackStorage` / `TopolibServer` 等加载器胶水：
   随版本存在，**不承诺跨 MC 版本同签名**。
 

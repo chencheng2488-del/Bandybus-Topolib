@@ -108,7 +108,7 @@ GUI/网络作为第二批，避免第一版被 1.12.2 的 GUI API 拖死。
 ## 6. 模块命名
 
 ```text
-topolib-adapter-forge-1.12.2/
+topolib-forge-1.12.2/
   build.gradle              # 独立 ForgeGradle 2.3 工程；暂不加入根 settings
   src/main/java/.../v1_12_2/
     Forge1122Mod.java

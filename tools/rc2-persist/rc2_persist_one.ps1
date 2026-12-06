@@ -30,11 +30,11 @@ $descriptors = @{
     fabric1192 = @{ Dir = $root; Kind = 'root'; Task = ':topolib-fabric-1.19.2:runServer'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-fabric-1.19.2\run'; Args = @('--console=plain') }
     fabric1201 = @{ Dir = $root; Kind = 'root'; Task = ':topolib-fabric-1.20.1:runServer'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-fabric-1.20.1\run'; Args = @('--console=plain') }
     fabric1211 = @{ Dir = $root; Kind = 'root'; Task = ':topolib-fabric-1.21.1:runServer'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-fabric-1.21.1\run'; Args = @('--console=plain') }
-    forge1710 = @{ Dir = (Join-Path $root 'topolib-adapter-forge-1.7.10'); Kind = 'module'; Java = 'D:\Java\jdk 25'; Self = 'env'; RunDir = 'topolib-adapter-forge-1.7.10\run'; Args = @('--console=plain') }
-    forge1122 = @{ Dir = (Join-Path $root 'topolib-adapter-forge-1.12.2'); Kind = 'module'; Java = 'D:\Java\jdk8u504-b01'; Self = 'prop1122'; RunDir = 'topolib-adapter-forge-1.12.2\run'; Args = @('--offline', '--no-daemon', '--console=plain') }
-    forge1165 = @{ Dir = (Join-Path $root 'topolib-adapter-forge-1.16.5'); Kind = 'module'; Java = 'D:\Java\jdk8u504-b01'; Self = 'env'; RunDir = 'topolib-adapter-forge-1.16.5\run'; Args = @('--offline', '--no-daemon', '--console=plain') }
-    forge1182 = @{ Dir = (Join-Path $root 'topolib-adapter-forge-1.18.2'); Kind = 'module'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-adapter-forge-1.18.2\run'; Args = @('--console=plain') }
-    forge1192 = @{ Dir = (Join-Path $root 'topolib-adapter-forge-1.19.2'); Kind = 'module'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-adapter-forge-1.19.2\run'; Args = @('--console=plain') }
+    forge1710 = @{ Dir = (Join-Path $root 'topolib-forge-1.7.10'); Kind = 'module'; Java = 'D:\Java\jdk 25'; Self = 'env'; RunDir = 'topolib-forge-1.7.10\run'; Args = @('--console=plain') }
+    forge1122 = @{ Dir = (Join-Path $root 'topolib-forge-1.12.2'); Kind = 'module'; Java = 'D:\Java\jdk8u504-b01'; Self = 'prop1122'; RunDir = 'topolib-forge-1.12.2\run'; Args = @('--offline', '--no-daemon', '--console=plain') }
+    forge1165 = @{ Dir = (Join-Path $root 'topolib-forge-1.16.5'); Kind = 'module'; Java = 'D:\Java\jdk8u504-b01'; Self = 'env'; RunDir = 'topolib-forge-1.16.5\run'; Args = @('--offline', '--no-daemon', '--console=plain') }
+    forge1182 = @{ Dir = (Join-Path $root 'topolib-forge-1.18.2'); Kind = 'module'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-forge-1.18.2\run'; Args = @('--console=plain') }
+    forge1192 = @{ Dir = (Join-Path $root 'topolib-forge-1.19.2'); Kind = 'module'; Java = 'D:\Java\jdk-21'; Self = 'env'; RunDir = 'topolib-forge-1.19.2\run'; Args = @('--console=plain') }
 }
 
 function Get-ServerPort($desc) {

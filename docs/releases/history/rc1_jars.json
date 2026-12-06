@@ -1,30 +1,30 @@
-﻿[
+[
     {
-        "Module":  "topolib-adapter-forge-1.12.2",
+        "Module":  "topolib-forge-1.12.2",
         "Jar":  "BandyBus_Topolib_1.12.2-Forge-1.0.0-rc.1.jar",
         "SHA256":  "88F2A8847613EBC2051B94124338D2EDAD2A450770DD43B59531B26F4225C228",
         "Bytes":  264500
     },
     {
-        "Module":  "topolib-adapter-forge-1.16.5",
+        "Module":  "topolib-forge-1.16.5",
         "Jar":  "BandyBus_Topolib_1.16.5-Forge-1.0.0-rc.1.jar",
         "SHA256":  "BB0687FB715BEAA7C4574A2F15DC80C6932CDEF1B17F272E7FBC797904D06037",
         "Bytes":  259603
     },
     {
-        "Module":  "topolib-adapter-forge-1.18.2",
+        "Module":  "topolib-forge-1.18.2",
         "Jar":  "BandyBus_Topolib_1.18.2-Forge-1.0.0-rc.1.jar",
         "SHA256":  "81288D7CC077F3EEBA2C5EC9C294F420D51876DA6D552CBCE55BD40F69A7EB8C",
         "Bytes":  263450
     },
     {
-        "Module":  "topolib-adapter-forge-1.19.2",
+        "Module":  "topolib-forge-1.19.2",
         "Jar":  "BandyBus_Topolib_1.19.2-Forge-1.0.0-rc.1.jar",
         "SHA256":  "96C5FB3D55128CC045E6410279CB611990089BB9FD3A1962E1E9A81062E9F9C9",
         "Bytes":  264077
     },
     {
-        "Module":  "topolib-adapter-forge-1.7.10",
+        "Module":  "topolib-forge-1.7.10",
         "Jar":  "BandyBus_Topolib_1.7.10-Forge-1.0.0-rc.1.jar",
         "SHA256":  "691FB4C73261204BDFBA3426089A2EF0F3A0764FBC0E3F38C32F1F46BBB45A4B",
         "Bytes":  244594

@@ -6,7 +6,7 @@
 
 **它不添加独立玩法内容。** 它为别的模组提供“网络”这件东西的基础设施：节点、连接、连通性、资源流动，以及让这些东西看得见、查得清的界面与诊断。部分适配器会注册一个调试用链接器；以对应版本的 `./docs/guides/ADAPTERS.md` / `./docs/status/SELFTEST.md` 为准。
 
-> **文档索引：[docs/README.md](./docs/README.md)。**  **要给自己的模组接这个库？先读 [USAGE.md](./docs/guides/USAGE.md)。**
+> **文档索引：[docs/README.md](./docs/README.md)**；**贡献指南：[CONTRIBUTING.md](./CONTRIBUTING.md)。**  **要给自己的模组接这个库？先读 [USAGE.md](./docs/guides/USAGE.md)。**
 > **公共 API 范围与冻结策略？看 [API.md](./docs/guides/API.md)。**
 > **多版本适配器怎么排？看 [ADAPTERS.md](./docs/guides/ADAPTERS.md)。**
 > **要监听节点/连接/网络/结算？看 [EVENTS.md](./docs/guides/EVENTS.md)。**

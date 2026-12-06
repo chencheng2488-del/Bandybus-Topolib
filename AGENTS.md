@@ -70,8 +70,8 @@ java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0.
 运行：
 
 ```text
-服务端：topolib-adapter-forge-1.6.4\run_server_164.bat（端口 25579）
-客户端：topolib-adapter-forge-1.6.4\run_client_164.bat（--server 127.0.0.1 --port 25579）
+服务端：topolib-forge-1.6.4\run_server_164.bat（端口 25579）
+客户端：topolib-forge-1.6.4\run_client_164.bat（--server 127.0.0.1 --port 25579）
 ```
 
 真实客户端证据：

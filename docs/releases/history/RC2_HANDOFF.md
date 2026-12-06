@@ -128,7 +128,7 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 
 ### Forge 1.19.2
 
-- 模块 `topolib-adapter-forge-1.19.2`（独立构建，Fore `1.19.2-43.5.2`，Java 17），
+- 模块 `topolib-forge-1.19.2`（独立构建，Fore `1.19.2-43.5.2`，Java 17），
   端口 `25565`，独立 gradlew
 - 服务端 `TOPOLIB_AUTOTEST1192=true`：玩家登录时 `TopolibTestNodes.create(player)`
   并在玩家脚下开界面；客户端 `TOPOLIB_GUI1192=true` 连接后点 Stack 按钮
@@ -139,7 +139,7 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 
 ### Forge 1.18.2
 
-- 模块 `topolib-adapter-forge-1.18.2`（独立构建，Forge `1.18.2-40.3.12`，Java 17），端口 `25565`
+- 模块 `topolib-forge-1.18.2`（独立构建，Forge `1.18.2-40.3.12`，Java 17），端口 `25565`
 - 服务端 `TOPOLIB_AUTOTEST1182=true` 在玩家登录时建节点并开界面；客户端
   `TOPOLIB_GUI1182=true`
 - 1.18.2 用 `player.chat("/topolib stackmode source")` 发命令（带斜杠的聊天包即命令），
@@ -148,7 +148,7 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 
 ### Forge 1.16.5
 
-- 模块 `topolib-adapter-forge-1.16.5`（独立构建，Forge `1.16.5-36.2.42`，Java 8），端口 `25565`
+- 模块 `topolib-forge-1.16.5`（独立构建，Forge `1.16.5-36.2.42`，Java 8），端口 `25565`
 - 构建/运行必须用 **JDK 8**（`D:\Java\jdk8u504-b01`）+ `--offline`：JDK 8 在联网校验
   Forge maven 证书时会报 `Failed to validate certificate`，`--offline` 可跳过
 - 服务端 `run/server.properties` 需要 `online-mode=false`，dev 客户端才能登录
@@ -159,7 +159,7 @@ $env:JAVA_HOME="D:\Java\jdk 17"
 
 ### Forge 1.12.2
 
-- 模块 `topolib-adapter-forge-1.12.2`（ForgeGradle 3 + Gradle 4.9，Forge
+- 模块 `topolib-forge-1.12.2`（ForgeGradle 3 + Gradle 4.9，Forge
   `1.12.2-14.23.5.2860`，Java 8），端口 `25565`
 - 构建/运行：`JAVA_HOME=D:\Java\jdk8u504-b01`、`GRADLE_OPTS=-Dnet.minecraftforge.gradle.test_certs=false`、
   `--offline --no-daemon`（JDK 8 的 Forge maven 证书校验会失败）

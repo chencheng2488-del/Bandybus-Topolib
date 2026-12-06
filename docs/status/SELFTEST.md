@@ -62,7 +62,7 @@
 ## 1.7.10 Forge
 
 ```text
-cd topolib-adapter-forge-1.7.10
+cd topolib-forge-1.7.10
 $env:TOPOLIB_SELFTEST="true"
 gradle --no-daemon runServer
 ```
@@ -129,7 +129,7 @@ server: [SELFTEST1710] linker minecraft:overworld@-559,97,8 -> minecraft:overwor
 ## 1.12.2 适配器
 
 ```text
-cd topolib-adapter-forge-1.12.2
+cd topolib-forge-1.12.2
 ./gradlew.bat runServer
 ```
 
@@ -1305,8 +1305,8 @@ Forge `1.6.4-9.11.1.1345`，Java 8，手工 classpath（不用 ForgeGradle）。
 启动方式：
 
 ```text
-服务端：topolib-adapter-forge-1.6.4\run_server_164.bat（端口 25579）
-客户端：topolib-adapter-forge-1.6.4\run_client_164.bat（自动 --server 进服）
+服务端：topolib-forge-1.6.4\run_server_164.bat（端口 25579）
+客户端：topolib-forge-1.6.4\run_client_164.bat（自动 --server 进服）
 ```
 
 关键修复：

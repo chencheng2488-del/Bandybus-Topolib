@@ -20,7 +20,7 @@ topolib-test-1.20.1        测试载体
 
 ## 独立构建的旧加载器适配器
 
-`topolib-adapter-forge-<mc>` 各自带 Gradle wrapper，必须单独构建：
+`topolib-forge-<mc>` 各自带 Gradle wrapper，必须单独构建：
 
 ```text
 1.6.4   Gradle 2.14 + Java 8 + 手工 classpath + SpecialSource reobf
@@ -37,14 +37,14 @@ Java 21）冲突，强行合并会让根构建和 CI 都不可用。
 ## 为什么根目录看起来“模块很多”
 
 - 每个 MC 版本/加载器组合是独立 jar，必须有独立模块；
-- 旧世代工具链不能进根构建，所以多出 6 个 `topolib-adapter-forge-*`；
+- 旧世代工具链不能进根构建，所以多出 6 个 `topolib-forge-*`；
 - `topolib-mc-*` 是跨加载器复用的 MC 层，不是重复适配器。
 
-## 已知的命名不一致
+## 命名与构建入口
 
-- 旧世代用 `topolib-adapter-forge-<mc>`，新世代用 `topolib-forge-<mc>`。
-  这是历史原因（一个是独立构建，一个是根模块）；短期保留，长期可统一为
-  `topolib-forge-<mc>` / `topolib-adapter-forge-<mc>` 二者之一。
+- 所有 Forge 目录统一为 `topolib-forge-<mc>`。
+- `1.6.4 ~ 1.19.2` 是独立构建（各自带 `gradlew` 和旧工具链）；
+  `1.20.1 / 1.21.1` 是根 Gradle 模块。差异在构建入口，不在目录命名。
 - 独立适配器各自带 `gradlew`，根目录也有 wrapper；它们服务不同构建入口，
   不是重复文件。
 - 发布元数据（`rc1_jars.json`、历史 Release Notes）在
