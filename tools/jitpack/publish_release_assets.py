@@ -33,6 +33,7 @@ def detect_version() -> str:
 
 
 VERSION = detect_version()
+RELEASE_TAG = "v1.0.0"
 GROUP = "com.github.chencheng2488-del.Bandybus-Topolib"
 REPO = "chencheng2488-del/Bandybus-Topolib"
 LOCAL_RELEASE = pathlib.Path("release/1.0.0")
@@ -61,7 +62,7 @@ def download_assets(dest: pathlib.Path) -> list[pathlib.Path]:
     names = [line.strip() for line in manifest.read_text(encoding="ascii").splitlines() if line.strip()]
     print(f"downloading {len(names)} release assets for {VERSION}")
     paths = []
-    base = f"https://github.com/{REPO}/releases/download/{VERSION}"
+    base = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
     for name in names:
         if not ASSET_RE.match(name):
             raise ValueError(f"bad manifest entry: {name}")
