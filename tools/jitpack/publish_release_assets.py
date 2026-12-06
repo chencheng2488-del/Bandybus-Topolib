@@ -7,7 +7,6 @@ JitPack worker. The pure Java Graph/API/Core modules are still built from
 source by the preceding Gradle command.
 """
 
-import json
 import os
 import pathlib
 import re
@@ -36,7 +35,6 @@ def detect_version() -> str:
 VERSION = detect_version()
 GROUP = "com.github.chencheng2488-del.Bandybus-Topolib"
 REPO = "chencheng2488-del/Bandybus-Topolib"
-API = f"https://api.github.com/repos/{REPO}/releases/tags/{VERSION}"
 LOCAL_RELEASE = pathlib.Path("release/1.0.0")
 M2 = pathlib.Path.home() / ".m2" / "repository" / "com" / "github" / "chencheng2488-del" / "Bandybus-Topolib"
 
@@ -59,18 +57,18 @@ def download_assets(dest: pathlib.Path) -> list[pathlib.Path]:
         print(f"using local release assets: {len(local)}")
         return sorted(local)
 
-    print(f"downloading release assets from {API}")
-    with urllib.request.urlopen(API, timeout=60) as response:
-        payload = json.load(response)
+    manifest = pathlib.Path("tools/jitpack/release-assets.txt")
+    names = [line.strip() for line in manifest.read_text(encoding="ascii").splitlines() if line.strip()]
+    print(f"downloading {len(names)} release assets for {VERSION}")
     paths = []
-    for asset in payload.get("assets", []):
-        name = asset["name"]
+    base = f"https://github.com/{REPO}/releases/download/{VERSION}"
+    for name in names:
         if not ASSET_RE.match(name):
-            continue
+            raise ValueError(f"bad manifest entry: {name}")
         target = dest / name
         if not target.exists():
             print(f"  {name}")
-            with urllib.request.urlopen(asset["browser_download_url"], timeout=120) as response:
+            with urllib.request.urlopen(f"{base}/{name}", timeout=120) as response:
                 target.write_bytes(response.read())
         paths.append(target)
     return sorted(paths)
