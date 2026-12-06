@@ -47,3 +47,6 @@ rc2_persist_results.jsonl
 # 发布产物
 release/
 
+
+*.log.gz
+
