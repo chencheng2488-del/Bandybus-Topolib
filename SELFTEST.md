@@ -1362,7 +1362,7 @@ server: [SELFTEST164] statetest minecraft:dim_0@24,72,286 direction=SOURCE allow
 
 1.6.4 改用 core 的完整 `DataStore`（NBT 视图），节点/连接/过滤/方向一起落盘；
 `world_gui3/data/bandybus_topolib.dat` 里能读到 `allowTypes`、`stackDirection`，
-重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`。
+重启后 `statetest` 仍返回 `direction=SOURCE allowTypes=[sink]`；1.0.0 reobf jar\n再读该 rc.2 存档仍为 `direction=SOURCE allowTypes=[sink]`。
 
 ![Forge 1.6.4 方向与过滤](docs/gui-direction-1.6.4-forge.png)
 

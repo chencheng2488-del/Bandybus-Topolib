@@ -2,12 +2,12 @@
 
 > 更新时间：2026-12-06
 
-## rc.2（已发布）
+## 1.0.0（已发布）
 
 - `1.0.0-rc.1` 已发布：22 个 jar，tag `v1.0.0-rc.1`。
-- `1.0.0-rc.2` 已发布：23 个 jar（含 Forge 1.6.4），SHA256 见 Release。  
-  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0-rc.2
-- rc.2 已完成：
+- `1.0.0` 已发布：23 个 jar（含 Forge 1.6.4），SHA256 见 Release。  
+  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0
+- 1.0.0 已完成：
   - GUI/Stack 方向 **16/16**：每个版本真实客户端点击 `Stack: src` ->
     `/topolib stackmode` -> 服务端回包 -> 截图。证据 `RC2_EVIDENCE.md`。
   - 持久化 **22/22**：真实停服重启，启动日志
@@ -15,7 +15,6 @@
 - 1.21.1 Forge：完整线（GUI/网络/Stack/过滤/链接器），见 `SELFTEST.md`。
 - 1.6.4 Forge：工具链/服务端/命令/存档/发现/GUI/网络/链接器/过滤器界面
   均已完成（真实客户端）。
-- 1.0.0 正式版：未开始。
 
 ## 仓库
 

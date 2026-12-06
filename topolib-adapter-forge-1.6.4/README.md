@@ -40,13 +40,13 @@ $env:JAVA_HOME="D:\Java\jdk8u504-b01"
 D:\GradleHome\wrapper\dists\gradle-2.14-bin\...\gradle-2.14\bin\gradle.bat --no-daemon build
 ```
 
-产物 `build/libs/BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.2.jar` 是 MCP 名称，**不能直接进游戏**，
+产物 `build/libs/BandyBus_Topolib_1.6.4-Forge-1.0.0.jar` 是 MCP 名称，**不能直接进游戏**，
 必须用 SpecialSource 按 `mcp-combined.srg` 反向重混淆：
 
 ```powershell
 java -jar SpecialSource-1.11.0-shaded.jar `
-  -i build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.2.jar `
-  -o build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-rc.2-reobf.jar `
+  -i build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0.jar `
+  -o build\libs\BandyBus_Topolib_1.6.4-Forge-1.0.0-reobf.jar `
   -m mcp-combined.srg -r
 ```
 

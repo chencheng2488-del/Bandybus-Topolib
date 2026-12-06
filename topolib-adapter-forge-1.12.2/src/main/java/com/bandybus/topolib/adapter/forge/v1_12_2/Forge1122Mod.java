@@ -36,7 +36,7 @@ import org.apache.logging.log4j.Logger;
 @Mod(
         modid = Forge1122Mod.MOD_ID,
         name = "BandyBus's Topolib",
-        version = "1.0.0-rc.2",
+        version = "1.0.0",
         acceptableRemoteVersions = "*"
 )
 public final class Forge1122Mod {

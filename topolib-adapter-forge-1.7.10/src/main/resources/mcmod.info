@@ -5,7 +5,7 @@
       "modid": "bandybus_topolib",
       "name": "BandyBus's Topolib",
       "description": "Node topology engine for Minecraft 1.7.10 Forge.",
-      "version": "1.0.0-rc.2",
+      "version": "1.0.0",
       "mcversion": "1.7.10",
       "authorList": ["BandyBus"],
       "credits": "",
