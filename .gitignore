@@ -50,3 +50,6 @@ release/
 
 *.log.gz
 
+
+__pycache__/
+
