@@ -12,9 +12,28 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import urllib.request
 
-VERSION = "v1.0.0"
+
+def detect_version() -> str:
+    override = os.environ.get("JITPACK_VERSION")
+    if override:
+        return override
+    try:
+        tag = subprocess.check_output(
+            ["git", "describe", "--tags", "--exact-match"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if tag:
+            return tag
+    except Exception:
+        pass
+    return "v1.0.0"
+
+
+VERSION = detect_version()
 GROUP = "com.github.chencheng2488-del.Bandybus-Topolib"
 REPO = "chencheng2488-del/Bandybus-Topolib"
 API = f"https://api.github.com/repos/{REPO}/releases/tags/{VERSION}"
