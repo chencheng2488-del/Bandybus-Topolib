@@ -1,0 +1,6 @@
+jdk:
+  - openjdk21
+
+install:
+  - ./gradlew --configure-on-demand :topolib-graph:publishToMavenLocal :topolib-api:publishToMavenLocal :topolib-core:publishToMavenLocal
+  - python3 tools/jitpack/publish_release_assets.py

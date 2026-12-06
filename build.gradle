@@ -11,6 +11,25 @@ def javaEightModules = ['topolib-graph', 'topolib-api', 'topolib-core']
 subprojects {
     apply plugin: 'java-library'
 
+    // 所有根模块都发布到 Maven（JitPack 用 publishToMavenLocal 收集）。
+    // 已有自定义 publication 的模块（1.20.1 Forge/NeoForge、1.12.2）会跳过。
+    apply plugin: 'maven-publish'
+    java {
+        withSourcesJar()
+    }
+    afterEvaluate {
+        if (publishing.publications.findByName('mavenJava') == null) {
+            publishing {
+                publications {
+                    mavenJava(MavenPublication) {
+                        from components.java
+                        artifactId = project.name
+                    }
+                }
+            }
+        }
+    }
+
     // jarJar 要求依赖带版本范围，所以版本号必须先定下来；否则打包会失败。
     version = '1.0.0'
     group = 'com.bandybus.topolib'
