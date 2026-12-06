@@ -5,7 +5,7 @@
 ## 0. 当前事实（2026-12-06）
 
 - 仓库：`D:\JavaYY\InfWh Transplant\libraries\Topolib`，分支 `main`。
-- `1.0.0-rc.2` 已发布（23 个 jar，tag `v1.0.0-rc.2`；rc.1 为 22 个）。
+- `1.0.0-rc.2` 已发布（23 个 jar，tag `v1.0.0-rc.2`；rc.1 为 22 个）。\n  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0-rc.2
 - **rc.2 GUI/Stack 方向 16/16、持久化 22/22（真实停服重启）已完成**，
   证据：`RC2_EVIDENCE.md`、`RC2_PERSISTENCE.md`。
 - **Forge 1.21.1 功能线已完成**（GUI / 网络 / Stack / 过滤 / 链接器，
@@ -101,8 +101,9 @@ java -jar SpecialSource-1.11.0-shaded.jar -i BandyBus_Topolib_1.6.4-Forge-1.0.0-
 
 ## 4. Forge 1.21.1：完整线已完成
 
-Gradle `runServer` / `runClient` 仍不可用（`build/resources/main` 被当成 mod，
-报 mods not found）：
+Gradle `runServer` / `runClient` 在本机不可用：ForgeGradle 配置阶段对
+`libraries.minecraft.net` 的证书校验失败（TLS 拦截）；即使绕过 TLS，还会遇到
+`build/resources/main` 被当成 mod 的旧问题。验收统一用独立服务端 + 本地启动脚本：
 
 ```text
 服务端：topolib-forge-1.21.1/start_persist.bat（独立 Forge 1.21.1，25575 / RCON 25576）
@@ -148,7 +149,7 @@ server: [SELFTEST1211] linker ... -> OK
 ## 7. 当前阻塞 / 下一步
 
 ```text
-1. 1.21.1 Gradle runServer/runClient 的 mod 加载问题（已用独立服务端 + 本地客户端绕过）
+1. 1.21.1 Gradle runServer 的 TLS 证书/环境问题（已用独立服务端 + 本地启动脚本绕过）
 2. 1.0.0 正式版打包与发布
 ```
 

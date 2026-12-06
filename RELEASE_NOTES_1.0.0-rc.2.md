@@ -54,11 +54,11 @@ NeoForge 1.21.1 ~ 26.3：Java 21（26.x 以对应加载器要求为准）
 ## 已知限制
 
 - Fabric 1.16.5 的“链接器真实鼠标”如仍未补验，会单独标注；Fabric 1.18.2/1.19.2\n  与 Forge 1.7.10/1.18.2/1.19.2 已补验。
-- NeoForge 1.20.1 过滤消费者未单独验收。
 - Forge 1.21.1 标准流体 N/A：平台无 `IFluidHandler` / `FluidStack` / `FluidTank`。
 - Fabric 1.16.5 标准流体 N/A：`fabric-api 0.42.0+1.16` 无 Transfer API。
-- Forge 1.21.1 的 Gradle `runServer` / `runClient` 仍有 mod 加载问题；
-  验收使用独立服务端 + 本地启动脚本，不影响发布 jar。
+- Forge 1.21.1 的 Gradle `runServer` / `runClient` 在本机受 ForgeGradle 对
+  `libraries.minecraft.net` 的证书校验失败影响；验收使用独立服务端 + 本地启动
+  脚本，不影响发布 jar。
 
 ## SHA256
 

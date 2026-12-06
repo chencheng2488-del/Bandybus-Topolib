@@ -5,7 +5,7 @@
 ## rc.2（已发布）
 
 - `1.0.0-rc.1` 已发布：22 个 jar，tag `v1.0.0-rc.1`。
-- `1.0.0-rc.2` 已发布：23 个 jar（含 Forge 1.6.4），SHA256 见 Release。
+- `1.0.0-rc.2` 已发布：23 个 jar（含 Forge 1.6.4），SHA256 见 Release。\n  https://github.com/chencheng2488-del/Bandybus-Topolib/releases/tag/v1.0.0-rc.2
 - rc.2 已完成：
   - GUI/Stack 方向 **16/16**：每个版本真实客户端点击 `Stack: src` ->
     `/topolib stackmode` -> 服务端回包 -> 截图。证据 `RC2_EVIDENCE.md`。

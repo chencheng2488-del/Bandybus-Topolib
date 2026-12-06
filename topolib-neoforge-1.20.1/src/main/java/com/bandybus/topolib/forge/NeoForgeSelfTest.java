@@ -138,6 +138,21 @@ public final class NeoForgeSelfTest {
             boolean ok = r.moved() == 3L && sinkChest.getItem(0).getCount() == 3;
             log("container_discovery=" + ok + " moved=" + r.moved());
             if (!ok) failures++;
+            sourceChest.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+            sinkChest.clearContent();
+            local.setNodeFilter(na, com.bandybus.topolib.api.NodeFilterSpec.builder()
+                    .denyResource(com.bandybus.topolib.api.ResourceKey.of("minecraft", "diamond"))
+                    .build());
+            com.bandybus.topolib.core.TransferReport denied =
+                    com.bandybus.topolib.core.StackTransport.settle(local);
+            boolean deniedOk = denied.moved() == 0L && sinkChest.isEmpty();
+            local.setNodeFilter(na, com.bandybus.topolib.api.NodeFilterSpec.builder().build());
+            com.bandybus.topolib.core.TransferReport allowed =
+                    com.bandybus.topolib.core.StackTransport.settle(local);
+            boolean allowedOk = allowed.moved() > 0L && !sinkChest.isEmpty();
+            log("filter_consumer=" + (deniedOk && allowedOk) + " denied=" + denied.moved()
+                    + " allowed=" + allowed.moved());
+            if (!(deniedOk && allowedOk)) failures++;
         } catch (Throwable t) {
             log("container_discovery_error=" + t); failures++;
         }
