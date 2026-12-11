@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2-fix — 2026-12-11
+
+### Fixed
+
+- 所有适配器 jar 的 `MANIFEST.MF` 补写 `Implementation-Version`。
+  此前 `mods.toml` 的 `${file.jarVersion}` 在 Forge 中解析为 `0.0NONE`，
+  导致依赖版本范围和模组列表版本显示错误。
+- JitPack 发布切换到 `v1.0.2-fix` 资产；模组版本仍为 1.0.2，不升版本号。
+
 ## 1.0.0 — 2026-12-06
 
 ### Added

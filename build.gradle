@@ -38,6 +38,12 @@ subprojects {
         mavenCentral()
     }
 
+    tasks.withType(Jar).configureEach {
+        manifest {
+            attributes('Implementation-Version': version.toString().replaceFirst('^v', ''))
+        }
+    }
+
     tasks.withType(JavaCompile).configureEach {
         if (project.name in javaEightModules) {
             options.release = 8

@@ -29,14 +29,14 @@ def detect_version() -> str:
             return tag
     except Exception:
         pass
-    return "v1.0.0"
+    return "v1.0.2-fix"
 
 
 VERSION = detect_version()
-RELEASE_TAG = "v1.0.0"
+RELEASE_TAG = "v1.0.2-fix"
 GROUP = "com.github.chencheng2488-del.Bandybus-Topolib"
 REPO = "chencheng2488-del/Bandybus-Topolib"
-LOCAL_RELEASE = pathlib.Path("release/1.0.0")
+LOCAL_RELEASE = pathlib.Path("release/1.0.2-fix")
 M2 = pathlib.Path.home() / ".m2" / "repository" / "com" / "github" / "chencheng2488-del" / "Bandybus-Topolib"
 
 ASSET_RE = re.compile(
