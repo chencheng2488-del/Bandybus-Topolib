@@ -120,23 +120,24 @@ public final class NodeDiscovery {
         if (event.phase != TickEvent.Phase.END || DEFERRED.isEmpty()) {
             return;
         }
-        java.util.Iterator<Map.Entry<ServerLevel, java.util.Set<BlockPos>>> iterator =
-                DEFERRED.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<ServerLevel, java.util.Set<BlockPos>> entry = iterator.next();
+        // register() may enqueue more positions through chunk/block callbacks. Snapshot the
+        // work first so mutating DEFERRED cannot invalidate the iterator (CME, crash report
+        // 2026-12-13_20.48.41-server.txt).
+        java.util.List<Map.Entry<ServerLevel, java.util.Set<BlockPos>>> batch =
+                new java.util.ArrayList<>();
+        for (Map.Entry<ServerLevel, java.util.Set<BlockPos>> entry : DEFERRED.entrySet()) {
+            batch.add(new java.util.AbstractMap.SimpleImmutableEntry<>(
+                    entry.getKey(), new java.util.LinkedHashSet<>(entry.getValue())));
+        }
+        DEFERRED.clear();
+        for (Map.Entry<ServerLevel, java.util.Set<BlockPos>> entry : batch) {
             ServerLevel level = entry.getKey();
-            java.util.Iterator<BlockPos> positions = entry.getValue().iterator();
-            while (positions.hasNext()) {
-                BlockPos pos = positions.next();
+            for (BlockPos pos : entry.getValue()) {
                 if (!level.isLoaded(pos)) {
-                    // 区块又被卸了：下个 tick 再看
+                    DEFERRED.computeIfAbsent(level, key -> new java.util.LinkedHashSet<>()).add(pos);
                     continue;
                 }
-                positions.remove();
                 register(level, pos);
-            }
-            if (entry.getValue().isEmpty()) {
-                iterator.remove();
             }
         }
     }
