@@ -7,7 +7,7 @@
 - All adapter jars now include `pack.mcmeta`, removing the Forge resource-pack warning
   `Failed to load a valid resourcePackInfo` on startup.
 - 1.18.2 Forge Topolib jar rebuilt with pack format 8.
-- JitPack tag updated to `v1.0.4`.
+- JitPack tag updated to `v1.0.4-fix`.
 
 ## 1.0.2-fix — 2026-12-11
 

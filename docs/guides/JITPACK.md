@@ -1,6 +1,6 @@
 # JitPack
 
-Topolib 已发布到 JitPack，tag：`v1.0.4`（内容对应 1.0.0 Release 的 23 个适配器 jar，补写 manifest 版本）。
+Topolib 已发布到 JitPack，tag：`v1.0.4-fix`（内容对应 1.0.0 Release 的 23 个适配器 jar，补写 manifest 版本）。
 
 ## 仓库配置
 
@@ -15,7 +15,7 @@ repositories {
 ```groovy
 dependencies {
     // 以 Forge 1.20.1 为例
-    modImplementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.4'
+    modImplementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.4-fix'
 }
 ```
 
@@ -34,9 +34,9 @@ topolib-neoforge-1.20.1 / 1.20.4 / 1.20.6 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.11 /
 
 ```groovy
 dependencies {
-    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-api:v1.0.4'
-    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-core:v1.0.4'
-    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-graph:v1.0.4'
+    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-api:v1.0.4-fix'
+    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-core:v1.0.4-fix'
+    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-graph:v1.0.4-fix'
 }
 ```
 
@@ -50,7 +50,7 @@ dependencies {
 
 ## 限制
 
-- JitPack tag 是 `v1.0.4`（不是 `v1.0.0`），因为 `v1.0.0` 的 JitPack 构建缓存无法刷新。
+- JitPack tag 是 `v1.0.4-fix`（不是 `v1.0.0`），因为 `v1.0.0` 的 JitPack 构建缓存无法刷新。
   内容与 1.0.0 Release 一致。
 - 1.6.4 的 JitPack 产物是正式 reobf jar，不提供 deobf 开发包；源码构建仍需本地
   `libs/` + Gradle 2.14。
