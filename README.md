@@ -159,13 +159,13 @@ Forge 1.18.2 / 1.19.2 / 1.7.10 / 1.6.4 / 1.21.1 已经补齐 GUI/网络并完成
 
 ## 依赖方式（开发者）
 
-JitPack 已发布：tag **`v1.0.2`**，26 个模块（graph/api/core + 23 个适配器）。
+JitPack 已发布：tag **`v1.0.4`**，26 个模块（graph/api/core + 23 个适配器）。
 
 ```groovy
 repositories { maven { url 'https://jitpack.io' } }
 dependencies {
-    modImplementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.2'
-    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-api:v1.0.2'
+    modImplementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-forge-1.20.1:v1.0.4'
+    implementation 'com.github.chencheng2488-del.Bandybus-Topolib:topolib-api:v1.0.4'
 }
 ```
 
